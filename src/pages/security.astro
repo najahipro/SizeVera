@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Security & Privacy | SizeVera"
+  description="Learn how SizeVera approaches browser-based measurement processing, image privacy, secure connections and responsible website security."
+  canonical="https://sizevera.com/security"
+>
+  <main>
+    <section class="border-b border-slate-200 bg-white px-5 py-12 text-center dark:border-slate-800 dark:bg-slate-950 sm:py-16">
+      <p class="mb-3 text-xs font-bold tracking-[0.18em] text-blue-600">SECURITY &amp; PRIVACY</p>
+      <h1 class="mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl">Designed for measurement.<br class="hidden sm:block" /> Your privacy in mind.</h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
+        SizeVera is designed to make online measurements, calculations and size comparisons simple, accessible and privacy-conscious. Our approach focuses on browser-based processing, minimal collection and clear communication.
+      </p>
+      <div class="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-x-8 gap-y-4 text-sm text-slate-700 dark:text-slate-300">
+        <span class="inline-flex items-center gap-2"><svg aria-hidden="true" class="h-4 w-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Browser-based tools</span>
+        <span class="inline-flex items-center gap-2"><svg aria-hidden="true" class="h-4 w-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 7-7 8-7s7 2 8 7"/></svg>No account required</span>
+        <span class="inline-flex items-center gap-2"><svg aria-hidden="true" class="h-4 w-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 10 2 2 5-5"/></svg>Privacy-focused design</span>
+      </div>
+    </section>
+
+    <section class="bg-slate-50 px-5 py-12 dark:bg-slate-900/40 sm:py-16">
+      <div class="mx-auto max-w-[1280px]">
+        <h2 class="text-center text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">How your measurements are processed</h2>
+        <p class="mx-auto mt-3 max-w-2xl text-center text-sm leading-7 text-slate-600 dark:text-slate-300">Supported tools calculate dimensions, convert units and display visualizations without requiring account-based processing.</p>
+        <ol class="mt-8 grid gap-4 md:grid-cols-3">
+          <li class="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-extrabold text-blue-600 dark:bg-blue-950">1</span>
+            <h3 class="mt-4 font-bold text-slate-900 dark:text-white">Enter your measurements</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Enter dimensions, select units or choose a supported reference object.</p>
+          </li>
+          <li class="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-extrabold text-blue-600 dark:bg-blue-950">2</span>
+            <h3 class="mt-4 font-bold text-slate-900 dark:text-white">Process locally</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Compatible tools perform their calculations directly within your browser.</p>
+          </li>
+          <li class="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-extrabold text-blue-600 dark:bg-blue-950">3</span>
+            <h3 class="mt-4 font-bold text-slate-900 dark:text-white">View your results</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Results and visual comparisons appear directly on your device.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="bg-white px-5 py-12 dark:bg-slate-950 sm:py-16">
+      <div class="mx-auto grid max-w-[1280px] items-start gap-8 md:grid-cols-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-blue-600">Built around your privacy</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Local images stay under your control</h2>
+        </div>
+        <div class="text-[15px] leading-7 text-slate-700 dark:text-slate-300">
+          <p>Certain tools, including the on-screen protractor, allow you to select an image from your device. The current implementation creates a local browser object URL for displaying that image and does not upload it through an application request.</p>
+          <p class="mt-4">You can remove or replace selected images through the relevant tool controls. SizeVera does not claim ownership of your images or measurement inputs. Do not interpret that as a claim that original files on your device are automatically erased or modified.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-slate-50 px-5 py-12 dark:bg-slate-900/40 sm:py-16">
+      <div class="mx-auto grid max-w-[1280px] gap-10 md:grid-cols-2">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">No account required</h2>
+          <p class="mt-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300">SizeVera's available measurement tools are accessible without registration, subscriptions or personal account creation. Supported calculations and comparisons do not require a name, email address or payment information.</p>
+          <p class="mt-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300">If you choose to contact us, information in that communication may be processed to respond to your inquiry. Refer to the <a class="font-semibold text-blue-600 hover:underline" href="/privacy">Privacy Policy</a> for information-handling details.</p>
+        </div>
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Browser preferences</h2>
+          <p class="mt-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300">Verified application storage includes <code class="rounded bg-slate-200 px-1.5 py-0.5 text-sm dark:bg-slate-800">color-theme</code> for appearance and <code class="rounded bg-slate-200 px-1.5 py-0.5 text-sm dark:bg-slate-800">sizevera_screen_calibration_v1</code> for shared calibration data.</p>
+          <p class="mt-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300">These values remain in the browser until changed or cleared. Clearing browser storage resets preferences and may require recalibration. See the <a class="font-semibold text-blue-600 hover:underline" href="/cookies">Cookie Policy</a> for the storage inventory.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white px-5 py-12 dark:bg-slate-950 sm:py-16">
+      <div class="mx-auto grid max-w-[1280px] gap-10 md:grid-cols-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-blue-600">Connection and infrastructure</p>
+          <h2 class="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">Secure connections and transparent limits</h2>
+          <p class="mt-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300">SizeVera aims to serve the website over encrypted HTTPS. The project documents Cloudflare Pages as its deployment target, but no production HTTPS or Cloudflare cookie configuration has been independently confirmed here.</p>
+          <p class="mt-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300">HTTPS protects data while it travels, but it cannot guarantee complete security. No specific Cloudflare security feature is presented as active without production verification.</p>
+          <a class="mt-4 inline-block text-sm font-semibold text-blue-600 hover:underline" href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">Cloudflare Privacy Policy</a>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900">
+          <h3 class="font-bold text-slate-900 dark:text-white">Reliable tools and clear limitations</h3>
+          <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Results may be affected by screen calibration, browser zoom, display scaling, entered dimensions, rounding, sizing differences, printer settings and simplified models.</p>
+          <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Verify important measurements independently before purchasing, fitting, printing or making engineering or safety-critical decisions.</p>
+          <a class="mt-3 inline-block text-sm font-semibold text-blue-600 hover:underline" href="/editorial-policy">Methodology &amp; Precision</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-[#0F172A] px-5 py-12 text-slate-200 sm:py-14">
+      <div class="mx-auto max-w-[1280px]">
+        <h2 class="text-2xl font-extrabold text-white">Our approach to website security</h2>
+        <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-300">These are practical security objectives for an independent browser-based utility website, not a claim of certification or continuous monitoring.</p>
+        <ul class="mt-6 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-2">
+          <li>Minimize unnecessary data collection.</li>
+          <li>Avoid unnecessary external processing.</li>
+          <li>Validate user-entered values used by tools.</li>
+          <li>Review third-party dependencies.</li>
+          <li>Maintain and update website software.</li>
+          <li>Protect the integrity of measurement calculations.</li>
+          <li>Provide transparent privacy information.</li>
+          <li>Use safe rendering practices where possible.</li>
+        </ul>
+        <p class="mt-6 text-sm leading-7 text-slate-400">No website can guarantee absolute security. SizeVera has not documented penetration testing or an independent audit for this page to claim.</p>
+      </div>
+    </section>
+
+    <section class="bg-slate-50 px-5 py-12 dark:bg-slate-900/40 sm:py-16">
+      <div class="mx-auto grid max-w-[1280px] gap-10 md:grid-cols-[1fr_1.4fr]">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-blue-600">Responsible reporting</p>
+          <h2 class="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">Report a security issue</h2>
+        </div>
+        <div class="text-[15px] leading-7 text-slate-700 dark:text-slate-300">
+          <p>If you discover a potential vulnerability, unexpected data transmission or privacy concern, use the <a class="font-semibold text-blue-600 hover:underline" href="/contact">Contact page</a> or email <a class="font-semibold text-blue-600 hover:underline" href="mailto:contact@sizevera.com">contact@sizevera.com</a>. Include the affected page, a description, reproducible steps and your browser or operating system where relevant.</p>
+          <p class="mt-4">Avoid accessing data that is not yours, disrupting the website or including unnecessary personal information in a report. No specific response time or bug bounty is offered unless separately announced.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white px-5 py-12 dark:bg-slate-950 sm:py-16">
+      <div class="mx-auto max-w-[800px]">
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Security FAQ</h2>
+        <div class="mt-5 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+          <details class="group"><summary class="cursor-pointer list-none py-5 font-semibold text-slate-900 dark:text-white">Are my measurements uploaded to a server?<span class="float-right text-blue-600" aria-hidden="true">+</span></summary><p class="pb-5 text-sm leading-7 text-slate-600 dark:text-slate-300">Compatible tools are designed to calculate measurement values directly in your browser. Hosting infrastructure may still receive ordinary technical request information when pages or resources are loaded.</p></details>
+          <details class="group"><summary class="cursor-pointer list-none py-5 font-semibold text-slate-900 dark:text-white">Do I need to create an account?<span class="float-right text-blue-600" aria-hidden="true">+</span></summary><p class="pb-5 text-sm leading-7 text-slate-600 dark:text-slate-300">No. Currently available free measurement tools do not require account creation.</p></details>
+          <details class="group"><summary class="cursor-pointer list-none py-5 font-semibold text-slate-900 dark:text-white">What happens to images selected in a tool?<span class="float-right text-blue-600" aria-hidden="true">+</span></summary><p class="pb-5 text-sm leading-7 text-slate-600 dark:text-slate-300">A supported local image tool creates a browser object URL for display. It does not send the selected image through an application upload request. Remove or replace the image using the tool controls.</p></details>
+          <details class="group"><summary class="cursor-pointer list-none py-5 font-semibold text-slate-900 dark:text-white">Does SizeVera use cookies?<span class="float-right text-blue-600" aria-hidden="true">+</span></summary><p class="pb-5 text-sm leading-7 text-slate-600 dark:text-slate-300">The application currently uses local browser storage for verified preferences. Provider-level cookies require production verification. The <a class="text-blue-600 hover:underline" href="/cookies">Cookie Policy</a> describes the current inventory.</p></details>
+          <details class="group"><summary class="cursor-pointer list-none py-5 font-semibold text-slate-900 dark:text-white">Does SizeVera currently display advertisements?<span class="float-right text-blue-600" aria-hidden="true">+</span></summary><p class="pb-5 text-sm leading-7 text-slate-600 dark:text-slate-300">No. The website is currently advertisement-free. Future advertising would require separate activation and updated disclosures.</p></details>
+          <details class="group"><summary class="cursor-pointer list-none py-5 font-semibold text-slate-900 dark:text-white">Are on-screen measurements always physically accurate?<span class="float-right text-blue-600" aria-hidden="true">+</span></summary><p class="pb-5 text-sm leading-7 text-slate-600 dark:text-slate-300">No. Calibration, browser zoom, display characteristics and technique affect physical accuracy. Verify important measurements independently.</p></details>
+          <details class="group"><summary class="cursor-pointer list-none py-5 font-semibold text-slate-900 dark:text-white">How can I report a security problem?<span class="float-right text-blue-600" aria-hidden="true">+</span></summary><p class="pb-5 text-sm leading-7 text-slate-600 dark:text-slate-300">Use the <a class="text-blue-600 hover:underline" href="/contact">Contact page</a> or email <a class="text-blue-600 hover:underline" href="mailto:contact@sizevera.com">contact@sizevera.com</a>. Include only the technical details needed to understand and reproduce the issue.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-slate-50 px-5 py-10 dark:bg-slate-900/40">
+      <div class="mx-auto max-w-[1280px] text-center">
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Transparency matters</h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Understand how SizeVera tools handle information and where limitations apply.</p>
+        <nav class="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm" aria-label="Related legal information">
+          <a class="text-blue-600 hover:underline" href="/privacy">Privacy Policy</a>
+          <a class="text-blue-600 hover:underline" href="/cookies">Cookie Policy</a>
+          <a class="text-blue-600 hover:underline" href="/terms">Terms &amp; Conditions</a>
+          <a class="text-blue-600 hover:underline" href="/editorial-policy">Measurement Disclaimer</a>
+          <a class="text-blue-600 hover:underline" href="/editorial-policy">Methodology &amp; Precision</a>
+          <a class="text-blue-600 hover:underline" href="/contact">Contact Us</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] summary span { transform: rotate(45deg); }
+  summary span { display: inline-block; transition: transform 150ms ease; }
+  @media (prefers-reduced-motion: reduce) { summary span { transition: none; } }
+</style>

@@ -1,0 +1,849 @@
+---
+// SizeVera — Object Size Comparison Component
+// Faithfully reproducing sizevera_object_size_comparison.html
+---
+
+<div id="object-comparison-root" class="w-full space-y-6">
+
+  <!-- UNIFIED WORKSPACE (ONE CONNECTED CONTAINER) -->
+  <section aria-label="Object Size Comparison Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs">
+
+    <!-- LEFT CONTROL PANEL (340px WIDE ON DESKTOP) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[340px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col gap-4 sm:gap-5">
+
+      <!-- 1. GLOBAL MEASUREMENT UNIT SELECTOR -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Measurement Unit</span>
+        <div class="grid grid-cols-3 gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-lg border border-slate-200 dark:border-slate-700" role="radiogroup" aria-label="Measurement unit">
+          <button type="button" data-unit="mm" aria-pressed="false" class="unit-btn py-1 px-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">mm</button>
+          <button type="button" data-unit="cm" aria-pressed="true" class="unit-btn py-1 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors">cm</button>
+          <button type="button" data-unit="in" aria-pressed="false" class="unit-btn py-1 px-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">inches</button>
+        </div>
+      </div>
+
+      <!-- 2. DYNAMIC OBJECTS LIST (2 TO 4 OBJECTS) -->
+      <div id="objects-panel" class="flex flex-col gap-2.5">
+        <!-- Rendered dynamically by client script -->
+      </div>
+
+      <!-- 3. ADD OBJECT BUTTON -->
+      <button
+        id="btn-add-object"
+        type="button"
+        class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 hover:border-blue-300 dark:hover:border-blue-800 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+        </svg>
+        <span>Add Object (Max 4)</span>
+      </button>
+
+      <!-- 4. RESET COMPARISON BUTTON -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors shadow-2xs"
+        >
+          <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          <span>Reset Comparison</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT VISUALIZATION CANVAS & RESULTS TABLE -->
+    <div id="object-comparison-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- TOOLBAR -->
+      <div class="comparison-toolbar px-4 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 sm:gap-3 bg-white dark:bg-slate-900 text-xs shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Layout Selector -->
+          <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 gap-0.5" role="radiogroup" aria-label="Comparison layout">
+            <button id="layout-side" type="button" aria-pressed="true" class="layout-btn h-7 px-2.5 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs transition-colors whitespace-nowrap">
+              Side by Side
+            </button>
+            <button id="layout-overlay-center" type="button" aria-pressed="false" class="layout-btn h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap">
+              Overlay Center
+            </button>
+            <button id="layout-overlay-corner" type="button" aria-pressed="false" class="layout-btn h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap">
+              Overlay Corner
+            </button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true"></span>
+
+          <!-- Toggles -->
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            <span>Dimensions</span>
+          </button>
+
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="3" width="7" height="7" stroke-width="2"></rect>
+              <rect x="14" y="3" width="7" height="7" stroke-width="2"></rect>
+              <rect x="14" y="14" width="7" height="7" stroke-width="2"></rect>
+              <rect x="3" y="14" width="7" height="7" stroke-width="2"></rect>
+            </svg>
+            <span>Grid</span>
+          </button>
+
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="3" stroke-width="2"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v4m0 12v4M2 12h4m12 0h4"></path>
+            </svg>
+            <span>Center</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-fullscreen"
+            type="button"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen workspace"
+            class="h-8 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs text-xs font-medium shrink-0 whitespace-nowrap"
+          >
+            <svg class="w-4 h-4 fullscreen-enter-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            <span id="btn-fullscreen-label" class="hidden">Exit Fullscreen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PROPORTIONAL SCALE NOTICE STRIP -->
+      <div class="px-4 sm:px-5 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-4 shrink-0">
+        <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+          </svg>
+          <span class="truncate">Proportional comparison on a shared scale — not calibrated physical screen dimensions.</span>
+        </div>
+      </div>
+
+      <!-- SPATIOUS MEASUREMENT CANVAS -->
+      <div
+        id="canvas-stage"
+        class="relative flex-1 min-h-[300px] sm:min-h-[400px] lg:min-h-[460px] bg-slate-50/50 dark:bg-[#070B14] canvas-grid-bg overflow-hidden flex items-center justify-center p-3 sm:p-6 lg:p-8"
+      >
+        <svg
+          id="comparison-svg"
+          class="w-full h-full max-w-[840px] max-h-[420px] overflow-visible select-none"
+          viewBox="0 0 820 420"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Proportional object size comparison canvas"
+        >
+          <defs>
+            <marker id="comp-arrow-start" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M7 1L1 4L7 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </marker>
+            <marker id="comp-arrow-end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1 1L7 4L1 7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </marker>
+          </defs>
+
+          <!-- Rendered Geometry Layer -->
+          <g id="comparison-layer"></g>
+        </svg>
+      </div>
+
+      <!-- COMPACT RESULTS TABLE DIRECTLY BELOW VISUALIZATION -->
+      <div id="comparison-results-container" class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+        <div class="overflow-x-auto max-h-[170px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-medium">
+                <th class="py-2.5 px-4 font-semibold">Object</th>
+                <th class="py-2.5 px-4 font-semibold">Shape</th>
+                <th class="py-2.5 px-4 font-semibold">Dimensions</th>
+                <th class="py-2.5 px-4 font-semibold">Area</th>
+                <th class="py-2.5 px-4 font-semibold text-right">vs Object 1 (Area)</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums text-slate-800 dark:text-slate-200">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- 3 COMPACT USAGE INSTRUCTION CARDS + PRACTICAL EXAMPLE -->
+  <section aria-label="How to compare object sizes" class="flex flex-col gap-3">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">1</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add your objects.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Compare two to four everyday items, devices, or geometric shapes on one shared baseline.</p>
+        </div>
+      </article>
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">2</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Enter their dimensions.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Choose Rectangle, Square, or Circle and input width, height, side length, or diameter.</p>
+        </div>
+      </article>
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">3</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Compare their sizes.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Switch between Side by Side, Overlay Center, and Overlay Corner to inspect exact ratios.</p>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="text-center text-xs text-slate-500 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
+      Practical example: Comparing a 7.15 × 14.76 cm smartphone, a 5.398 × 8.56 cm credit card, and a 4.40 cm watch case on one shared scale shows how the card occupies 43.8% of the phone's footprint while the watch spans 14.4%.
+    </p>
+  </section>
+
+</div>
+
+<script>
+  import {
+    COMPARISON_COLORS,
+    DEFAULT_COMPARED_OBJECTS,
+    COMPARISON_PRESETS,
+    calculateAreaInUnit,
+    compareObjects,
+    rotateObject,
+    calculateComparisonLayout,
+    convertFromMm,
+    convertToMm,
+    escapeXml,
+    type ComparedObject,
+    type ComparisonUnit,
+    type LayoutMode
+  } from '../../core/geometry/objectComparisonEngine';
+
+  function initObjectComparison() {
+    const root = document.getElementById('object-comparison-root');
+    if (!root) return;
+
+    let currentUnit: ComparisonUnit = 'cm';
+    let currentLayout: LayoutMode = 'side';
+    let showDimensions = true;
+    let showGrid = true;
+    let objects: ComparedObject[] = DEFAULT_COMPARED_OBJECTS.map(o => ({ ...o }));
+
+    const elPanel = document.getElementById('objects-panel') as HTMLElement | null;
+    const elBtnAdd = document.getElementById('btn-add-object') as HTMLButtonElement | null;
+    const elLayer = document.getElementById('comparison-layer') as SVGGElement | null;
+    const elStage = document.getElementById('canvas-stage') as HTMLElement | null;
+    const elTbody = document.getElementById('results-tbody') as HTMLElement | null;
+
+    if (!elPanel || !elBtnAdd || !elLayer || !elStage || !elTbody) return;
+
+    function formatNumber(val: number): string {
+      if (!Number.isFinite(val)) return '0.00';
+      if (currentUnit === 'mm') return val.toFixed(1);
+      const s3 = val.toFixed(3);
+      return s3.endsWith('0') ? val.toFixed(2) : s3;
+    }
+
+    function renderControls() {
+      if (!elPanel || !elBtnAdd) return;
+
+      const canRemove = objects.length > 2;
+
+      elPanel.innerHTML = objects.map((obj, idx) => {
+        const color = COMPARISON_COLORS[obj.colorIdx % COMPARISON_COLORS.length];
+        const wVal = formatNumber(convertFromMm(obj.widthMm, currentUnit));
+        const hVal = formatNumber(convertFromMm(obj.shape === 'rectangle' ? obj.heightMm : obj.widthMm, currentUnit));
+        const safeName = escapeXml(obj.name);
+
+        const primaryLabel = obj.shape === 'circle'
+          ? `Diameter (${currentUnit})`
+          : (obj.shape === 'square' ? `Side Length (${currentUnit})` : `Width (${currentUnit})`);
+
+        return `
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2 shadow-2xs" data-obj-id="${obj.id}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color.stroke}"></span>
+                <span class="text-xs font-semibold text-slate-900 dark:text-white shrink-0">Object ${idx + 1}:</span>
+                <input
+                  type="text"
+                  data-action="name"
+                  value="${safeName}"
+                  aria-label="Object ${idx + 1} name"
+                  class="min-w-0 flex-1 px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:border-blue-600 outline-none"
+                >
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${obj.shape === 'rectangle' ? `
+                  <button type="button" data-action="rotate" title="Rotate 90°" aria-label="Rotate Object ${idx + 1} 90 degrees" class="w-6 h-6 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                  </button>
+                ` : ''}
+                ${canRemove ? `
+                  <button type="button" data-action="remove" title="Remove Object" aria-label="Remove Object ${idx + 1}" class="w-6 h-6 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center text-slate-400 hover:text-rose-600 transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <select data-action="preset" aria-label="Object ${idx + 1} preset" class="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 focus:border-blue-600 outline-none">
+                <option value="" disabled selected>Preset...</option>
+                <option value="smartphone">Smartphone</option>
+                <option value="credit-card">Credit Card</option>
+                <option value="watch-44">44mm Watch</option>
+                <option value="a5">A5 Paper</option>
+                <option value="sticky-note">Sticky Note</option>
+                <option value="us-quarter">US Quarter</option>
+              </select>
+              <select data-action="shape" aria-label="Object ${idx + 1} shape" class="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-medium focus:border-blue-600 outline-none">
+                <option value="rectangle" ${obj.shape === 'rectangle' ? 'selected' : ''}>Rectangle</option>
+                <option value="square" ${obj.shape === 'square' ? 'selected' : ''}>Square</option>
+                <option value="circle" ${obj.shape === 'circle' ? 'selected' : ''}>Circle</option>
+              </select>
+            </div>
+
+            <div class="grid ${obj.shape === 'rectangle' ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+              <label class="flex flex-col gap-0.5">
+                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${primaryLabel}</span>
+                <input
+                  type="number"
+                  step="any"
+                  min="0.01"
+                  data-action="width"
+                  value="${wVal}"
+                  class="w-full px-2 py-1 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none"
+                >
+              </label>
+              ${obj.shape === 'rectangle' ? `
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Height (${currentUnit})</span>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    data-action="height"
+                    value="${hVal}"
+                    class="w-full px-2 py-1 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none"
+                  >
+                </label>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Color</span>
+              <div class="flex items-center gap-1.5">
+                ${COMPARISON_COLORS.map((c, cIdx) => `
+                  <button
+                    type="button"
+                    data-action="color"
+                    data-color-idx="${cIdx}"
+                    aria-label="Select ${c.label}"
+                    class="w-4 h-4 rounded-full border ${obj.colorIdx === cIdx ? 'ring-2 ring-offset-1 ring-blue-600 border-white dark:border-slate-900' : 'border-slate-300 dark:border-slate-600'}"
+                    style="background-color: ${c.stroke}"
+                  ></button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      elBtnAdd.disabled = objects.length >= 4;
+      elBtnAdd.classList.toggle('opacity-50', objects.length >= 4);
+      elBtnAdd.classList.toggle('cursor-not-allowed', objects.length >= 4);
+    }
+
+    function renderCanvas() {
+      if (!elLayer || !elTbody) return;
+
+      const layout = calculateComparisonLayout(objects, currentLayout, 820, 420);
+      let svgHtml = '';
+
+      // Bottom baseline datum dashed line
+      svgHtml += `<line x1="40" y1="${layout.baselineY}" x2="780" y2="${layout.baselineY}" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4" class="dark:stroke-slate-700" />`;
+
+      if (currentLayout === 'side') {
+        const items = layout.items;
+
+        // Proportional horizontal spacing calculation to guarantee dimension callouts never overlap
+        if (items.length > 1) {
+          const totalShapesW = items.reduce((sum, it) => sum + it.widthPx, 0);
+          const numGaps = items.length - 1;
+          const canvasW = 820;
+          // Generous gap to comfortably fit height callout (~40px) + margin
+          const minGap = items.length >= 4 ? 68 : 88;
+          const maxGap = 150;
+          const spaceForGaps = canvasW - 100 - totalShapesW;
+          const calculatedGap = spaceForGaps / numGaps;
+          const actualGap = Math.max(minGap, Math.min(maxGap, calculatedGap));
+          const totalGroupW = totalShapesW + (numGaps * actualGap);
+          let startX = Math.max(45, (canvasW - totalGroupW) / 2);
+
+          let curX = startX;
+          items.forEach(it => {
+            it.x = curX;
+            curX += it.widthPx + actualGap;
+          });
+        }
+
+        items.forEach(item => {
+          const safeName = escapeXml(item.name);
+          const origObj = objects.find(o => o.id === item.id);
+          const wDisp = origObj ? formatNumber(convertFromMm(origObj.widthMm, currentUnit)) : '0';
+          const hDisp = origObj ? formatNumber(convertFromMm(origObj.shape === 'rectangle' ? origObj.heightMm : origObj.widthMm, currentUnit)) : '0';
+
+          if (item.shape === 'circle') {
+            const r = item.widthPx / 2;
+            const cx = item.x + r;
+            const cy = item.y + r;
+            svgHtml += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+            // Center crosshair
+            svgHtml += `<path d="M${cx - 4} ${cy}H${cx + 4}M${cx} ${cy - 4}V${cy + 4}" stroke="${item.color.stroke}" stroke-width="1" opacity="0.6" />`;
+          } else {
+            svgHtml += `<rect x="${item.x}" y="${item.y}" width="${item.widthPx}" height="${item.heightPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+          }
+
+          // Auxiliary marker for tiny objects (<6px) to maintain visibility
+          if (item.isTiny) {
+            svgHtml += `<circle cx="${item.x + item.widthPx / 2}" cy="${item.y - 8}" r="3" fill="${item.color.stroke}" /><text x="${item.x + item.widthPx / 2}" y="${item.y - 12}" text-anchor="middle" font-size="9" fill="${item.color.stroke}">(tiny)</text>`;
+          }
+
+          // Name label below baseline
+          svgHtml += `<text x="${item.x + item.widthPx / 2}" y="${layout.baselineY + 22}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="currentColor" class="text-slate-900 dark:text-white">${safeName}</text>`;
+
+          // Outside dimension lines
+          if (showDimensions) {
+            const wLabel = item.shape === 'circle' ? `Ø ${wDisp} ${currentUnit}` : `${wDisp} ${currentUnit}`;
+            const hLabel = `${hDisp} ${currentUnit}`;
+            const wBadgeW = Math.max(68, wLabel.length * 7.5 + 16);
+
+            // Top dimension line
+            const dimY = item.y - 12;
+            svgHtml += `
+              <line x1="${item.x}" y1="${dimY}" x2="${item.x + item.widthPx}" y2="${dimY}" stroke="${item.color.stroke}" stroke-width="1.1" marker-start="url(#comp-arrow-start)" marker-end="url(#comp-arrow-end)" />
+              <line x1="${item.x}" y1="${dimY - 4}" x2="${item.x}" y2="${dimY + 4}" stroke="${item.color.stroke}" stroke-width="1" />
+              <line x1="${item.x + item.widthPx}" y1="${dimY - 4}" x2="${item.x + item.widthPx}" y2="${dimY + 4}" stroke="${item.color.stroke}" stroke-width="1" />
+              <rect x="${item.x + item.widthPx / 2 - wBadgeW / 2}" y="${dimY - 9}" width="${wBadgeW}" height="18" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${item.x + item.widthPx / 2}" y="${dimY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="currentColor" class="text-slate-800 dark:text-slate-100">${wLabel}</text>
+            `;
+
+            // Right height dimension line for rectangle
+            if (item.shape === 'rectangle') {
+              const hx = item.x + item.widthPx + 12;
+              const hBadgeW = Math.max(56, hLabel.length * 7.5 + 14);
+              svgHtml += `
+                <line x1="${hx}" y1="${item.y}" x2="${hx}" y2="${layout.baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" marker-start="url(#comp-arrow-start)" marker-end="url(#comp-arrow-end)" />
+                <line x1="${hx - 4}" y1="${item.y}" x2="${hx + 4}" y2="${item.y}" stroke="${item.color.stroke}" stroke-width="1" />
+                <line x1="${hx - 4}" y1="${layout.baselineY}" x2="${hx + 4}" y2="${layout.baselineY}" stroke="${item.color.stroke}" stroke-width="1" />
+                <rect x="${hx - hBadgeW / 2}" y="${item.y + item.heightPx / 2 - 9}" width="${hBadgeW}" height="18" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" stroke-width="1" />
+                <text x="${hx}" y="${item.y + item.heightPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="currentColor" class="text-slate-800 dark:text-slate-100">${hLabel}</text>
+              `;
+            }
+          }
+        });
+      } else {
+        // Overlay Center or Overlay Corner
+        layout.items.forEach(item => {
+          const safeName = escapeXml(item.name);
+          const origObj = objects.find(o => o.id === item.id);
+          const wDisp = origObj ? formatNumber(convertFromMm(origObj.widthMm, currentUnit)) : '0';
+          const hDisp = origObj ? formatNumber(convertFromMm(origObj.shape === 'rectangle' ? origObj.heightMm : origObj.widthMm, currentUnit)) : '0';
+
+          if (item.shape === 'circle') {
+            const r = item.widthPx / 2;
+            const cx = item.x + r;
+            const cy = item.y + r;
+            svgHtml += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+            svgHtml += `<path d="M${cx - 4} ${cy}H${cx + 4}M${cx} ${cy - 4}V${cy + 4}" stroke="${item.color.stroke}" stroke-width="1" opacity="0.6" />`;
+          } else {
+            svgHtml += `<rect x="${item.x}" y="${item.y}" width="${item.widthPx}" height="${item.heightPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+          }
+
+          if (showDimensions) {
+            const dimStr = item.shape === 'circle'
+              ? `Ø ${wDisp} ${currentUnit}`
+              : `${wDisp} × ${hDisp} ${currentUnit}`;
+            svgHtml += `
+              <text x="${item.x + item.widthPx + 12}" y="${item.y + 12}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500" fill="${item.color.stroke}">
+                ${safeName}: ${dimStr}
+              </text>
+            `;
+          }
+        });
+      }
+
+      elLayer.innerHTML = svgHtml;
+      renderTable();
+    }
+
+    function renderTable() {
+      if (!elTbody || objects.length === 0) return;
+
+      const baseline = objects[0];
+
+      elTbody.innerHTML = objects.map((obj, idx) => {
+        const color = COMPARISON_COLORS[obj.colorIdx % COMPARISON_COLORS.length];
+        const safeName = escapeXml(obj.name);
+        const w = convertFromMm(obj.widthMm, currentUnit);
+        const h = convertFromMm(obj.shape === 'rectangle' ? obj.heightMm : obj.widthMm, currentUnit);
+        const area = calculateAreaInUnit(obj.shape, obj.widthMm, obj.heightMm, currentUnit);
+        const stats = compareObjects(obj, baseline);
+
+        const dimText = obj.shape === 'circle'
+          ? `Ø ${formatNumber(w)} ${currentUnit}`
+          : `${formatNumber(w)} × ${formatNumber(h)} ${currentUnit}`;
+
+        let relText = 'Baseline (100%)';
+        if (idx > 0) {
+          const sign = stats.areaDiffPct >= 0 ? '+' : '';
+          relText = `${stats.areaRatioPct.toFixed(1)}% (${sign}${stats.areaDiffPct.toFixed(1)}%)`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-4 font-sans">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color.stroke}"></span>
+                <span class="font-medium text-slate-900 dark:text-white">Object ${idx + 1}: ${safeName}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-4 font-sans text-slate-500 dark:text-slate-400 capitalize">${obj.shape}</td>
+            <td class="py-2.5 px-4 text-slate-700 dark:text-slate-300">${dimText}</td>
+            <td class="py-2.5 px-4 text-slate-700 dark:text-slate-300">${area.toFixed(2)} ${currentUnit}²</td>
+            <td class="py-2.5 px-4 text-right ${idx === 0 ? 'text-slate-500 dark:text-slate-400' : 'text-blue-600 dark:text-blue-400 font-semibold'}">${relText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Panel input delegation
+    elPanel.addEventListener('input', e => {
+      const target = e.target as HTMLInputElement | null;
+      if (!target) return;
+      const card = target.closest('[data-obj-id]') as HTMLElement | null;
+      if (!card) return;
+      const objId = Number(card.dataset.objId);
+      const obj = objects.find(o => o.id === objId);
+      if (!obj) return;
+
+      const action = target.dataset.action;
+      if (action === 'name') {
+        obj.name = target.value || `Object`;
+        renderCanvas();
+      } else if (action === 'width') {
+        const val = parseFloat(target.value);
+        if (Number.isFinite(val) && val > 0) {
+          obj.widthMm = convertToMm(val, currentUnit);
+          if (obj.shape !== 'rectangle') {
+            obj.heightMm = obj.widthMm;
+          }
+          renderCanvas();
+        }
+      } else if (action === 'height') {
+        const val = parseFloat(target.value);
+        if (Number.isFinite(val) && val > 0) {
+          obj.heightMm = convertToMm(val, currentUnit);
+          renderCanvas();
+        }
+      }
+    });
+
+    elPanel.addEventListener('change', e => {
+      const target = e.target as HTMLSelectElement | null;
+      if (!target) return;
+      const card = target.closest('[data-obj-id]') as HTMLElement | null;
+      if (!card) return;
+      const objId = Number(card.dataset.objId);
+      const obj = objects.find(o => o.id === objId);
+      if (!obj) return;
+
+      const action = target.dataset.action;
+      if (action === 'shape') {
+        obj.shape = target.value as any;
+        if (obj.shape !== 'rectangle') {
+          obj.heightMm = obj.widthMm;
+        }
+        renderControls();
+        renderCanvas();
+      } else if (action === 'preset') {
+        const preset = COMPARISON_PRESETS[target.value];
+        if (preset) {
+          obj.name = preset.name;
+          obj.shape = preset.shape;
+          obj.widthMm = preset.widthMm;
+          obj.heightMm = preset.heightMm;
+          renderControls();
+          renderCanvas();
+        }
+      }
+    });
+
+    elPanel.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement | null;
+      if (!btn) return;
+      const card = btn.closest('[data-obj-id]') as HTMLElement | null;
+      if (!card) return;
+      const objId = Number(card.dataset.objId);
+      const obj = objects.find(o => o.id === objId);
+      if (!obj) return;
+
+      const action = btn.dataset.action;
+      if (action === 'rotate' && obj.shape === 'rectangle') {
+        const rotated = rotateObject(obj);
+        obj.widthMm = rotated.widthMm;
+        obj.heightMm = rotated.heightMm;
+        renderControls();
+        renderCanvas();
+      } else if (action === 'remove' && objects.length > 2) {
+        objects = objects.filter(o => o.id !== obj.id);
+        renderControls();
+        renderCanvas();
+      } else if (action === 'color') {
+        obj.colorIdx = Number(btn.dataset.colorIdx);
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    // Units
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = (btn as HTMLElement).dataset.unit as ComparisonUnit;
+        if (!u) return;
+        currentUnit = u;
+        root.querySelectorAll('.unit-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.unit === currentUnit;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'unit-btn py-1 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors'
+            : 'unit-btn py-1 px-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
+        });
+        renderControls();
+        renderCanvas();
+      });
+    });
+
+    // Add Object
+    elBtnAdd.addEventListener('click', () => {
+      if (objects.length >= 4) return;
+      const newId = Date.now();
+      objects.push({
+        id: newId,
+        name: 'A5 Paper',
+        shape: 'rectangle',
+        widthMm: 148.0,
+        heightMm: 210.0,
+        colorIdx: objects.length % COMPARISON_COLORS.length
+      });
+      renderControls();
+      renderCanvas();
+    });
+
+    // Reset Comparison
+    const btnReset = document.getElementById('btn-reset');
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        currentUnit = 'cm';
+        currentLayout = 'side';
+        objects = DEFAULT_COMPARED_OBJECTS.map(o => ({ ...o }));
+        const cmBtn = root.querySelector('.unit-btn[data-unit="cm"]') as HTMLElement | null;
+        if (cmBtn) cmBtn.click();
+        setLayout('side');
+      });
+    }
+
+    // Layout Switcher
+    const layoutMap: Record<LayoutMode, HTMLElement | null> = {
+      'side': document.getElementById('layout-side'),
+      'overlay-center': document.getElementById('layout-overlay-center'),
+      'overlay-corner': document.getElementById('layout-overlay-corner')
+    };
+
+    function setLayout(mode: LayoutMode) {
+      currentLayout = mode;
+      Object.entries(layoutMap).forEach(([k, b]) => {
+        if (!b) return;
+        const active = k === mode;
+        b.setAttribute('aria-pressed', String(active));
+        b.className = active
+          ? 'layout-btn px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'layout-btn px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      });
+      renderCanvas();
+    }
+
+    Object.entries(layoutMap).forEach(([k, b]) => {
+      if (b) {
+        b.addEventListener('click', () => setLayout(k as LayoutMode));
+      }
+    });
+
+    // Toggle Dimensions
+    const btnDims = document.getElementById('toggle-dims');
+    if (btnDims) {
+      btnDims.addEventListener('click', () => {
+        showDimensions = !showDimensions;
+        btnDims.setAttribute('aria-pressed', String(showDimensions));
+        btnDims.className = showDimensions
+          ? 'inline-flex items-center gap-1 px-2 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+        renderCanvas();
+      });
+    }
+
+    // Toggle Grid
+    const btnGrid = document.getElementById('toggle-grid');
+    if (btnGrid) {
+      btnGrid.addEventListener('click', () => {
+        showGrid = !showGrid;
+        btnGrid.setAttribute('aria-pressed', String(showGrid));
+        elStage.classList.toggle('canvas-grid-bg', showGrid);
+        btnGrid.className = showGrid
+          ? 'inline-flex items-center gap-1 px-2 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      });
+    }
+
+    // Center View
+    const btnCenter = document.getElementById('btn-center');
+    if (btnCenter) {
+      btnCenter.addEventListener('click', () => {
+        renderCanvas();
+      });
+    }
+
+    // Fullscreen handling
+    const btnFullscreen = document.getElementById('btn-fullscreen') as HTMLButtonElement | null;
+    const btnFullscreenLabel = document.getElementById('btn-fullscreen-label') as HTMLElement | null;
+    const enterIcon = btnFullscreen?.querySelector('.fullscreen-enter-icon') as HTMLElement | null;
+    const exitIcon = btnFullscreen?.querySelector('.fullscreen-exit-icon') as HTMLElement | null;
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === document.getElementById('object-comparison-workspace');
+      if (btnFullscreen) {
+        btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Toggle fullscreen');
+        btnFullscreen.title = isFs ? 'Exit fullscreen' : 'Fullscreen workspace';
+        if (isFs) {
+          btnFullscreen.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'border-slate-300', 'dark:border-slate-600');
+          btnFullscreen.classList.remove('text-slate-600', 'dark:text-slate-400');
+        } else {
+          btnFullscreen.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'border-slate-300', 'dark:border-slate-600');
+          btnFullscreen.classList.add('text-slate-600', 'dark:text-slate-400');
+        }
+      }
+      if (btnFullscreenLabel) {
+        btnFullscreenLabel.classList.toggle('hidden', !isFs);
+        btnFullscreenLabel.classList.toggle('inline', isFs);
+      }
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      renderCanvas();
+    }
+
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', () => {
+        const stage = document.getElementById('object-comparison-workspace');
+        if (!stage) return;
+        if (!document.fullscreenElement) {
+          stage.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.fullscreenElement === document.getElementById('object-comparison-workspace')) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+    }
+
+    renderControls();
+    renderCanvas();
+  }
+
+  // Initialize on load and view transitions
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initObjectComparison);
+  } else {
+    initObjectComparison();
+  }
+  document.addEventListener('astro:page-load', initObjectComparison);
+</script>
+
+<style is:global>
+  #object-comparison-workspace:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: #FFFFFF !important;
+    color: #20251F !important;
+    overflow: hidden !important;
+    z-index: 99999 !important;
+  }
+
+  html.dark #object-comparison-workspace:fullscreen,
+  .dark #object-comparison-workspace:fullscreen {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+  }
+
+  /* Keep all toolbar, notice, and UI icons strictly sized at 14-16px */
+  #object-comparison-workspace svg:not(#comparison-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1.25rem !important;
+    max-height: 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Comparison visualization SVG scaling inside canvas */
+  #object-comparison-workspace #comparison-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 860px !important;
+    max-height: 440px !important;
+    display: block !important;
+  }
+
+  #object-comparison-workspace:fullscreen #comparison-svg {
+    max-width: 1100px !important;
+    max-height: 64vh !important;
+    margin: auto !important;
+  }
+
+  #object-comparison-workspace:fullscreen #canvas-stage {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+  }
+
+  #object-comparison-workspace:fullscreen #comparison-results-container {
+    flex-shrink: 0 !important;
+    max-height: 160px !important;
+  }
+</style>

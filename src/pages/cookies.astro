@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Cookie Policy | SizeVera"
+  description="Learn how SizeVera uses cookies, local storage, screen calibration preferences and similar technologies when you use our free online measurement tools."
+  canonical="https://sizevera.com/cookies"
+>
+  <article class="mx-auto max-w-[800px] px-5 py-12 sm:px-6 sm:py-16">
+    <header class="mb-12 text-center">
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Legal &amp; Privacy</p>
+      <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl">Cookie Policy</h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
+        Learn how SizeVera uses cookies, browser storage and similar technologies to provide a reliable, secure and convenient measurement experience.
+      </p>
+    </header>
+
+    <div class="policy-content text-[16px] leading-[1.8] text-slate-700 dark:text-slate-300">
+      <section>
+        <h2>1. About this Cookie Policy</h2>
+        <p>This Cookie Policy explains how SizeVera (<a href="https://sizevera.com">https://sizevera.com</a>) uses cookies, local storage and similar technologies when you visit the website and use its online tools.</p>
+        <p>These technologies may support correct operation, remember preferences, maintain security and enable additional services where they are introduced. SizeVera minimizes unnecessary collection and does not require an account for its tools.</p>
+        <p>This policy should be read together with the <a href="/privacy">Privacy Policy</a>.</p>
+      </section>
+
+      <section>
+        <h2>2. Cookies and similar technologies</h2>
+        <p>Cookies are small pieces of information that websites may store in a browser. They can support settings, functionality, security and services such as analytics or advertising.</p>
+        <p>Other browser technologies provide similar functionality:</p>
+        <ul>
+          <li><strong>Local storage:</strong> information retained in the browser until removed.</li>
+          <li><strong>Session storage:</strong> information generally available during a browser tab session.</li>
+          <li><strong>Similar identifiers or pixels:</strong> technologies that may be used by a provider where applicable.</li>
+        </ul>
+        <p>Although local and session storage differ technically from cookies, privacy rules may apply to them according to their purpose and applicable law.</p>
+      </section>
+
+      <section>
+        <h2>3. How SizeVera uses these technologies</h2>
+        <h3>Essential and security technologies</h3>
+        <p>Essential technologies may deliver pages and resources, maintain reliability, prevent abuse and identify security threats. The current source does not set an application cookie and does not include a service-worker cache.</p>
+
+        <details class="provider">
+          <summary>Cloudflare — requires production verification</summary>
+          <div>
+            <p>SizeVera's deployment target is documented as Cloudflare Pages, but the active production configuration and cookie behavior could not be verified from the source tree alone.</p>
+            <p>Cloudflare may use infrastructure or security technologies depending on deployment settings. No Cloudflare cookie name or retention period is listed as active until it is verified in the production environment.</p>
+            <p><a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" rel="noopener noreferrer" target="_blank">Cloudflare Cookies Documentation</a> · <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">Cloudflare Privacy Policy</a></p>
+          </div>
+        </details>
+
+        <h3>Functional preferences and local browser storage</h3>
+        <p>SizeVera stores selected settings locally to make its tools convenient:</p>
+        <ul>
+          <li>Light or dark appearance.</li>
+          <li>Shared screen calibration and PPI values.</li>
+          <li>Other supported tool preferences implemented by individual tools.</li>
+        </ul>
+        <p>Clearing browser storage removes these preferences and may require recalibration. The project does not currently search for or save language preferences or measurement-unit preferences in a shared application storage key.</p>
+      </section>
+
+      <section>
+        <h2>4. Verified browser storage inventory</h2>
+        <p>The following storage keys are present in the current source and represent only verified application behavior:</p>
+        <div class="inventory-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Provider</th><th>Purpose</th><th>Duration</th></tr></thead>
+            <tbody>
+              <tr><td><code>color-theme</code></td><td>localStorage</td><td>SizeVera</td><td>Light or dark appearance preference</td><td>Until cleared or removed</td></tr>
+              <tr><td><code>sizevera_screen_calibration_v1</code></td><td>localStorage</td><td>SizeVera</td><td>Shared screen PPI/calibration data</td><td>Until cleared or reset</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>No verified application cookie name, IndexedDB database, sessionStorage key or service-worker cache is currently present in the source. Production provider storage may require separate verification.</p>
+      </section>
+
+      <section>
+        <h2>5. Analytics and tag management technologies</h2>
+        <p>In production, SizeVera loads Google Tag Manager (container <code>GTM-NVVP5PVD</code>) through its shared page layout. Google Tag Manager is a tag management container that does not set cookies on its own, though loading the script sends standard technical request information to Google.</p>
+        <p>Before tags initialize, SizeVera sets Google Consent Mode defaults to <code>denied</code> for <code>analytics_storage</code>, <code>ad_storage</code>, <code>ad_user_data</code>, and <code>ad_personalization</code>. Any analytics tags managed through GTM are subject to applicable consent choices and Google's privacy practices.</p>
+        <details class="provider">
+          <summary>Google Tag Manager (GTM-NVVP5PVD) — production only, default consent denied</summary>
+          <div>
+            <p>Loaded only in production builds to manage measurement tags. Consent defaults are set to <code>denied</code> for analytics and advertising storage. Advertising (including Google AdSense) remains disabled.</p>
+            <p><a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a> · <a href="https://support.google.com/analytics/answer/11397207" rel="noopener noreferrer" target="_blank">Google Analytics cookie usage</a></p>
+          </div>
+        </details>
+      </section>
+
+      <section>
+        <h2>6. Advertising technologies</h2>
+        <p>SizeVera currently provides an advertisement-free experience and has no Google AdSense or advertising script active.</p>
+        <p>If advertising is introduced, Google or another authorized provider may use cookies, web beacons, IP addresses, identifiers or similar technologies to deliver, measure or personalize advertisements where permitted.</p>
+        <p>Before activation, SizeVera would update its disclosures and implement applicable consent or opt-out choices.</p>
+        <details class="provider">
+          <summary>Google advertising — not enabled</summary>
+          <div>
+            <p>No advertising provider or hidden advertising slot is active in the current implementation.</p>
+            <p><a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">How Google uses information from sites or apps</a> · <a href="https://policies.google.com/technologies/cookies" rel="noopener noreferrer" target="_blank">How Google uses cookies</a> · <a href="https://myadcenter.google.com/" rel="noopener noreferrer" target="_blank">Google My Ad Center</a></p>
+          </div>
+        </details>
+      </section>
+
+      <section>
+        <h2>7. Third-party technologies</h2>
+        <p>The website loads Inter through Google Fonts. A font request may disclose standard technical request information, such as an IP address, to Google Fonts.</p>
+        <p>The contact form sends a single browser request to Formspree only when submitted. The integration uses a hidden honeypot field; it does not load a Formspree script, CAPTCHA, analytics pixel or other tracking script, and it does not itself write a cookie or browser-storage key. The endpoint may process the submission and technical request information under Formspree's practices; see its <a href="https://formspree.io/legal/privacy-policy/" rel="noopener noreferrer" target="_blank">Privacy Policy</a>. A request to an external provider is distinct from a cookie or local-storage write.</p>
+        <p>After Formspree sends a notification to <a href="mailto:contact@sizevera.com">contact@sizevera.com</a>, Cloudflare Email Routing forwards incoming messages for that address to its verified destination. Routing happens between email services and does not add a browser cookie or script to this website. See <a href="https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/" rel="noopener noreferrer" target="_blank">Cloudflare's Email Routing documentation</a> and <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">Privacy Policy</a>.</p>
+        <p>External links may be governed by the policies of the destination service. SizeVera does not control changes made by third-party providers.</p>
+      </section>
+
+      <section>
+        <h2>8. How to manage your preferences</h2>
+        <p>You can manage cookies and website data through browser settings. Depending on the browser, you may view or delete data, block categories of cookies, limit third-party tracking or manage site permissions.</p>
+        <p>SizeVera sets Google Consent Mode defaults to <code>denied</code> for analytics and advertising storage in production. Where required by applicable law, any future consent interface will provide meaningful accept, reject and withdrawal choices rather than decorative controls.</p>
+      </section>
+
+      <section>
+        <h2>9. Managing browser storage</h2>
+        <p>Official browser instructions are available at:</p>
+        <ul>
+          <li><a href="https://support.google.com/chrome/answer/95647" rel="noopener noreferrer" target="_blank">Google Chrome</a></li>
+          <li><a href="https://support.mozilla.org/products/firefox" rel="noopener noreferrer" target="_blank">Mozilla Firefox</a></li>
+          <li><a href="https://support.microsoft.com/microsoft-edge" rel="noopener noreferrer" target="_blank">Microsoft Edge</a></li>
+          <li><a href="https://support.apple.com/safari" rel="noopener noreferrer" target="_blank">Apple Safari</a></li>
+          <li><a href="https://support.brave.com/" rel="noopener noreferrer" target="_blank">Brave</a></li>
+          <li><a href="https://help.opera.com/" rel="noopener noreferrer" target="_blank">Opera</a></li>
+        </ul>
+        <p>Available controls differ by browser, operating system and device.</p>
+      </section>
+
+      <section>
+        <h2>10. Disabling browser storage</h2>
+        <p>Blocking or deleting stored information may remove saved screen calibration settings, reset appearance preferences or require certain security checks to be repeated.</p>
+        <p>Core calculations are intended to remain available without unnecessary tracking. Optional analytics or advertising, if introduced later, should not unnecessarily prevent access to free measurement tools.</p>
+      </section>
+
+      <section>
+        <h2>11. Storage duration</h2>
+        <p>The two application localStorage values remain until the browser or relevant tool removes or resets them. Provider-managed cookies or identifiers, if present in the deployed infrastructure, may use durations determined by their provider and configuration.</p>
+        <p>Those durations should be documented after production verification rather than estimated here.</p>
+      </section>
+
+      <section>
+        <h2>12. Changes to this Cookie Policy</h2>
+        <p>This policy may change when website features, storage technologies, providers or legal requirements change. The latest version will remain on this page with its revision date.</p>
+        <p>Where required, significant changes will be communicated through appropriate notices or updated consent choices.</p>
+      </section>
+
+      <section>
+        <h2>13. Contact us</h2>
+        <p>For questions about cookies or browser storage, use the <a href="/contact">Contact page</a> or email <a href="mailto:contact@sizevera.com">contact@sizevera.com</a>.</p>
+      </section>
+
+      <p class="last-updated"><strong>Last updated:</strong> December 1, 2026</p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .policy-content section { margin-bottom: 2.75rem; }
+  .policy-content h2 { margin: 0 0 1rem; color: #0f172a; font-size: 1.25rem; line-height: 1.4; font-weight: 800; }
+  :global(.dark) .policy-content h2 { color: #fff; }
+  .policy-content h3 { margin: 1.25rem 0 .5rem; color: #334155; font-size: 1.05rem; line-height: 1.5; font-weight: 700; }
+  :global(.dark) .policy-content h3 { color: #e2e8f0; }
+  .policy-content p { margin: 0 0 1rem; }
+  .policy-content ul { margin: .5rem 0 1.25rem; padding-left: 1.35rem; list-style: disc; }
+  .policy-content li { margin: .35rem 0; }
+  .policy-content a { color: #2563eb; text-decoration: none; }
+  .policy-content a:hover { text-decoration: underline; }
+  .policy-content code { border-radius: .25rem; background: #e2e8f0; padding: .1rem .35rem; }
+  :global(.dark) .policy-content code { background: #1e293b; }
+  .provider { margin: 1rem 0 1.25rem; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+  :global(.dark) .provider { border-color: #1e293b; background: #0f172a; }
+  .provider summary { cursor: pointer; padding: 12px 14px; font-weight: 700; }
+  .provider div { border-top: 1px solid #e2e8f0; padding: 12px 14px 4px; }
+  :global(.dark) .provider div { border-color: #1e293b; }
+  .inventory-wrap { overflow-x: auto; margin: 1rem 0; }
+  .inventory-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .inventory-wrap th, .inventory-wrap td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+  :global(.dark) .inventory-wrap th, :global(.dark) .inventory-wrap td { border-color: #1e293b; }
+  .inventory-wrap th { background: #f8fafc; color: #334155; }
+  :global(.dark) .inventory-wrap th { background: #1e293b; color: #e2e8f0; }
+  .last-updated { padding-top: 1.25rem; border-top: 1px solid #e2e8f0; color: #64748b; }
+  :global(.dark) .last-updated { border-color: #1e293b; }
+  @media (max-width: 640px) { .inventory-wrap table { min-width: 620px; } }
+</style>

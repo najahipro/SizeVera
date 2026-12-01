@@ -1,0 +1,847 @@
+---
+// SizeVera — Furniture Size Visualizer Component (Tool 22)
+// Authoritative visual reference: sizevera_furniture_size_visualizer.html
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Furniture Size Visualizer Workspace"
+    id="furniture-visualizer-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+      <!-- Units -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Units</span>
+        <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-1 gap-1" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="cm" class="fur-unit-btn px-2.5 py-0.5 rounded bg-blue-600 text-white font-semibold text-xs shadow-xs transition">cm</button>
+          <button type="button" data-unit="m" class="fur-unit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">m</button>
+          <button type="button" data-unit="in" class="fur-unit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">in</button>
+          <button type="button" data-unit="ft" class="fur-unit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">ft</button>
+        </div>
+      </div>
+
+      <!-- Room Settings -->
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Room Dimensions</span>
+          <span id="panel-room-area" class="font-mono text-xs text-blue-600 dark:text-blue-400 font-bold tabular-nums">20.00 m²</span>
+        </div>
+        <input id="in-room-name" type="text" value="Living Room" placeholder="Optional room name" aria-label="Optional room name" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Width (<span class="unit-lbl">cm</span>)</span>
+            <input id="in-room-w" type="number" min="50" step="10" value="400" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Length (<span class="unit-lbl">cm</span>)</span>
+            <input id="in-room-l" type="number" min="50" step="10" value="500" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+        </div>
+      </div>
+
+      <!-- Add Furniture Searchable Selector -->
+      <div class="flex flex-col gap-1.5 relative">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Furniture Items</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Standard footprints</span>
+        </div>
+        <button id="btn-add-furniture" type="button" class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-blue-600 dark:text-blue-400 text-xs font-medium transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Furniture</span>
+        </button>
+        <div id="add-furniture-menu" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-2 flex flex-col gap-1.5">
+          <input id="furniture-type-search" type="text" placeholder="Search sofa, bed, desk..." class="w-full px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:border-blue-600 outline-hidden">
+          <div id="furniture-type-list" class="max-h-48 overflow-y-auto flex flex-col text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Compact Furniture Cards List -->
+      <div id="furniture-list" class="flex flex-col gap-2 overflow-y-auto max-h-[380px] pr-1"></div>
+
+      <!-- Reset Room -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+        <button id="btn-reset-room" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:white text-xs font-medium transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Room</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Interactive Floor-Plan Canvas & Results -->
+    <div class="order-1 lg:order-2 flex-1 flex flex-col bg-white dark:bg-slate-900 min-w-0" id="furniture-workspace-stage">
+      <!-- Visualization Toolbar -->
+      <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-2.5 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+            </svg>
+            <span>Drag items directly to position</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+            <input id="chk-grid" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Grid</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+            <input id="chk-snap" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Snap 10cm</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+            <input id="chk-clearances" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Wall Distances</span>
+          </label>
+          <button id="fur-btn-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shrink-0">
+            <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+            </svg>
+            <span class="fs-btn-text">Fullscreen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SVG Canvas Container -->
+      <div class="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="canvas-headline" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Floor occupancy: 20.86% (4.17 m² occupied)</span>
+          <div id="boundary-alerts" class="flex flex-wrap items-center gap-2">
+            <span id="out-of-bounds-alert" class="hidden text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200 dark:border-rose-900 flex items-center gap-1.5">
+              <span id="out-of-bounds-text">Item outside room walls</span>
+              <button id="btn-reposition-all" type="button" class="underline hover:text-rose-900 dark:hover:text-rose-100 text-[11px] font-bold">Move inside</button>
+            </span>
+            <span id="collision-alert" class="hidden text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200 dark:border-amber-900">
+              <span id="collision-text">Items overlap</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="vis-canvas-container" class="w-full h-[320px] sm:h-[380px] lg:h-[440px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center justify-center overflow-hidden p-2 select-none relative touch-none">
+          <svg id="floor-svg" viewBox="0 0 800 440" class="w-full h-full" aria-label="Interactive 2D Room Floor Plan"></svg>
+        </div>
+      </div>
+
+      <!-- Occupancy & Clearances Stats Panel -->
+      <div class="p-6 flex flex-col gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Room Total</span>
+            <span id="stat-total-area" class="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">20.00 m²</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Occupied Floor Area</span>
+            <span id="stat-occupied-area" class="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">4.17 m²</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Footprint</span>
+            <span id="stat-footprint-area" class="font-mono text-sm font-bold text-slate-700 dark:text-slate-300">4.17 m²</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Uncovered Floor</span>
+            <span id="stat-uncovered-area" class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">15.83 m²</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Occupancy %</span>
+            <span id="stat-occupancy-pct" class="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">20.86%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Usage Instructions -->
+  <section aria-label="How to use the Furniture Size Visualizer" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Set room dimensions</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Enter your room's width and length in meters, centimeters, feet, or inches.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Add &amp; arrange furniture</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Choose from common presets or enter custom dimensions, then drag pieces into place.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Check clearances &amp; walkways</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Ensure at least 70–90 cm of walking clearance around sofas and tables for comfortable circulation.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { analyzeFloorPlan, type PlacedFurniture } from '../../core/geometry/floorPlanGeometry';
+
+  function initFurnitureVisualizer() {
+    const rootEl = document.getElementById('furniture-visualizer-root') as HTMLElement | null;
+    if (!rootEl) return;
+    const root: HTMLElement = rootEl;
+
+    const PRESETS = [
+      { name: '3-Seater Sofa', category: 'living', w: 2.2, l: 0.9, color: '#3B82F6' },
+      { name: '2-Seater Loveseat', category: 'living', w: 1.6, l: 0.85, color: '#2563EB' },
+      { name: 'Sectional L-Sofa', category: 'living', w: 2.8, l: 1.8, color: '#1D4ED8' },
+      { name: 'Coffee Table', category: 'living', w: 1.1, l: 0.6, color: '#D97706' },
+      { name: 'TV Console', category: 'living', w: 1.8, l: 0.45, color: '#475569' },
+      { name: 'Queen Bed', category: 'bedroom', w: 1.6, l: 2.0, color: '#8B5CF6' },
+      { name: 'King Bed', category: 'bedroom', w: 1.9, l: 2.0, color: '#7C3AED' },
+      { name: 'Single Bed', category: 'bedroom', w: 0.9, l: 1.9, color: '#A855F7' },
+      { name: 'Nightstand', category: 'bedroom', w: 0.5, l: 0.4, color: '#9333EA' },
+      { name: 'Dining Table (6P)', category: 'dining', w: 1.6, l: 0.9, color: '#059669' },
+      { name: 'Round Dining Table', category: 'dining', w: 1.1, l: 1.1, color: '#10B981' },
+      { name: 'Work Desk', category: 'office', w: 1.4, l: 0.7, color: '#0284C7' },
+      { name: 'Bookshelf', category: 'storage', w: 0.9, l: 0.35, color: '#64748B' },
+      { name: 'Armchair', category: 'living', w: 0.85, l: 0.85, color: '#0EA5E9' }
+    ];
+
+    const UNIT_MULT: Record<string, number> = { cm: 100, m: 1, in: 39.3701, ft: 3.28084 };
+    const UNIT_LBL: Record<string, string> = { cm: 'cm', m: 'm', in: 'in', ft: 'ft' };
+
+    const state = {
+      unit: 'cm',
+      room: { width: 4.0, length: 5.0, name: 'Living Room' }, // in meters
+      items: [
+        { id: 'item-1', name: '3-Seater Sofa', category: 'living', x: 0.9, y: 0.5, width: 2.2, length: 0.9, rotation: 0, color: '#3B82F6' },
+        { id: 'item-2', name: 'Coffee Table', category: 'living', x: 1.45, y: 1.7, width: 1.1, length: 0.6, rotation: 0, color: '#D97706' },
+        { id: 'item-3', name: 'TV Console', category: 'living', x: 1.1, y: 4.2, width: 1.8, length: 0.45, rotation: 0, color: '#475569' },
+        { id: 'item-4', name: 'Armchair', category: 'living', x: 0.3, y: 1.6, width: 0.85, length: 0.85, rotation: 90, color: '#0EA5E9' }
+      ] as PlacedFurniture[],
+      nextId: 5,
+      showGrid: true,
+      snap10cm: true,
+      showClearances: true,
+      selectedId: 'item-1'
+    };
+
+    function fmtLen(m: number): string {
+      const v = m * UNIT_MULT[state.unit];
+      return state.unit === 'm' ? v.toFixed(2) : v.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function toMeters(val: number | string): number {
+      const n = typeof val === 'number' ? val : parseFloat(val);
+      if (isNaN(n) || n <= 0) return 0.5;
+      return n / UNIT_MULT[state.unit];
+    }
+
+    function updateUnitLabels() {
+      root.querySelectorAll('.unit-lbl').forEach(el => {
+        el.textContent = UNIT_LBL[state.unit];
+      });
+      const rwInp = root.querySelector('#in-room-w') as HTMLInputElement | null;
+      const rlInp = root.querySelector('#in-room-l') as HTMLInputElement | null;
+      if (rwInp) rwInp.value = (state.room.width * UNIT_MULT[state.unit]).toFixed(1).replace(/\.0$/, '');
+      if (rlInp) rlInp.value = (state.room.length * UNIT_MULT[state.unit]).toFixed(1).replace(/\.0$/, '');
+    }
+
+    function repositionItemInside(item: PlacedFurniture) {
+      const isRotated = (item.rotation % 180 !== 0);
+      const effW = isRotated ? item.length : item.width;
+      const effL = isRotated ? item.width : item.length;
+      const maxAllowedX = Math.max(0, state.room.width - effW);
+      const maxAllowedY = Math.max(0, state.room.length - effL);
+      item.x = Math.max(0, Math.min(maxAllowedX, item.x));
+      item.y = Math.max(0, Math.min(maxAllowedY, item.y));
+    }
+
+    function repositionAllInside() {
+      state.items.forEach(item => repositionItemInside(item));
+      render();
+    }
+
+    function renderFurnitureList(analysisResult?: ReturnType<typeof analyzeFloorPlan>) {
+      const container = root.querySelector('#furniture-list') as HTMLElement | null;
+      if (!container) return;
+
+      const analysis = analysisResult || analyzeFloorPlan(state.room, state.items);
+
+      container.innerHTML = state.items.map(item => {
+        const isSel = item.id === state.selectedId;
+        const itemAnalysis = analysis.itemsAnalysis.get(item.id);
+        const isOOB = itemAnalysis?.isOutOfBounds;
+        const u = UNIT_LBL[state.unit];
+        return `
+          <div data-item-card="${item.id}" class="border rounded-lg p-2.5 flex flex-col gap-2 transition cursor-pointer ${isSel ? 'border-blue-500 bg-blue-50/40 dark:bg-blue-950/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'}">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color || '#3B82F6'};"></span>
+                <input type="text" data-card-name="${item.id}" value="${item.name}" class="w-full text-xs font-semibold bg-transparent border-0 focus:ring-0 text-slate-900 dark:text-slate-100 p-0 outline-hidden">
+              </div>
+              <div class="flex items-center gap-1">
+                ${isOOB ? `<button type="button" data-act="reposition" data-id="${item.id}" title="Move item inside walls" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 hover:bg-rose-200 transition">Move In</button>` : ''}
+                <button type="button" data-act="rot" data-id="${item.id}" title="Rotate 90°" class="p-1 text-slate-400 hover:text-blue-600 text-xs">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+                <button type="button" data-act="del" data-id="${item.id}" title="Remove" class="p-1 text-slate-400 hover:text-rose-600 text-xs">&times;</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+              <label class="flex items-center gap-1">
+                <span>W:</span>
+                <input type="number" step="5" data-card-w="${item.id}" value="${(item.width * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                <span>${u}</span>
+              </label>
+              <label class="flex items-center gap-1">
+                <span>L:</span>
+                <input type="number" step="5" data-card-l="${item.id}" value="${(item.length * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                <span>${u}</span>
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-item-card]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).closest('button')) return;
+          state.selectedId = (card as HTMLElement).dataset.itemCard || '';
+          renderFurnitureList();
+          renderSvg();
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-card-name]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const item = state.items.find(x => x.id === inp.dataset.cardName);
+          if (item) { item.name = inp.value; renderSvg(); }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-card-w]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const item = state.items.find(x => x.id === inp.dataset.cardW);
+          if (item) { item.width = toMeters(inp.value); renderSvg(); }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-card-l]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const item = state.items.find(x => x.id === inp.dataset.cardL);
+          if (item) { item.length = toMeters(inp.value); renderSvg(); }
+        });
+      });
+
+      container.onchange = event => {
+        const target = event.target;
+        if (target instanceof HTMLInputElement && (target.matches('[data-card-w]') || target.matches('[data-card-l]'))) {
+          renderFurnitureList();
+        }
+      };
+
+      container.querySelectorAll<HTMLButtonElement>('[data-act="reposition"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const item = state.items.find(x => x.id === btn.dataset.id);
+          if (item) {
+            repositionItemInside(item);
+            render();
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>('[data-act="rot"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.items.find(x => x.id === btn.dataset.id);
+          if (item) {
+            item.rotation = (item.rotation + 90) % 360;
+            render();
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>('[data-act="del"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.items = state.items.filter(x => x.id !== btn.dataset.id);
+          if (state.selectedId === btn.dataset.id) {
+            state.selectedId = state.items[0]?.id || '';
+          }
+          render();
+        });
+      });
+    }
+
+    // Geometry & Drag Coordinate Transforms
+    let svgScale = 1;
+    let roomOriginX = 0;
+    let roomOriginY = 0;
+
+    function renderSvg() {
+      const svg = root.querySelector('#floor-svg') as SVGSVGElement | null;
+      if (!svg) return;
+
+      const analysis = analyzeFloorPlan(state.room, state.items);
+
+      // Update text statistics
+      const roomAreaEl = root.querySelector('#panel-room-area');
+      const statTotal = root.querySelector('#stat-total-area');
+      const statOccupied = root.querySelector('#stat-occupied-area');
+      const statFootprint = root.querySelector('#stat-footprint-area');
+      const statUncovered = root.querySelector('#stat-uncovered-area');
+      const statPct = root.querySelector('#stat-occupancy-pct');
+      const headline = root.querySelector('#canvas-headline');
+      const oobAlert = root.querySelector('#out-of-bounds-alert');
+      const collAlert = root.querySelector('#collision-alert');
+
+      if (roomAreaEl) roomAreaEl.textContent = `${analysis.roomAreaM2.toFixed(2)} m²`;
+      if (statTotal) statTotal.textContent = `${analysis.roomAreaM2.toFixed(2)} m²`;
+      if (statOccupied) statOccupied.textContent = `${analysis.occupiedAreaM2.toFixed(2)} m²`;
+      if (statFootprint) statFootprint.textContent = `${analysis.totalFootprintM2.toFixed(2)} m²`;
+      if (statUncovered) statUncovered.textContent = `${analysis.uncoveredAreaM2.toFixed(2)} m²`;
+      if (statPct) statPct.textContent = `${analysis.occupancyPercent.toFixed(2)}%`;
+      if (headline) {
+        headline.textContent = `Floor occupancy: ${analysis.occupancyPercent.toFixed(2)}% (${analysis.occupiedAreaM2.toFixed(2)} m² occupied)`;
+      }
+
+      if (oobAlert) {
+        oobAlert.classList.toggle('hidden', !analysis.hasOutOfBounds);
+        const oobText = root.querySelector('#out-of-bounds-text');
+        if (oobText) {
+          const oobCount = Array.from(analysis.itemsAnalysis.values()).filter(x => x.isOutOfBounds).length;
+          oobText.textContent = oobCount === 1 ? '1 item outside walls' : `${oobCount} items outside walls`;
+        }
+      }
+
+      if (collAlert) {
+        collAlert.classList.toggle('hidden', !analysis.hasCollisions);
+      }
+
+      const svgW = 800;
+      const svgH = 440;
+      const pad = 44;
+      const availW = svgW - 2 * pad;
+      const availH = svgH - 2 * pad;
+
+      // Dynamic Scene Bounding Box: Encompasses both the room and all furniture items
+      let sceneMinX = 0;
+      let sceneMinY = 0;
+      let sceneMaxX = state.room.width;
+      let sceneMaxY = state.room.length;
+
+      state.items.forEach(item => {
+        const isRotated = (item.rotation % 180 !== 0);
+        const effW = isRotated ? item.length : item.width;
+        const effL = isRotated ? item.width : item.length;
+        sceneMinX = Math.min(sceneMinX, item.x);
+        sceneMinY = Math.min(sceneMinY, item.y);
+        sceneMaxX = Math.max(sceneMaxX, item.x + effW);
+        sceneMaxY = Math.max(sceneMaxY, item.y + effL);
+      });
+
+      const sceneW = Math.max(0.1, sceneMaxX - sceneMinX);
+      const sceneH = Math.max(0.1, sceneMaxY - sceneMinY);
+
+      svgScale = Math.min(availW / sceneW, availH / sceneH);
+      const scenePixW = sceneW * svgScale;
+      const scenePixH = sceneH * svgScale;
+
+      const sceneOriginX = (svgW - scenePixW) / 2;
+      const sceneOriginY = (svgH - scenePixH) / 2;
+
+      roomOriginX = sceneOriginX - sceneMinX * svgScale;
+      roomOriginY = sceneOriginY - sceneMinY * svgScale;
+
+      const roomPixW = state.room.width * svgScale;
+      const roomPixH = state.room.length * svgScale;
+
+      let markup = '';
+
+      // Grid
+      if (state.showGrid) {
+        markup += `<defs>
+          <pattern id="grid-pat" width="${svgScale * 0.5}" height="${svgScale * 0.5}" patternUnits="userSpaceOnUse">
+            <path d="M ${svgScale * 0.5} 0 L 0 0 0 ${svgScale * 0.5}" fill="none" stroke="rgba(226, 232, 240, 0.6)" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="url(#grid-pat)" />`;
+      }
+
+      // Room border (walls)
+      markup += `
+        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="none" stroke="#0F172A" stroke-width="3" rx="2"/>
+        <text x="${roomOriginX + roomPixW / 2}" y="${roomOriginY - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#64748B">${fmtLen(state.room.width)} ${UNIT_LBL[state.unit]}</text>
+        <text x="${roomOriginX - 10}" y="${roomOriginY + roomPixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#64748B">${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]}</text>
+      `;
+
+      // Render Furniture Elements
+      state.items.forEach(item => {
+        const itemAnalysis = analysis.itemsAnalysis.get(item.id);
+        const isRotated = (item.rotation % 180 !== 0);
+        const effW = isRotated ? item.length : item.width;
+        const effL = isRotated ? item.width : item.length;
+
+        const pixX = roomOriginX + item.x * svgScale;
+        const pixY = roomOriginY + item.y * svgScale;
+        const pixW = effW * svgScale;
+        const pixL = effL * svgScale;
+
+        const isSel = item.id === state.selectedId;
+        const isBad = itemAnalysis?.isOutOfBounds || (itemAnalysis?.overlapsWith.length || 0) > 0;
+        const strokeColor = isBad ? '#EF4444' : (isSel ? '#2563EB' : (item.color || '#3B82F6'));
+        const fillColor = isBad ? 'rgba(239, 68, 68, 0.22)' : (isSel ? 'rgba(37, 99, 235, 0.22)' : 'rgba(59, 130, 246, 0.14)');
+
+        // Clearances to walls
+        let clearanceMarkup = '';
+        if (state.showClearances && isSel && itemAnalysis && !itemAnalysis.isOutOfBounds) {
+          const clr = itemAnalysis.clearanceToWalls;
+          const u = UNIT_LBL[state.unit];
+          clearanceMarkup += `
+            <line x1="${roomOriginX}" y1="${pixY + pixL / 2}" x2="${pixX}" y2="${pixY + pixL / 2}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
+            <text x="${(roomOriginX + pixX) / 2}" y="${pixY + pixL / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.left)} ${u}</text>
+            <line x1="${pixX + pixW}" y1="${pixY + pixL / 2}" x2="${roomOriginX + roomPixW}" y2="${pixY + pixL / 2}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
+            <text x="${(pixX + pixW + roomOriginX + roomPixW) / 2}" y="${pixY + pixL / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.right)} ${u}</text>
+            <line x1="${pixX + pixW / 2}" y1="${roomOriginY}" x2="${pixX + pixW / 2}" y2="${pixY}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
+            <text x="${pixX + pixW / 2 + 6}" y="${(roomOriginY + pixY) / 2}" text-anchor="start" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.top)} ${u}</text>
+            <line x1="${pixX + pixW / 2}" y1="${pixY + pixL}" x2="${pixX + pixW / 2}" y2="${roomOriginY + roomPixH}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
+            <text x="${pixX + pixW / 2 + 6}" y="${(pixY + pixL + roomOriginY + roomPixH) / 2}" text-anchor="start" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.bottom)} ${u}</text>
+          `;
+        }
+
+        // Top-view vector illustration details based on furniture category
+        let details = '';
+        const nameLower = item.name.toLowerCase();
+        if (nameLower.includes('sofa') || nameLower.includes('loveseat') || nameLower.includes('couch')) {
+          // Cushions and armrests
+          const armW = Math.min(pixW * 0.12, 14);
+          const backL = Math.min(pixL * 0.22, 16);
+          details = `
+            <rect x="${pixX}" y="${pixY}" width="${pixW}" height="${backL}" fill="${strokeColor}" opacity="0.18" />
+            <rect x="${pixX}" y="${pixY}" width="${armW}" height="${pixL}" fill="${strokeColor}" opacity="0.22" rx="2" />
+            <rect x="${pixX + pixW - armW}" y="${pixY}" width="${armW}" height="${pixL}" fill="${strokeColor}" opacity="0.22" rx="2" />
+            <line x1="${pixX + pixW / 2}" y1="${pixY + backL}" x2="${pixX + pixW / 2}" y2="${pixY + pixL}" stroke="${strokeColor}" stroke-width="1" opacity="0.4" />
+          `;
+        } else if (nameLower.includes('bed')) {
+          // Headboard & pillows
+          const headH = Math.min(pixL * 0.15, 16);
+          const pillowW = Math.min(pixW * 0.38, 30);
+          const pillowH = Math.min(pixL * 0.22, 18);
+          details = `
+            <rect x="${pixX}" y="${pixY}" width="${pixW}" height="${headH}" fill="${strokeColor}" opacity="0.4" />
+            <rect x="${pixX + pixW * 0.08}" y="${pixY + headH + 4}" width="${pillowW}" height="${pillowH}" rx="3" fill="#ffffff" stroke="${strokeColor}" stroke-width="1" opacity="0.8" />
+            <rect x="${pixX + pixW - pillowW - pixW * 0.08}" y="${pixY + headH + 4}" width="${pillowW}" height="${pillowH}" rx="3" fill="#ffffff" stroke="${strokeColor}" stroke-width="1" opacity="0.8" />
+            <line x1="${pixX + 4}" y1="${pixY + pixL * 0.5}" x2="${pixX + pixW - 4}" y2="${pixY + pixL * 0.5}" stroke="${strokeColor}" stroke-dasharray="2 2" stroke-width="1" opacity="0.5" />
+          `;
+        } else if (nameLower.includes('table') || nameLower.includes('desk')) {
+          details = `
+            <rect x="${pixX + 4}" y="${pixY + 4}" width="${Math.max(2, pixW - 8)}" height="${Math.max(2, pixL - 8)}" fill="none" stroke="${strokeColor}" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.4" rx="2" />
+          `;
+        } else if (nameLower.includes('console') || nameLower.includes('bookshelf')) {
+          details = `
+            <line x1="${pixX + pixW * 0.33}" y1="${pixY}" x2="${pixX + pixW * 0.33}" y2="${pixY + pixL}" stroke="${strokeColor}" stroke-width="1" opacity="0.4" />
+            <line x1="${pixX + pixW * 0.66}" y1="${pixY}" x2="${pixX + pixW * 0.66}" y2="${pixY + pixL}" stroke="${strokeColor}" stroke-width="1" opacity="0.4" />
+          `;
+        }
+
+        markup += `
+          ${clearanceMarkup}
+          <g data-item-id="${item.id}" class="cursor-move" style="touch-action: none;">
+            <rect x="${pixX}" y="${pixY}" width="${pixW}" height="${pixL}" rx="3" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${isSel ? '2.5' : '1.8'}" />
+            ${details}
+            <text x="${pixX + pixW / 2}" y="${pixY + pixL / 2 - 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A" pointer-events="none">${item.name}</text>
+            <text x="${pixX + pixW / 2}" y="${pixY + pixL / 2 + 11}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B" pointer-events="none">${fmtLen(effW)} × ${fmtLen(effL)} ${UNIT_LBL[state.unit]}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = markup;
+      attachPointerHandlers();
+    }
+
+    // Stable Drag Handler: does NOT tear down SVG during active dragging!
+    let activeDrag: {
+      itemId: string;
+      startX: number;
+      startY: number;
+      itemOrigX: number;
+      itemOrigY: number;
+      element: SVGGElement;
+    } | null = null;
+
+    function attachPointerHandlers() {
+      const svg = root.querySelector('#floor-svg');
+      if (!svg) return;
+
+      svg.querySelectorAll<SVGGElement>('[data-item-id]').forEach(g => {
+        g.addEventListener('pointerdown', (e: PointerEvent) => {
+          e.preventDefault();
+          const id = g.dataset.itemId;
+          if (!id) return;
+          const item = state.items.find(x => x.id === id);
+          if (!item) return;
+
+          state.selectedId = id;
+          g.setPointerCapture(e.pointerId);
+
+          activeDrag = {
+            itemId: id,
+            startX: e.clientX,
+            startY: e.clientY,
+            itemOrigX: item.x,
+            itemOrigY: item.y,
+            element: g
+          };
+        });
+
+        g.addEventListener('pointermove', (e: PointerEvent) => {
+          if (!activeDrag || activeDrag.itemId !== g.dataset.itemId) return;
+          const dx = (e.clientX - activeDrag.startX) / svgScale;
+          const dy = (e.clientY - activeDrag.startY) / svgScale;
+
+          let newX = activeDrag.itemOrigX + dx;
+          let newY = activeDrag.itemOrigY + dy;
+
+          if (state.snap10cm) {
+            newX = Math.round(newX * 10) / 10;
+            newY = Math.round(newY * 10) / 10;
+          }
+
+          const item = state.items.find(x => x.id === activeDrag!.itemId);
+          if (item) {
+            item.x = newX;
+            item.y = newY;
+            // Update visual position of this node without innerHTML reconstruction
+            const isRotated = (item.rotation % 180 !== 0);
+            const effW = isRotated ? item.length : item.width;
+            const effL = isRotated ? item.width : item.length;
+            const pixX = roomOriginX + item.x * svgScale;
+            const pixY = roomOriginY + item.y * svgScale;
+            const pixW = effW * svgScale;
+            const pixL = effL * svgScale;
+
+            const rect = g.querySelector('rect');
+            if (rect) {
+              rect.setAttribute('x', String(pixX));
+              rect.setAttribute('y', String(pixY));
+            }
+            const texts = g.querySelectorAll('text');
+            if (texts[0]) {
+              texts[0].setAttribute('x', String(pixX + pixW / 2));
+              texts[0].setAttribute('y', String(pixY + pixL / 2 - 3));
+            }
+            if (texts[1]) {
+              texts[1].setAttribute('x', String(pixX + pixW / 2));
+              texts[1].setAttribute('y', String(pixY + pixL / 2 + 11));
+            }
+          }
+        });
+
+        const endDrag = (e: PointerEvent) => {
+          if (activeDrag && activeDrag.itemId === g.dataset.itemId) {
+            try { g.releasePointerCapture(e.pointerId); } catch (_) {}
+            activeDrag = null;
+            render();
+          }
+        };
+
+        g.addEventListener('pointerup', endDrag);
+        g.addEventListener('pointercancel', endDrag);
+      });
+    }
+
+    function render() {
+      const analysis = analyzeFloorPlan(state.room, state.items);
+      renderFurnitureList(analysis);
+      renderSvg();
+    }
+
+    // Event listeners
+    root.querySelectorAll('.fur-unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = (btn as HTMLElement).dataset.unit;
+        if (!u || u === state.unit) return;
+        state.unit = u;
+        root.querySelectorAll('.fur-unit-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        updateUnitLabels();
+        render();
+      });
+    });
+
+    root.querySelector('#in-room-w')?.addEventListener('input', (e) => {
+      state.room.width = Math.max(1, toMeters((e.target as HTMLInputElement).value));
+      render();
+    });
+    root.querySelector('#in-room-l')?.addEventListener('input', (e) => {
+      state.room.length = Math.max(1, toMeters((e.target as HTMLInputElement).value));
+      render();
+    });
+    root.querySelector('#in-room-name')?.addEventListener('input', (e) => {
+      state.room.name = (e.target as HTMLInputElement).value || 'Room';
+    });
+
+    root.querySelector('#btn-reposition-all')?.addEventListener('click', () => {
+      repositionAllInside();
+    });
+
+    // Add furniture menu
+    const addBtn = root.querySelector('#btn-add-furniture');
+    const addMenu = root.querySelector('#add-furniture-menu');
+    const searchInp = root.querySelector('#furniture-type-search') as HTMLInputElement | null;
+    const typeList = root.querySelector('#furniture-type-list');
+
+    function populateAddList(filter = '') {
+      if (!typeList) return;
+      const lower = filter.toLowerCase();
+      const filtered = PRESETS.filter(p => p.name.toLowerCase().includes(lower));
+      typeList.innerHTML = filtered.map(p => `
+        <button type="button" data-preset-name="${p.name}" class="w-full text-left px-2 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700/60 flex items-center justify-between text-xs text-slate-800 dark:text-slate-200">
+          <span>${p.name}</span>
+          <span class="font-mono text-slate-400 text-[11px]">${(p.w * 100).toFixed(0)}×${(p.l * 100).toFixed(0)} cm</span>
+        </button>
+      `).join('');
+
+      typeList.querySelectorAll<HTMLButtonElement>('[data-preset-name]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS.find(x => x.name === btn.dataset.presetName);
+          if (p) {
+            const newItemId = `item-${state.nextId++}`;
+            state.items.push({
+              id: newItemId,
+              name: p.name,
+              category: p.category,
+              x: Math.max(0.2, (state.room.width - p.w) / 2),
+              y: Math.max(0.2, (state.room.length - p.l) / 2),
+              width: p.w,
+              length: p.l,
+              rotation: 0,
+              color: p.color
+            });
+            state.selectedId = newItemId;
+            addMenu?.classList.add('hidden');
+            render();
+          }
+        });
+      });
+    }
+
+    addBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      addMenu?.classList.toggle('hidden');
+      if (!addMenu?.classList.contains('hidden')) {
+        populateAddList();
+        searchInp?.focus();
+      }
+    });
+
+    searchInp?.addEventListener('input', () => {
+      populateAddList(searchInp.value);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!addMenu?.contains(e.target as Node) && e.target !== addBtn) {
+        addMenu?.classList.add('hidden');
+      }
+    });
+
+    // Checkboxes
+    root.querySelector('#chk-grid')?.addEventListener('change', (e) => {
+      state.showGrid = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+    root.querySelector('#chk-snap')?.addEventListener('change', (e) => {
+      state.snap10cm = (e.target as HTMLInputElement).checked;
+    });
+    root.querySelector('#chk-clearances')?.addEventListener('change', (e) => {
+      state.showClearances = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+
+    // Fullscreen handling
+    const fsBtn = root.querySelector('#fur-btn-fullscreen');
+    const stage = root.querySelector('#furniture-workspace-stage') as HTMLElement | null;
+
+    function updateFsBtn() {
+      const isFs = !!document.fullscreenElement;
+      const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+      const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+      const text = fsBtn?.querySelector('.fs-btn-text');
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (text) text.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      renderSvg();
+    }
+
+    fsBtn?.addEventListener('click', () => {
+      if (!stage) return;
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsBtn();
+    });
+
+    // Reset room
+    root.querySelector('#btn-reset-room')?.addEventListener('click', () => {
+      state.unit = 'cm';
+      state.room = { width: 4.0, length: 5.0, name: 'Living Room' };
+      state.items = [
+        { id: 'item-1', name: '3-Seater Sofa', category: 'living', x: 0.9, y: 0.5, width: 2.2, length: 0.9, rotation: 0, color: '#3B82F6' },
+        { id: 'item-2', name: 'Coffee Table', category: 'living', x: 1.45, y: 1.7, width: 1.1, length: 0.6, rotation: 0, color: '#D97706' },
+        { id: 'item-3', name: 'TV Console', category: 'living', x: 1.1, y: 4.2, width: 1.8, length: 0.45, rotation: 0, color: '#475569' },
+        { id: 'item-4', name: 'Armchair', category: 'living', x: 0.3, y: 1.6, width: 0.85, length: 0.85, rotation: 90, color: '#0EA5E9' }
+      ];
+      state.selectedId = 'item-1';
+      updateUnitLabels();
+      render();
+    });
+
+    // Init
+    updateUnitLabels();
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFurnitureVisualizer);
+  } else {
+    initFurnitureVisualizer();
+  }
+  document.addEventListener('astro:page-load', initFurnitureVisualizer);
+</script>
+
+<style is:global>
+  #furniture-workspace-stage:fullscreen {
+    background-color: #ffffff !important;
+    padding: 1.5rem !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+  .dark #furniture-workspace-stage:fullscreen {
+    background-color: #0f172a !important;
+  }
+  :fullscreen #furniture-workspace-stage svg:not(#floor-svg) {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+  }
+  #furniture-workspace-stage:fullscreen #vis-canvas-container {
+    height: calc(100vh - 240px) !important;
+    min-height: 480px !important;
+  }
+</style>

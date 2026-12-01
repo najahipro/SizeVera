@@ -1,0 +1,832 @@
+---
+// SizeVera — Necklace Length Visualizer Component (Tool 15)
+// Authoritative visual reference: sizevera_necklace_length_visualizer.html
+// Multi-strand necklace layering on neutral technical reference torso
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Necklace Length Visualizer Workspace"
+    id="necklace-vis-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+      <!-- Unit Selector -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Units</span>
+        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="in" class="unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition">inches</button>
+          <button type="button" data-unit="cm" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">cm</button>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">
+            Quick Presets (Active: <span id="active-preset-target" class="font-semibold text-slate-900 dark:text-white">Necklace 1</span>)
+          </span>
+        </div>
+        <div id="preset-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Dynamic Necklace Cards Panel (1 to 4) -->
+      <div id="necklaces-panel" class="flex flex-col gap-2.5"></div>
+
+      <!-- Add Necklace Button -->
+      <button
+        id="btn-add-necklace"
+        type="button"
+        class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Add Necklace (Max 4)</span>
+      </button>
+
+      <!-- Reset Comparison Button -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750 text-xs font-medium transition"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Comparison</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Visualization Canvas & Layering Results -->
+    <div class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- Interactive Visualization Workspace (Fullscreen Target) -->
+      <div id="necklace-interactive-workspace" class="flex flex-col bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+
+        <!-- Visualization Toolbar -->
+        <div class="tool-fullscreen-toolbar px-4 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="toggle-labels"
+              type="button"
+              aria-pressed="true"
+              class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+              </svg>
+              <span>Show Labels</span>
+            </button>
+            <button
+              id="toggle-guides"
+              type="button"
+              aria-pressed="true"
+              class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+              </svg>
+              <span>Reference Guides</span>
+            </button>
+            <button
+              id="btn-center"
+              type="button"
+              class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>Center View</span>
+            </button>
+            <button
+              id="btn-fullscreen"
+              type="button"
+              aria-label="Enter fullscreen mode"
+              title="Fullscreen workspace"
+              class="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap shrink-0 shadow-2xs text-xs font-medium"
+            >
+              <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+              </svg>
+              <span id="fs-btn-text" class="text-xs font-medium whitespace-nowrap">Fullscreen</span>
+            </button>
+          </div>
+
+          <!-- Legend -->
+          <div id="canvas-legend" class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300 min-w-0"></div>
+        </div>
+
+        <!-- Neutral Technical Reference Torso & Necklace Curves Canvas -->
+        <div
+          id="canvas-container"
+          class="relative w-full h-[460px] bg-slate-50/50 dark:bg-slate-850/50 flex items-center justify-center overflow-hidden select-none"
+        >
+          <svg id="necklace-svg" viewBox="0 0 820 440" class="w-full h-full max-w-[820px]" aria-label="Illustrative reference torso showing necklace lengths">
+            <!-- Torso Silhouette -->
+            <g id="torso-silhouette" fill="#F8FAFC" class="dark:fill-slate-800" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M 358 32 C 360 72, 355 96, 336 112 C 304 128, 240 144, 212 162 C 194 174, 188 198, 190 236 L 202 424 L 618 424 L 630 236 C 632 198, 626 174, 608 162 C 580 144, 516 128, 484 112 C 465 96, 460 72, 462 32 Z" />
+              <path d="M 392 138 C 362 136, 316 142, 278 152" fill="none" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1.25" />
+              <path d="M 428 138 C 458 136, 504 142, 542 152" fill="none" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1.25" />
+              <path d="M 398 134 Q 410 142 422 134" fill="none" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1.25" />
+            </g>
+            <g id="guides-layer"></g>
+            <g id="necklaces-layer"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Layering Results Table Section -->
+      <div class="p-5 flex flex-col gap-3">
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 font-semibold text-slate-600 dark:text-slate-400">
+                <th class="py-2.5 px-3">Necklace</th>
+                <th class="py-2.5 px-3">Length (in)</th>
+                <th class="py-2.5 px-3">Length (cm)</th>
+                <th class="py-2.5 px-3">Trade Category</th>
+                <th class="py-2.5 px-3">Pendant Drop</th>
+                <th class="py-2.5 px-3 text-right">Adjacent Chain Diff</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 text-pretty">
+          Note: Adjacent chain differences represent total chain length difference (not the vertical drop separation distance between strands on the chest).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Required Illustrative Torso Disclaimer Outside Canvas -->
+  <p class="text-center text-xs text-slate-500 dark:text-slate-400 -mt-3">
+    Illustrative reference torso. Actual necklace placement varies by wearer, body proportions and necklace construction.
+  </p>
+
+  <!-- Standard Necklace Length Reference Chart -->
+  <section aria-label="Common necklace length reference chart" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col gap-3 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-white">Standard Necklace Length Reference Chart</h2>
+      <span class="text-xs text-slate-500 dark:text-slate-400">Common jewelry trade conventions; exact naming may vary by retailer.</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-0.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-white">Collar</span>
+        <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">12–14 in</span>
+        <span class="font-mono text-[10px] text-slate-400">30–36 cm</span>
+      </div>
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-0.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-white">Choker</span>
+        <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">14–16 in</span>
+        <span class="font-mono text-[10px] text-slate-400">36–41 cm</span>
+      </div>
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-0.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-white">Princess</span>
+        <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">17–19 in</span>
+        <span class="font-mono text-[10px] text-slate-400">43–48 cm</span>
+      </div>
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-0.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-white">Matinee</span>
+        <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">20–24 in</span>
+        <span class="font-mono text-[10px] text-slate-400">51–61 cm</span>
+      </div>
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-0.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-white">Opera</span>
+        <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">28–36 in</span>
+        <span class="font-mono text-[10px] text-slate-400">71–91 cm</span>
+      </div>
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col gap-0.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-white">Rope</span>
+        <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">36+ in</span>
+        <span class="font-mono text-[10px] text-slate-400">91+ cm</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Concise Usage Instructions -->
+  <section aria-label="How to use the necklace length visualizer" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Set chain lengths.</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Adjust up to four necklaces from 12 to 40 inches using sliders, exact inputs, or standard length presets.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Add optional pendant drops.</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Specify pendant drop lengths to see how a charm or medallion extends the lowest point of a chain.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Compare layering spacing.</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Toggle labels and reference guides to evaluate how multiple chains layer together across the collarbone and chest.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practical Layering Example & Methodology -->
+  <section aria-label="Layering example and methodology" class="text-center flex flex-col items-center gap-1.5 px-2">
+    <p class="text-xs text-slate-600 dark:text-slate-400 max-w-4xl text-pretty leading-relaxed">
+      <strong class="font-semibold text-slate-900 dark:text-white">Classic 3-strand layering (16&quot; + 18&quot; + 20&quot;):</strong>
+      Stepping up by <span class="font-mono text-slate-900 dark:text-white">2.0 in</span> (<span class="font-mono text-slate-900 dark:text-white">5.08 cm</span>) per chain separates a
+      <span class="font-mono text-slate-900 dark:text-white">16 in</span> Choker, <span class="font-mono text-slate-900 dark:text-white">18 in</span> Princess, and
+      <span class="font-mono text-slate-900 dark:text-white">20 in</span> Matinee strand cleanly without tangling.
+    </p>
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-3xl text-pretty">
+      Methodology &amp; sources: Curve paths map total chain length (1 in = 2.54 cm) onto a neutral reference torso based on standard GIA and Jewelers of America trade length conventions.
+    </p>
+  </section>
+</div>
+
+<!-- CLIENT SCRIPT -->
+<script>
+  import {
+    type NecklaceUnit,
+    type NecklaceItem,
+    NECKLACE_PRESETS_IN,
+    NECKLACE_COLOR_PALETTE,
+    getNecklaceTradeCategory,
+    computeNecklaceLayering,
+    generateNecklaceCurveCoordinates,
+    necklaceLengthToInches,
+    necklaceLengthFromInches
+  } from '../../core/geometry/necklaceEngine';
+
+  function initNecklaceVisualizer() {
+    const root = document.getElementById('necklace-vis-root');
+    if (!root) return;
+
+    const DEFAULT_NECKLACES: NecklaceItem[] = [
+      { id: 1, name: 'Necklace 1', lengthIn: 16, colorId: 'blue', visible: true, pendantIn: 0 },
+      { id: 2, name: 'Necklace 2', lengthIn: 18, colorId: 'teal', visible: true, pendantIn: 0 },
+      { id: 3, name: 'Necklace 3', lengthIn: 20, colorId: 'amber', visible: true, pendantIn: 0 }
+    ];
+
+    const state = {
+      unit: 'in' as NecklaceUnit,
+      activeId: 1,
+      showLabels: true,
+      showGuides: true,
+      necklaces: DEFAULT_NECKLACES.map(n => ({ ...n }))
+    };
+
+    const panel = root.querySelector('#necklaces-panel');
+    const presetsEl = root.querySelector('#preset-chips');
+    const activeTarget = root.querySelector('#active-preset-target');
+    const btnAdd = root.querySelector('#btn-add-necklace') as HTMLButtonElement | null;
+    const guidesLayer = root.querySelector('#guides-layer');
+    const necklacesLayer = root.querySelector('#necklaces-layer');
+    const legend = root.querySelector('#canvas-legend');
+    const tbody = root.querySelector('#results-tbody');
+    function getColorHex(colorId: string): string {
+      return (NECKLACE_COLOR_PALETTE.find(c => c.id === colorId) || NECKLACE_COLOR_PALETTE[0]).hex;
+    }
+
+    function fmtVal(inVal: number): string {
+      const value = necklaceLengthFromInches(inVal, state.unit);
+      return state.unit === 'cm'
+        ? `${value.toFixed(2)} cm`
+        : `${value.toFixed(1).replace(/\.0$/, '')} in`;
+    }
+
+    function formatControlValue(inVal: number): string {
+      return necklaceLengthFromInches(inVal, state.unit).toFixed(state.unit === 'cm' ? 2 : 1);
+    }
+
+    function syncActiveCard() {
+      const activeN = state.necklaces.find(n => n.id === state.activeId);
+      if (activeTarget && activeN) activeTarget.textContent = activeN.name;
+
+      panel?.querySelectorAll('[data-neck-id]').forEach(card => {
+        const isActive = Number((card as HTMLElement).dataset.neckId) === state.activeId;
+        card.classList.toggle('border-blue-400', isActive);
+        card.classList.toggle('dark:border-blue-600', isActive);
+        card.classList.toggle('shadow-xs', isActive);
+        card.classList.toggle('ring-1', isActive);
+        card.classList.toggle('ring-blue-400/20', isActive);
+      });
+    }
+
+    function syncNecklaceSummary(n: NecklaceItem, card: HTMLElement) {
+      const summary = card.querySelector('[data-role="trade-summary"]');
+      if (summary) {
+        summary.textContent = `${getNecklaceTradeCategory(n.lengthIn)} · ${necklaceLengthFromInches(n.lengthIn, 'cm').toFixed(2)} cm`;
+      }
+    }
+
+    function renderPresets() {
+      if (!presetsEl) return;
+      const activeN = state.necklaces.find(n => n.id === state.activeId) || state.necklaces[0];
+      if (activeTarget && activeN) activeTarget.textContent = activeN.name;
+
+      presetsEl.innerHTML = NECKLACE_PRESETS_IN.map(inVal => {
+        const isMatch = activeN && Math.abs(activeN.lengthIn - inVal) < 0.05;
+        const label = state.unit === 'cm'
+          ? `${necklaceLengthFromInches(inVal, 'cm').toFixed(2)} cm`
+          : `${inVal}"`;
+        return `
+          <button
+            type="button"
+            data-preset-in="${inVal}"
+            class="preset-btn px-2 py-0.5 rounded border font-mono text-xs transition ${
+              isMatch
+                ? 'border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-semibold shadow-xs'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderControls() {
+      if (!panel) return;
+      renderPresets();
+
+      panel.innerHTML = state.necklaces.map(n => {
+        const hex = getColorHex(n.colorId);
+        const isActive = n.id === state.activeId;
+        const canRemove = state.necklaces.length > 1;
+        const dispLen = formatControlValue(n.lengthIn);
+        const dispPend = formatControlValue(n.pendantIn);
+
+        return `
+          <div
+            data-neck-id="${n.id}"
+            class="border rounded-lg p-3 bg-white dark:bg-slate-900 flex flex-col gap-2 transition ${
+              isActive
+                ? 'border-blue-400 dark:border-blue-600 shadow-xs ring-1 ring-blue-400/20'
+                : 'border-slate-200 dark:border-slate-800'
+            }"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <button type="button" data-action="select-active" class="flex items-center gap-2 text-left min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${hex}"></span>
+                <span class="text-xs font-semibold text-slate-900 dark:text-white truncate">${n.name}</span>
+              </button>
+
+              <div class="flex items-center gap-1.5">
+                <!-- Color swatches -->
+                <div class="flex items-center gap-1" role="group" aria-label="Necklace color">
+                  ${NECKLACE_COLOR_PALETTE.map(c => `
+                    <button
+                      type="button"
+                      data-action="set-color"
+                      data-color-id="${c.id}"
+                      aria-label="${c.name}"
+                      class="w-3.5 h-3.5 rounded-full border transition ${
+                        n.colorId === c.id
+                          ? 'border-slate-900 dark:border-white scale-110 shadow-xs'
+                          : 'border-transparent opacity-70 hover:opacity-100'
+                      }"
+                      style="background-color: ${c.hex}"
+                    ></button>
+                  `).join('')}
+                </div>
+
+                <button
+                  type="button"
+                  data-action="toggle-vis"
+                  aria-label="Toggle visibility"
+                  class="p-0.5 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    ${n.visible
+                      ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />'
+                      : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />'
+                    }
+                  </svg>
+                </button>
+
+                ${canRemove ? `
+                  <button
+                    type="button"
+                    data-action="remove"
+                    aria-label="Remove ${n.name}"
+                    class="p-0.5 text-slate-400 hover:text-red-600 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-[1fr_80px] items-center gap-2">
+              <input
+                type="range"
+                data-action="slider"
+                min="12"
+                max="40"
+                step="0.5"
+                value="${n.lengthIn}"
+                aria-label="${n.name} length slider"
+                class="w-full accent-blue-600 cursor-pointer"
+              />
+              <input
+                type="number"
+                data-action="length-input"
+                min="${state.unit === 'cm' ? 30.48 : 12}"
+                max="${state.unit === 'cm' ? 101.60 : 40}"
+                step="${state.unit === 'cm' ? 0.01 : 0.1}"
+                value="${dispLen}"
+                class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-right text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+              />
+            </div>
+
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <span data-role="trade-summary" class="font-mono">${getNecklaceTradeCategory(n.lengthIn)} · ${necklaceLengthFromInches(n.lengthIn, 'cm').toFixed(2)} cm</span>
+              <label class="inline-flex items-center gap-1">
+                <span>Pendant (${state.unit}):</span>
+                <input
+                  type="number"
+                  data-action="pendant-input"
+                  min="0"
+                  max="${state.unit === 'cm' ? 10 : 4}"
+                  step="${state.unit === 'cm' ? 0.01 : 0.05}"
+                  value="${dispPend}"
+                  class="w-12 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-[11px] tabular-nums text-right text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+                />
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (btnAdd) {
+        btnAdd.disabled = state.necklaces.length >= 4;
+        btnAdd.classList.toggle('opacity-50', state.necklaces.length >= 4);
+      }
+      syncActiveCard();
+    }
+
+    function renderCanvas() {
+      // Reference Guides
+      if (guidesLayer) {
+        if (state.showGuides) {
+          guidesLayer.innerHTML = `
+            <line x1="160" y1="145" x2="660" y2="145" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" stroke-dasharray="4 4" />
+            <text x="152" y="148" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="#64748B" class="dark:fill-slate-400">Collarbone</text>
+            <line x1="160" y1="226" x2="660" y2="226" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" stroke-dasharray="4 4" />
+            <text x="152" y="229" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="#64748B" class="dark:fill-slate-400">Upper Chest</text>
+            <line x1="160" y1="312" x2="660" y2="312" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" stroke-dasharray="4 4" />
+            <text x="152" y="315" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="#64748B" class="dark:fill-slate-400">Mid Torso</text>
+          `;
+        } else {
+          guidesLayer.innerHTML = '';
+        }
+      }
+
+      // Render Necklace Curves
+      if (necklacesLayer) {
+        const visibleItems = state.necklaces.filter(n => n.visible);
+        let curvesHtml = '';
+
+        // Draw longest first so shorter chains overlay neatly on top
+        const sortedForDraw = [...visibleItems].sort((a, b) => b.lengthIn - a.lengthIn);
+
+        // Compute curves and prepare label positions for collision resolution
+        const labelPositions: { n: typeof sortedForDraw[0]; hex: string; coords: ReturnType<typeof generateNecklaceCurveCoordinates>; labelY: number }[] = [];
+
+        sortedForDraw.forEach(n => {
+          const hex = getColorHex(n.colorId);
+          const coords = generateNecklaceCurveCoordinates(n.lengthIn, n.pendantIn, 410);
+
+          curvesHtml += `<path d="${coords.pathD}" fill="none" stroke="${hex}" stroke-width="2.5" stroke-linecap="round" />`;
+
+          // Pendant drop
+          if (n.pendantIn > 0) {
+            const pPx = n.pendantIn * 10;
+            curvesHtml += `
+              <line x1="410" y1="${coords.dropY}" x2="410" y2="${coords.dropY + pPx}" stroke="${hex}" stroke-width="1.75" />
+              <circle cx="410" cy="${coords.dropY + pPx + 3}" r="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="${hex}" stroke-width="2" />
+            `;
+          }
+
+          labelPositions.push({ n, hex, coords, labelY: coords.dropY });
+        });
+
+        // Anti-collision spacing pass from top to bottom
+        if (state.showLabels) {
+          labelPositions.sort((a, b) => a.coords.dropY - b.coords.dropY);
+          const minGap = 26;
+          for (let i = 1; i < labelPositions.length; i++) {
+            if (labelPositions[i].labelY - labelPositions[i - 1].labelY < minGap) {
+              labelPositions[i].labelY = labelPositions[i - 1].labelY + minGap;
+            }
+          }
+
+          labelPositions.forEach(({ n, hex, coords, labelY }) => {
+            const labelX = 648;
+            const anchorOnCurveX = coords.rightX;
+            const anchorOnCurveY = coords.startY + (coords.dropY - coords.startY) * 0.82;
+
+            curvesHtml += `
+              <line x1="${anchorOnCurveX}" y1="${anchorOnCurveY}" x2="${labelX - 6}" y2="${labelY}" stroke="${hex}" stroke-width="1" stroke-dasharray="2 2" opacity="0.75" />
+              <circle cx="${anchorOnCurveX}" cy="${anchorOnCurveY}" r="2.5" fill="${hex}" />
+              <rect x="${labelX}" y="${labelY - 11}" width="118" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <circle cx="${labelX + 12}" cy="${labelY}" r="3.5" fill="${hex}" />
+              <text x="${labelX + 22}" y="${labelY + 4}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A" class="dark:fill-white">${fmtVal(n.lengthIn)}</text>
+            `;
+          });
+        }
+
+        necklacesLayer.innerHTML = curvesHtml;
+
+        // Legend
+        if (legend) {
+          legend.innerHTML = visibleItems.map(n => `
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${getColorHex(n.colorId)}"></span>
+              <span>${n.name}</span>
+            </span>
+          `).join('');
+        }
+
+        renderTable();
+      }
+    }
+
+    function renderTable() {
+      if (!tbody) return;
+      const layering = computeNecklaceLayering(state.necklaces);
+
+      tbody.innerHTML = layering.map(res => {
+        const n = res.item;
+        const hex = getColorHex(n.colorId);
+        const cmVal = res.lengthCm.toFixed(2);
+        let diffStr = '<span class="text-slate-400">Shortest</span>';
+
+        if (res.adjacentDiffIn !== null && res.adjacentDiffCm !== null) {
+          diffStr = `<span class="text-blue-600 dark:text-blue-400 font-semibold">+${res.adjacentDiffIn.toFixed(1).replace(/\.0$/, '')} in</span> <span class="text-slate-400">(+${res.adjacentDiffCm.toFixed(2)} cm)</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${hex}"></span>
+                <span class="font-medium text-slate-900 dark:text-white">${n.name}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 font-mono tabular-nums">${Number(n.lengthIn).toFixed(1).replace(/\.0$/, '')} in</td>
+            <td class="py-2.5 px-3 font-mono tabular-nums">${cmVal} cm</td>
+            <td class="py-2.5 px-3 text-slate-800 dark:text-slate-200">${res.tradeCategory}</td>
+            <td class="py-2.5 px-3 font-mono tabular-nums">${n.pendantIn > 0 ? fmtVal(n.pendantIn) : '—'}</td>
+            <td class="py-2.5 px-3 font-mono text-right tabular-nums">${diffStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Unit toggle
+    const updateUnitButtons = () => {
+      root.querySelectorAll('.unit-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.unit === state.unit;
+        b.className = isActive
+          ? 'unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition'
+          : 'unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+    };
+
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = (btn as HTMLElement).dataset.unit as NecklaceUnit;
+        updateUnitButtons();
+        renderControls();
+        renderCanvas();
+      });
+    });
+
+    presetsEl?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('.preset-btn') as HTMLElement | null;
+      if (!btn || !btn.dataset.presetIn) return;
+      const inVal = parseFloat(btn.dataset.presetIn);
+      const activeN = state.necklaces.find(n => n.id === state.activeId) || state.necklaces[0];
+      if (activeN && !isNaN(inVal)) {
+        activeN.lengthIn = inVal;
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    panel?.addEventListener('click', e => {
+      const card = (e.target as HTMLElement).closest('[data-neck-id]') as HTMLElement | null;
+      if (!card) return;
+      const n = state.necklaces.find(x => x.id === Number(card.dataset.neckId));
+      if (!n) return;
+      state.activeId = n.id;
+
+      const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement | null;
+      if (!btn) {
+        renderControls();
+        return;
+      }
+
+      const action = btn.dataset.action;
+      if (action === 'select-active') {
+        renderControls();
+      } else if (action === 'set-color') {
+        n.colorId = btn.dataset.colorId || 'blue';
+        renderControls();
+        renderCanvas();
+      } else if (action === 'toggle-vis') {
+        n.visible = !n.visible;
+        renderControls();
+        renderCanvas();
+      } else if (action === 'remove' && state.necklaces.length > 1) {
+        state.necklaces = state.necklaces.filter(x => x.id !== n.id);
+        if (state.activeId === n.id) state.activeId = state.necklaces[0].id;
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    panel?.addEventListener('input', e => {
+      const card = (e.target as HTMLElement).closest('[data-neck-id]') as HTMLElement | null;
+      if (!card) return;
+      const n = state.necklaces.find(x => x.id === Number(card.dataset.neckId));
+      if (!n) return;
+      state.activeId = n.id;
+      syncActiveCard();
+
+      const target = e.target as HTMLInputElement;
+      const action = target.dataset.action;
+      const val = parseFloat(target.value);
+      if (isNaN(val)) return;
+
+      if (action === 'slider') {
+        n.lengthIn = Math.min(40, Math.max(12, val));
+        const numInput = card.querySelector('[data-action="length-input"]') as HTMLInputElement | null;
+        if (numInput) numInput.value = formatControlValue(n.lengthIn);
+        syncNecklaceSummary(n, card);
+        renderPresets();
+        renderCanvas();
+      } else if (action === 'length-input') {
+        const inVal = necklaceLengthToInches(val, state.unit);
+        n.lengthIn = Math.min(40, Math.max(12, inVal));
+        const sliderEl = card.querySelector('[data-action="slider"]') as HTMLInputElement | null;
+        if (sliderEl) sliderEl.value = n.lengthIn.toString();
+        syncNecklaceSummary(n, card);
+        renderPresets();
+        renderCanvas();
+      } else if (action === 'pendant-input') {
+        const inVal = necklaceLengthToInches(val, state.unit);
+        n.pendantIn = Math.min(4, Math.max(0, inVal));
+        renderCanvas();
+      }
+    });
+
+    btnAdd?.addEventListener('click', () => {
+      if (state.necklaces.length >= 4) return;
+      const nextIdx = state.necklaces.length + 1;
+      const nextLengths = [16, 18, 20, 24];
+      const newN: NecklaceItem = {
+        id: Date.now(),
+        name: `Necklace ${nextIdx}`,
+        lengthIn: nextLengths[nextIdx - 1] || 24,
+        colorId: NECKLACE_COLOR_PALETTE[(nextIdx - 1) % NECKLACE_COLOR_PALETTE.length].id,
+        visible: true,
+        pendantIn: 0
+      };
+      state.necklaces.push(newN);
+      state.activeId = newN.id;
+      renderControls();
+      renderCanvas();
+    });
+
+    root.querySelector('#btn-reset')?.addEventListener('click', () => {
+      state.unit = 'in';
+      state.necklaces = DEFAULT_NECKLACES.map(n => ({ ...n }));
+      state.activeId = 1;
+      updateUnitButtons();
+      renderControls();
+      renderCanvas();
+    });
+
+    const toggleLabelsBtn = root.querySelector('#toggle-labels');
+    toggleLabelsBtn?.addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      toggleLabelsBtn.setAttribute('aria-pressed', String(state.showLabels));
+      toggleLabelsBtn.className = state.showLabels
+        ? 'h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-medium transition'
+        : 'h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      renderCanvas();
+    });
+
+    const toggleGuidesBtn = root.querySelector('#toggle-guides');
+    toggleGuidesBtn?.addEventListener('click', () => {
+      state.showGuides = !state.showGuides;
+      toggleGuidesBtn.setAttribute('aria-pressed', String(state.showGuides));
+      toggleGuidesBtn.className = state.showGuides
+        ? 'h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-medium transition'
+        : 'h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      renderCanvas();
+    });
+
+    root.querySelector('#btn-center')?.addEventListener('click', renderCanvas);
+
+    const interactiveWorkspace = root.querySelector('#necklace-interactive-workspace') as HTMLElement | null;
+    const fsBtn = root.querySelector('#btn-fullscreen');
+    const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+    const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+    const fsBtnText = root.querySelector('#fs-btn-text');
+
+    const updateFsUI = () => {
+      const isFs = document.fullscreenElement === interactiveWorkspace;
+      enterIcon?.classList.toggle('hidden', isFs);
+      exitIcon?.classList.toggle('hidden', !isFs);
+      if (fsBtnText) fsBtnText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      if (fsBtn) {
+        fsBtn.setAttribute('aria-label', isFs ? 'Exit fullscreen mode' : 'Enter fullscreen mode');
+        fsBtn.setAttribute('title', isFs ? 'Exit fullscreen mode (Esc)' : 'Fullscreen workspace');
+      }
+      setTimeout(renderCanvas, 60);
+    };
+
+    fsBtn?.addEventListener('click', () => {
+      if (!interactiveWorkspace) return;
+      if (!document.fullscreenElement) {
+        interactiveWorkspace.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFsUI);
+
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && document.fullscreenElement === interactiveWorkspace) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    document.addEventListener('keydown', onKeydown);
+
+    renderControls();
+    renderCanvas();
+  }
+
+  document.addEventListener('astro:page-load', initNecklaceVisualizer);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNecklaceVisualizer);
+  } else {
+    initNecklaceVisualizer();
+  }
+</script>
+
+<style is:global>
+  #necklace-interactive-workspace:fullscreen {
+    background-color: #ffffff;
+    width: 100vw !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: auto !important;
+  }
+  .dark #necklace-interactive-workspace:fullscreen {
+    background-color: #0f172a;
+  }
+  #necklace-interactive-workspace:fullscreen svg:not(#necklace-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+  }
+  #necklace-interactive-workspace:fullscreen #necklace-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 820px !important;
+    max-height: 75vh !important;
+  }
+  #necklace-interactive-workspace:fullscreen #canvas-container {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 400px !important;
+  }
+</style>

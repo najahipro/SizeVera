@@ -1,0 +1,741 @@
+---
+// SizeVera — Tool 07: Screen Size Calculator
+// Faithfully reproducing sizevera_screen_size_calculator.html with all 6 calculation modes and geometric validation.
+---
+
+<div id="screen-calculator-root" class="w-full space-y-8">
+
+  <!-- UNIFIED WORKSPACE -->
+  <section aria-label="Screen Size Calculator Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs">
+
+    <!-- LEFT CALCULATOR PANEL (320px WIDE ON DESKTOP) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[320px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col gap-4">
+
+      <!-- 1. "WHAT DO YOU KNOW?" MODE SELECTOR -->
+      <div class="flex flex-col gap-1.5">
+        <label for="calc-mode" class="text-xs font-bold text-slate-900 dark:text-white">What do you know?</label>
+        <select id="calc-mode" class="w-full px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-blue-600 dark:text-blue-400 text-xs font-semibold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none">
+          <option value="diag-ar" selected>Diagonal + Aspect Ratio</option>
+          <option value="w-h">Width + Height</option>
+          <option value="w-ar">Width + Aspect Ratio</option>
+          <option value="h-ar">Height + Aspect Ratio</option>
+          <option value="diag-w">Diagonal + Width</option>
+          <option value="diag-h">Diagonal + Height</option>
+        </select>
+      </div>
+
+      <!-- 2. OUTPUT MEASUREMENT UNIT -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Output Measurement Unit</span>
+        <div class="grid grid-cols-3 gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-lg border border-slate-200 dark:border-slate-700" role="radiogroup" aria-label="Output unit">
+          <button type="button" data-unit="mm" aria-pressed="false" class="unit-btn py-1 px-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">mm</button>
+          <button type="button" data-unit="cm" aria-pressed="true" class="unit-btn py-1 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors">cm</button>
+          <button type="button" data-unit="in" aria-pressed="false" class="unit-btn py-1 px-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">inches</button>
+        </div>
+      </div>
+
+      <!-- 3. INPUT FIELDS CONTAINER -->
+      <div class="flex flex-col gap-3 p-3.5 rounded-lg bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Known Inputs</span>
+          <span id="input-error-badge" class="hidden text-[10px] font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-1.5 py-0.5 rounded border border-red-200 dark:border-red-900/60">Invalid Input</span>
+        </div>
+
+        <!-- Diagonal Field -->
+        <label id="field-diag" class="flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Diagonal</span>
+            <select id="diag-unit" aria-label="Diagonal unit" class="px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+              <option value="in" selected>inches</option>
+              <option value="cm">cm</option>
+              <option value="mm">mm</option>
+            </select>
+          </div>
+          <input id="input-diag" type="number" step="0.1" min="0.1" value="27" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none">
+        </label>
+
+        <!-- Width Field -->
+        <label id="field-w" class="hidden flex-col gap-1">
+          <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Width (<span class="unit-label">cm</span>)</span>
+          <input id="input-w" type="number" step="0.01" min="0.01" value="59.77" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none">
+        </label>
+
+        <!-- Height Field -->
+        <label id="field-h" class="hidden flex-col gap-1">
+          <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Height (<span class="unit-label">cm</span>)</span>
+          <input id="input-h" type="number" step="0.01" min="0.01" value="33.62" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none">
+        </label>
+
+        <!-- Aspect Ratio Field -->
+        <div id="field-ar" class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Aspect Ratio</span>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-ar="4:3" class="ar-btn py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">4:3</button>
+            <button type="button" data-ar="5:4" class="ar-btn py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">5:4</button>
+            <button type="button" data-ar="16:9" class="ar-btn py-1 rounded border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 font-mono text-xs text-blue-600 dark:text-blue-400 font-bold transition-colors">16:9</button>
+            <button type="button" data-ar="16:10" class="ar-btn py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">16:10</button>
+            <button type="button" data-ar="21:9" class="ar-btn py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">21:9</button>
+            <button type="button" data-ar="32:9" class="ar-btn py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">32:9</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">Ratio Width</span>
+              <input id="input-ar-w" type="number" step="0.1" min="0.1" value="16" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+            </label>
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">Ratio Height</span>
+              <input id="input-ar-h" type="number" step="0.1" min="0.1" value="9" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. ACTION BUTTONS: COPY RESULTS & RESET -->
+      <div class="flex flex-col gap-1.5 mt-auto pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button id="btn-copy" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold shadow-xs transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          <span id="copy-label">Copy Results</span>
+        </button>
+        <button id="btn-reset" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Reset Calculator</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT VISUALIZATION CANVAS & RESULTS BAR -->
+    <div id="screen-calculator-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- TOOLBAR -->
+      <div class="screen-calc-toolbar px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-slate-900 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z M4 9h16M4 15h16M9 4v16M15 4v16"/></svg>
+            <span>Grid</span>
+          </button>
+          <button id="toggle-diag-line" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20L20 4"/></svg>
+            <span>Diagonal</span>
+          </button>
+          <button
+            id="btn-fullscreen"
+            type="button"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen workspace"
+            class="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shadow-2xs inline-flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
+          >
+            <svg class="w-4 h-4 fullscreen-enter-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            <span class="fullscreen-exit-text hidden whitespace-nowrap font-medium">Exit Fullscreen</span>
+          </button>
+        </div>
+
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          Proportional geometric diagram
+        </div>
+      </div>
+
+      <!-- CANVAS STAGE -->
+      <div id="canvas-stage" class="relative flex-1 min-h-[300px] sm:min-h-[380px] lg:min-h-[440px] bg-slate-50/50 dark:bg-slate-950/40 canvas-grid-bg overflow-hidden flex items-center justify-center p-3 sm:p-4 lg:p-6">
+        <svg id="screen-svg" class="w-full h-full max-w-[820px] max-h-[420px] overflow-visible select-none" viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Screen dimension diagram">
+          <defs>
+            <marker id="dim-arrow-start" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M7 1L1 4L7 7" fill="none" stroke="#2563EB" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </marker>
+            <marker id="dim-arrow-end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1 1L7 4L1 7" fill="none" stroke="#2563EB" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </marker>
+          </defs>
+          <g id="screen-layer"></g>
+        </svg>
+      </div>
+
+      <!-- HORIZONTAL RESULTS SECTION -->
+      <div id="screen-calc-results" class="screen-calc-results px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">Width:</span>
+              <span id="res-w" class="font-mono font-bold text-slate-900 dark:text-white tabular-nums">59.77 cm</span>
+            </div>
+            <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true"></span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">Height:</span>
+              <span id="res-h" class="font-mono font-bold text-slate-900 dark:text-white tabular-nums">33.62 cm</span>
+            </div>
+            <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true"></span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">Diagonal:</span>
+              <span id="res-d" class="font-mono font-bold text-blue-600 dark:text-blue-400 tabular-nums">27.00 in (68.58 cm)</span>
+            </div>
+            <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true"></span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">Aspect ratio:</span>
+              <span id="res-ar" class="font-mono font-bold text-slate-900 dark:text-white tabular-nums">16:9</span>
+            </div>
+            <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true"></span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 dark:text-slate-400">Screen area:</span>
+              <span id="res-area" class="font-mono font-bold text-slate-900 dark:text-white tabular-nums">2,009.68 cm²</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+          Note: Calculated dimensions represent the visible rectangular screen area, excluding bezels, stands, and physical enclosure.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3 CONCISE USAGE INSTRUCTIONS -->
+  <section aria-label="How to use Screen Size Calculator" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Choose what you know.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Select any pair of known measurements such as Diagonal + Aspect Ratio or Width + Height.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Enter known dimensions.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Type your values in mm, cm, or inches and pick a standard or custom aspect ratio.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Read calculated results.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Inspect the proportional diagram and copy exact width, height, diagonal, and area.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICAL EXAMPLE & FORMULAS -->
+  <section aria-label="Screen calculation example and formulas" class="text-center flex flex-col items-center gap-1.5 px-4">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl text-pretty">
+      Formulas: <span class="font-mono text-slate-900 dark:text-white">W = D·w/√(w²+h²)</span>, <span class="font-mono text-slate-900 dark:text-white">H = D·h/√(w²+h²)</span>, <span class="font-mono text-slate-900 dark:text-white">A = W·H</span>. Example: A 27-inch 16:9 monitor measures <span class="font-mono text-slate-900 dark:text-white font-semibold">59.77 × 33.62 cm</span> with <span class="font-mono text-slate-900 dark:text-white font-semibold">2,009.68 cm²</span> of visible area.
+    </p>
+  </section>
+
+</div>
+
+<script>
+  import {
+    calculateScreenFromDiagonalAndRatio,
+    calculateScreenFromWidthAndHeight,
+    calculateScreenFromWidthAndRatio,
+    calculateScreenFromHeightAndRatio,
+    calculateScreenFromDiagonalAndWidth,
+    calculateScreenFromDiagonalAndHeight,
+    type ScreenDimensions
+  } from '../../core/geometry/screenGeometry';
+
+  function initScreenCalculator() {
+    const root = document.getElementById('screen-calculator-root');
+    if (!root) return;
+
+    let state = {
+      mode: 'diag-ar' as 'diag-ar' | 'w-h' | 'w-ar' | 'h-ar' | 'diag-w' | 'diag-h',
+      unit: 'cm' as 'mm' | 'cm' | 'in',
+      diagVal: 27,
+      diagUnit: 'in' as 'in' | 'cm' | 'mm',
+      wVal: 59.77,
+      hVal: 33.62,
+      arW: 16,
+      arH: 9,
+      showGrid: true,
+      showDiagLine: true,
+      currentResult: null as ScreenDimensions | null
+    };
+
+    const modeSelect = root.querySelector('#calc-mode') as HTMLSelectElement | null;
+    const fieldDiag = root.querySelector('#field-diag') as HTMLElement | null;
+    const fieldW = root.querySelector('#field-w') as HTMLElement | null;
+    const fieldH = root.querySelector('#field-h') as HTMLElement | null;
+    const fieldAR = root.querySelector('#field-ar') as HTMLElement | null;
+
+    const inDiag = root.querySelector('#input-diag') as HTMLInputElement | null;
+    const diagUnitSelect = root.querySelector('#diag-unit') as HTMLSelectElement | null;
+    const inW = root.querySelector('#input-w') as HTMLInputElement | null;
+    const inH = root.querySelector('#input-h') as HTMLInputElement | null;
+    const inArW = root.querySelector('#input-ar-w') as HTMLInputElement | null;
+    const inArH = root.querySelector('#input-ar-h') as HTMLInputElement | null;
+
+    const layerEl = root.querySelector('#screen-layer') as SVGGElement | null;
+    const stageEl = root.querySelector('#canvas-stage') as HTMLElement | null;
+    const errorBadge = root.querySelector('#input-error-badge') as HTMLElement | null;
+
+    const resW = root.querySelector('#res-w') as HTMLElement | null;
+    const resH = root.querySelector('#res-h') as HTMLElement | null;
+    const resD = root.querySelector('#res-d') as HTMLElement | null;
+    const resAR = root.querySelector('#res-ar') as HTMLElement | null;
+    const resArea = root.querySelector('#res-area') as HTMLElement | null;
+    const copyLabel = root.querySelector('#copy-label') as HTMLElement | null;
+
+    function updateModeVisibility() {
+      const m = state.mode;
+      const showDiag = m === 'diag-ar' || m === 'diag-w' || m === 'diag-h';
+      const showW = m === 'w-h' || m === 'w-ar' || m === 'diag-w';
+      const showH = m === 'w-h' || m === 'h-ar' || m === 'diag-h';
+      const showAR = m === 'diag-ar' || m === 'w-ar' || m === 'h-ar';
+
+      fieldDiag?.classList.toggle('hidden', !showDiag);
+      fieldDiag?.classList.toggle('flex', showDiag);
+
+      fieldW?.classList.toggle('hidden', !showW);
+      fieldW?.classList.toggle('flex', showW);
+
+      fieldH?.classList.toggle('hidden', !showH);
+      fieldH?.classList.toggle('flex', showH);
+
+      fieldAR?.classList.toggle('hidden', !showAR);
+      fieldAR?.classList.toggle('flex', showAR);
+    }
+
+    function compute() {
+      try {
+        let result: ScreenDimensions;
+
+        if (state.mode === 'diag-ar') {
+          const diagIn = state.diagUnit === 'in' ? state.diagVal : (state.diagUnit === 'cm' ? state.diagVal / 2.54 : state.diagVal / 25.4);
+          result = calculateScreenFromDiagonalAndRatio(diagIn, state.arW, state.arH);
+        } else if (state.mode === 'w-h') {
+          result = calculateScreenFromWidthAndHeight(state.wVal, state.hVal, state.unit);
+        } else if (state.mode === 'w-ar') {
+          result = calculateScreenFromWidthAndRatio(state.wVal, state.arW, state.arH, state.unit);
+        } else if (state.mode === 'h-ar') {
+          result = calculateScreenFromHeightAndRatio(state.hVal, state.arW, state.arH, state.unit);
+        } else if (state.mode === 'diag-w') {
+          result = calculateScreenFromDiagonalAndWidth(state.diagVal, state.wVal, state.diagUnit, state.unit);
+        } else if (state.mode === 'diag-h') {
+          result = calculateScreenFromDiagonalAndHeight(state.diagVal, state.hVal, state.diagUnit, state.unit);
+        } else {
+          throw new Error('Unknown calculation mode');
+        }
+
+        state.currentResult = result;
+        errorBadge?.classList.add('hidden');
+
+        // Format outputs
+        const u = state.unit;
+        let wDisplay = result.widthCm;
+        let hDisplay = result.heightCm;
+        let dDisplay = result.diagonalCm;
+        let areaDisplay = result.areaCm2;
+
+        if (u === 'mm') {
+          wDisplay = result.widthMm;
+          hDisplay = result.heightMm;
+          dDisplay = result.diagonalMm;
+          areaDisplay = result.areaMm2;
+        } else if (u === 'in') {
+          wDisplay = result.widthIn;
+          hDisplay = result.heightIn;
+          dDisplay = result.diagonalIn;
+          areaDisplay = result.areaIn2;
+        }
+
+        if (resW) resW.textContent = `${wDisplay.toFixed(2)} ${u}`;
+        if (resH) resH.textContent = `${hDisplay.toFixed(2)} ${u}`;
+        if (resD) resD.textContent = `${result.diagonalIn.toFixed(2)} in (${dDisplay.toFixed(2)} ${u})`;
+        if (resAR) resAR.textContent = result.simplifiedRatio;
+        if (resArea) resArea.textContent = `${areaDisplay.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${u}²`;
+
+        renderDiagram(result, wDisplay, hDisplay, u);
+      } catch (err) {
+        errorBadge?.classList.remove('hidden');
+        if (resW) resW.textContent = '—';
+        if (resH) resH.textContent = '—';
+        if (resD) resD.textContent = '—';
+        if (resAR) resAR.textContent = '—';
+        if (resArea) resArea.textContent = '—';
+        if (layerEl) layerEl.innerHTML = '';
+      }
+    }
+
+    function renderDiagram(result: ScreenDimensions, wDisplay: number, hDisplay: number, u: string) {
+      if (!layerEl) return;
+
+      const maxW = 460;
+      const maxH = 240;
+      const aspect = result.widthCm / Math.max(result.heightCm, 0.01);
+
+      let drawW = maxW;
+      let drawH = drawW / aspect;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH * aspect;
+      }
+
+      const cx = 380;
+      const cy = 205;
+      const x = cx - drawW / 2;
+      const y = cy - drawH / 2;
+
+      let html = '';
+
+      // Clean rectangular screen outline
+      html += `<rect x="${x}" y="${y}" width="${drawW}" height="${drawH}" rx="3" fill="rgba(37, 99, 235, 0.06)" stroke="#2563EB" stroke-width="2" />`;
+
+      // Optional diagonal leader
+      if (state.showDiagLine) {
+        html += `<line x1="${x}" y1="${y + drawH}" x2="${x + drawW}" y2="${y}" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.65" />`;
+        const lx = x + drawW + 14;
+        const ly = y - 14;
+        html += `
+          <line x1="${x + drawW}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#2563EB" stroke-width="1.1" />
+          <rect x="${lx}" y="${ly - 10}" width="124" height="20" rx="4" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1" />
+          <text x="${lx + 62}" y="${ly + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2563EB">Diag: ${result.diagonalIn.toFixed(2)}"</text>
+        `;
+      }
+
+      // External horizontal width arrow
+      const dimY = y - 24;
+      html += `
+        <line x1="${x}" y1="${y - 4}" x2="${x}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" />
+        <line x1="${x + drawW}" y1="${y - 4}" x2="${x + drawW}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" />
+        <line x1="${x + 2}" y1="${dimY}" x2="${x + drawW - 2}" y2="${dimY}" stroke="#2563EB" stroke-width="1.3" marker-start="url(#dim-arrow-start)" marker-end="url(#dim-arrow-end)" />
+        <rect x="${cx - 44}" y="${dimY - 10}" width="88" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+        <text x="${cx}" y="${dimY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A">${wDisplay.toFixed(2)} ${u}</text>
+      `;
+
+      // External vertical height arrow
+      const dimX = x - 26;
+      html += `
+        <line x1="${x - 4}" y1="${y}" x2="${dimX - 6}" y2="${y}" stroke="#94A3B8" stroke-width="1" />
+        <line x1="${x - 4}" y1="${y + drawH}" x2="${dimX - 6}" y2="${y + drawH}" stroke="#94A3B8" stroke-width="1" />
+        <line x1="${dimX}" y1="${y + 2}" x2="${dimX}" y2="${y + drawH - 2}" stroke="#2563EB" stroke-width="1.3" marker-start="url(#dim-arrow-start)" marker-end="url(#dim-arrow-end)" />
+        <rect x="${dimX - 44}" y="${cy - 10}" width="88" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+        <text x="${dimX}" y="${cy + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A">${hDisplay.toFixed(2)} ${u}</text>
+      `;
+
+      layerEl.innerHTML = html;
+    }
+
+    // Event listeners
+    modeSelect?.addEventListener('change', () => {
+      if (!modeSelect) return;
+      state.mode = modeSelect.value as any;
+      updateModeVisibility();
+
+      // Synchronize inputs with previous valid calculation to prevent jarring jumps
+      if (state.currentResult) {
+        const r = state.currentResult;
+        if (inW) inW.value = (state.unit === 'cm' ? r.widthCm : state.unit === 'mm' ? r.widthMm : r.widthIn).toFixed(2);
+        if (inH) inH.value = (state.unit === 'cm' ? r.heightCm : state.unit === 'mm' ? r.heightMm : r.heightIn).toFixed(2);
+        if (inDiag) inDiag.value = (state.diagUnit === 'in' ? r.diagonalIn : state.diagUnit === 'cm' ? r.diagonalCm : r.diagonalMm).toFixed(2);
+      }
+      compute();
+    });
+
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newUnit = (btn as HTMLElement).dataset.unit as 'mm' | 'cm' | 'in';
+        if (newUnit === state.unit) return;
+
+        // Convert current W and H input values to new unit
+        if (state.currentResult) {
+          const r = state.currentResult;
+          if (newUnit === 'mm') {
+            state.wVal = r.widthMm;
+            state.hVal = r.heightMm;
+          } else if (newUnit === 'cm') {
+            state.wVal = r.widthCm;
+            state.hVal = r.heightCm;
+          } else {
+            state.wVal = r.widthIn;
+            state.hVal = r.heightIn;
+          }
+          if (inW) inW.value = state.wVal.toFixed(2);
+          if (inH) inH.value = state.hVal.toFixed(2);
+        }
+
+        state.unit = newUnit;
+
+        root.querySelectorAll('.unit-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.unit === state.unit;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'unit-btn py-1 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors'
+            : 'unit-btn py-1 px-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
+        });
+
+        root.querySelectorAll('.unit-label').forEach(n => {
+          n.textContent = state.unit;
+        });
+
+        compute();
+      });
+    });
+
+    inDiag?.addEventListener('input', () => {
+      const v = parseFloat(inDiag.value);
+      if (!isNaN(v) && v > 0) {
+        state.diagVal = v;
+        compute();
+      }
+    });
+
+    diagUnitSelect?.addEventListener('change', () => {
+      if (diagUnitSelect) {
+        state.diagUnit = diagUnitSelect.value as any;
+        compute();
+      }
+    });
+
+    inW?.addEventListener('input', () => {
+      const v = parseFloat(inW.value);
+      if (!isNaN(v) && v > 0) {
+        state.wVal = v;
+        compute();
+      }
+    });
+
+    inH?.addEventListener('input', () => {
+      const v = parseFloat(inH.value);
+      if (!isNaN(v) && v > 0) {
+        state.hVal = v;
+        compute();
+      }
+    });
+
+    inArW?.addEventListener('input', () => {
+      const v = parseFloat(inArW.value);
+      if (!isNaN(v) && v > 0) {
+        state.arW = v;
+        compute();
+      }
+    });
+
+    inArH?.addEventListener('input', () => {
+      const v = parseFloat(inArH.value);
+      if (!isNaN(v) && v > 0) {
+        state.arH = v;
+        compute();
+      }
+    });
+
+    root.querySelectorAll('.ar-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ar = (btn as HTMLElement).dataset.ar;
+        if (!ar) return;
+        const [w, h] = ar.split(':').map(Number);
+        state.arW = w;
+        state.arH = h;
+        if (inArW) inArW.value = String(w);
+        if (inArH) inArH.value = String(h);
+
+        root.querySelectorAll('.ar-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'ar-btn py-1 rounded border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 font-mono text-xs text-blue-600 dark:text-blue-400 font-bold transition-colors'
+            : 'ar-btn py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors';
+        });
+
+        compute();
+      });
+    });
+
+    // Toolbar events
+    const btnGrid = root.querySelector('#toggle-grid') as HTMLElement | null;
+    btnGrid?.addEventListener('click', () => {
+      state.showGrid = !state.showGrid;
+      btnGrid.setAttribute('aria-pressed', String(state.showGrid));
+      stageEl?.classList.toggle('canvas-grid-bg', state.showGrid);
+      btnGrid.className = state.showGrid
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+    });
+
+    const btnDiagLine = root.querySelector('#toggle-diag-line') as HTMLElement | null;
+    btnDiagLine?.addEventListener('click', () => {
+      state.showDiagLine = !state.showDiagLine;
+      btnDiagLine.setAttribute('aria-pressed', String(state.showDiagLine));
+      btnDiagLine.className = state.showDiagLine
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      compute();
+    });
+
+    const btnFullscreen = root.querySelector('#btn-fullscreen') as HTMLElement | null;
+    const calcWorkspace = root.querySelector('#screen-calculator-workspace') as HTMLElement | null;
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === calcWorkspace;
+      const enterIcon = btnFullscreen?.querySelector('.fullscreen-enter-icon');
+      const exitIcon = btnFullscreen?.querySelector('.fullscreen-exit-icon');
+      const exitText = btnFullscreen?.querySelector('.fullscreen-exit-text');
+
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (exitText) exitText.classList.toggle('hidden', !isFs);
+
+      if (btnFullscreen) {
+        btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Toggle fullscreen');
+        btnFullscreen.title = isFs ? 'Exit fullscreen' : 'Fullscreen workspace';
+        if (isFs) {
+          btnFullscreen.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400');
+        } else {
+          btnFullscreen.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400');
+        }
+      }
+
+      setTimeout(compute, 60);
+    }
+
+    btnFullscreen?.addEventListener('click', () => {
+      if (!calcWorkspace) return;
+      if (!document.fullscreenElement) {
+        calcWorkspace.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    window.addEventListener('resize', () => {
+      compute();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.fullscreenElement === calcWorkspace) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    root.querySelector('#btn-copy')?.addEventListener('click', () => {
+      const text = `Width: ${resW?.textContent} | Height: ${resH?.textContent} | Diagonal: ${resD?.textContent} | Aspect Ratio: ${resAR?.textContent} | Screen Area: ${resArea?.textContent}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      if (copyLabel) {
+        copyLabel.textContent = 'Copied!';
+        setTimeout(() => { copyLabel.textContent = 'Copy Results'; }, 1500);
+      }
+    });
+
+    root.querySelector('#btn-reset')?.addEventListener('click', () => {
+      state.mode = 'diag-ar';
+      state.unit = 'cm';
+      state.diagVal = 27;
+      state.diagUnit = 'in';
+      state.arW = 16;
+      state.arH = 9;
+      state.wVal = 59.77;
+      state.hVal = 33.62;
+
+      if (modeSelect) modeSelect.value = 'diag-ar';
+      if (inDiag) inDiag.value = '27';
+      if (diagUnitSelect) diagUnitSelect.value = 'in';
+      if (inW) inW.value = '59.77';
+      if (inH) inH.value = '33.62';
+      if (inArW) inArW.value = '16';
+      if (inArH) inArH.value = '9';
+
+      const cmBtn = root.querySelector('.unit-btn[data-unit="cm"]') as HTMLElement | null;
+      cmBtn?.click();
+
+      updateModeVisibility();
+      compute();
+    });
+
+    updateModeVisibility();
+    compute();
+  }
+
+  initScreenCalculator();
+  document.addEventListener('astro:page-load', initScreenCalculator);
+</script>
+
+<style is:global>
+  /* Isolated Fullscreen Styles for Screen Size Calculator */
+  #screen-calculator-workspace:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: #FFFFFF !important;
+    color: #20251F !important;
+    overflow: hidden !important;
+    z-index: 99999 !important;
+  }
+
+  html.dark #screen-calculator-workspace:fullscreen,
+  .dark #screen-calculator-workspace:fullscreen {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+  }
+
+  #screen-calculator-workspace:fullscreen .screen-calc-toolbar {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.5rem 1.25rem !important;
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    z-index: 50 !important;
+  }
+
+  html.dark #screen-calculator-workspace:fullscreen .screen-calc-toolbar,
+  .dark #screen-calculator-workspace:fullscreen .screen-calc-toolbar {
+    background-color: #1E293B !important;
+    border-bottom-color: #334155 !important;
+  }
+
+  #screen-calculator-workspace:fullscreen #canvas-stage {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  #screen-calculator-workspace:fullscreen .screen-calc-results {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    background-color: #FFFFFF !important;
+    border-top: 1px solid #E2E8F0 !important;
+    z-index: 50 !important;
+  }
+
+  html.dark #screen-calculator-workspace:fullscreen .screen-calc-results,
+  .dark #screen-calculator-workspace:fullscreen .screen-calc-results {
+    background-color: #1E293B !important;
+    border-top-color: #334155 !important;
+  }
+
+  /* Strict Icon Isolation: Prevent any interface icon from expanding in fullscreen */
+  #screen-calculator-workspace svg:not(#screen-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1.25rem !important;
+    max-height: 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Screen diagram SVG scaling inside canvas */
+  #screen-calculator-workspace #screen-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 820px !important;
+    max-height: 420px !important;
+    display: block !important;
+  }
+
+  #screen-calculator-workspace:fullscreen #screen-svg {
+    max-width: 1100px !important;
+    max-height: 65vh !important;
+    margin: auto !important;
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import { getToolIconSvg } from '../../data/toolIcons';
+
+interface Props {
+  toolId?: string;
+  iconName?: string;
+  category?: string;
+  className?: string;
+}
+
+const { toolId, iconName, className = "w-16 h-16" } = Astro.props;
+const svgMarkup = getToolIconSvg(toolId, iconName);
+---
+
+<div
+  class={`tool-illustration inline-flex items-center justify-center shrink-0 [&>svg]:w-full [&>svg]:h-full [&>svg]:block transition-transform duration-200 group-hover:scale-[1.03] ${className}`}
+  aria-hidden="true"
+  set:html={svgMarkup}
+/>

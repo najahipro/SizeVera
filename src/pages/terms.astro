@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const sections = [
+  ['about', 'About SizeVera'],
+  ['acceptance', 'Acceptance of Terms'],
+  ['free-access', 'Free Access to Our Tools'],
+  ['permitted-use', 'Permitted Use'],
+  ['prohibited-use', 'Prohibited Use'],
+  ['accuracy', 'Measurement Accuracy'],
+  ['user-files', 'User Files and Inputs'],
+  ['intellectual-property', 'Intellectual Property'],
+  ['third-party', 'Third-Party Resources'],
+  ['availability', 'Service Availability'],
+  ['advertising', 'Advertising and Future Monetization'],
+  ['privacy', 'Privacy and Data Protection'],
+  ['liability', 'Disclaimer and Liability'],
+  ['applicable-law', 'Applicable Law'],
+  ['changes', 'Changes to These Terms'],
+  ['contact', 'Contact Us'],
+];
+---
+
+<BaseLayout
+  title="Terms & Conditions | SizeVera"
+  description="Read the terms governing your use of SizeVera's free online measurement, size comparison, calculation and printable tools."
+  canonical="https://sizevera.com/terms"
+>
+  <article class="terms-page mx-auto max-w-[1280px] px-5 py-10 sm:px-6 sm:py-14">
+    <header class="mb-10 text-center">
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Legal &amp; Privacy</p>
+      <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl">Terms &amp; Conditions</h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
+        Please read these terms before using SizeVera. They explain the conditions governing access to our website and online measurement tools.
+      </p>
+    </header>
+
+    <div class="terms-layout">
+      <aside class="terms-sidebar" aria-label="Terms table of contents">
+        <nav class="desktop-toc">
+          <p class="toc-title">On this page</p>
+          <ol>
+            {sections.map(([id, title], index) => (
+              <li><a href={`#${id}`} data-toc-link={id}><span>{index + 1}</span>{title}</a></li>
+            ))}
+          </ol>
+        </nav>
+
+        <details class="mobile-toc">
+          <summary>Table of contents</summary>
+          <nav aria-label="Terms table of contents">
+            <ol>
+              {sections.map(([id, title], index) => (
+                <li><a href={`#${id}`} data-toc-link={id}><span>{index + 1}</span>{title}</a></li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      </aside>
+
+      <div class="terms-document">
+        <section id="about" data-terms-section>
+          <h2>1. About SizeVera</h2>
+          <p><a href="https://sizevera.com">SizeVera</a> is an independent online project dedicated to making measurement, size comparison, geometry and everyday calculations accessible.</p>
+          <p>The website provides free interactive tools, calculators, visualizations, printable resources and informational content for personal, educational and professional reference.</p>
+          <p>In these Terms, “SizeVera,” “we,” “us” and “our” refer to this independent project and its operator.</p>
+        </section>
+
+        <section id="acceptance" data-terms-section>
+          <h2>2. Acceptance of Terms</h2>
+          <p>These Terms govern your access to and use of SizeVera. By accessing or using the website, you agree to these Terms to the extent permitted by applicable law.</p>
+          <p>If you do not agree, discontinue use of the website. If you are below the legal age required to enter into an agreement in your jurisdiction, use SizeVera only with appropriate permission or supervision from a parent or legal guardian.</p>
+          <p>Nothing in these Terms limits rights that cannot lawfully be waived.</p>
+        </section>
+
+        <section id="free-access" data-terms-section>
+          <h2>3. Free Access to Our Tools</h2>
+          <p>SizeVera provides free access to its available online measurement and calculation tools. The current website does not require registration, paid subscriptions or software installation for available tools.</p>
+          <p>We may improve existing functionality, introduce features or change the availability of individual tools as the project develops. Significant changes to access conditions will be communicated through appropriate website updates.</p>
+        </section>
+
+        <section id="permitted-use" data-terms-section>
+          <h2>4. Permitted Use</h2>
+          <p>You may use SizeVera for lawful purposes, including personal measurements, education, print preparation, product size comparisons, geometry calculations and professional reference or planning.</p>
+          <p>You may use your own calculated results and generated measurement resources for lawful personal or commercial purposes, subject to third-party rights that clearly apply.</p>
+          <p>You are responsible for ensuring that use of the website and its results is appropriate for your intended purpose.</p>
+        </section>
+
+        <section id="prohibited-use" data-terms-section>
+          <h2>5. Prohibited Use</h2>
+          <p>You must not use SizeVera in a manner that violates applicable law, infringes the rights of others, interferes with website security or availability, introduces malware, attempts unauthorized access, creates disruptive automated requests, misrepresents SizeVera, republished protected content as a competing service, or generates fraudulent traffic or deceptive advertising activity.</p>
+          <p>These restrictions do not prevent lawful search engine indexing, accessibility tools or activities permitted by applicable law or an applicable open-source or other license.</p>
+        </section>
+
+        <section id="accuracy" data-terms-section>
+          <h2>6. Measurement Accuracy and Limitations</h2>
+          <p>SizeVera aims to provide reliable calculations and transparent measurement methods, but results may be affected by screen calibration, browser zoom, operating system scaling, display characteristics, input accuracy, rounding, printing settings, manufacturer specifications, regional sizing differences, tolerances and simplified visualization models.</p>
+
+          <h3>On-screen measurements</h3>
+          <p>Tools that display physical measurements at actual size may require screen calibration. An uncalibrated or incorrectly calibrated display may not represent true physical dimensions. Verify calibration with an appropriate physical reference before relying on on-screen measurements.</p>
+
+          <h3>Proportional visualizations</h3>
+          <p>Some tools display objects using a shared proportional scale rather than calibrated physical dimensions. These visualizations demonstrate relative dimensions and must not be interpreted as physical actual-size measurements unless explicitly stated.</p>
+
+          <h3>International size conversions</h3>
+          <p>Ring, shoe, clothing and other product sizing systems may vary between manufacturers, countries and standards. Conversion and fitting results may be approximate and do not guarantee that a product will fit.</p>
+
+          <h3>Printing and printable resources</h3>
+          <p>Printed dimensions may be affected by printer scaling, paper settings, margins and hardware tolerances. Follow available printing instructions and verify printed calibration marks or reference dimensions.</p>
+
+          <h3>Professional and critical applications</h3>
+          <p>SizeVera is a general-purpose reference platform and is not a substitute for certified instruments, professional inspections, engineering assessments or specialized advice.</p>
+          <p>Do not rely solely on SizeVera for medical, structural, safety-critical, legal, high-precision manufacturing or other applications where an incorrect measurement could cause significant harm or loss. Independently verify important purchasing, fitting, construction or production decisions.</p>
+        </section>
+
+        <section id="user-files" data-terms-section>
+          <h2>7. User Files and Measurement Inputs</h2>
+          <p>Certain tools may allow custom measurements, image selection or printable resource generation. You are responsible for ensuring that you have permission to use content you provide.</p>
+          <p>You retain your rights in images, measurements and other content you provide. Where a tool processes information locally in your browser, that information is used to perform the requested operation on your device.</p>
+          <p>SizeVera does not claim ownership of locally processed files or measurement inputs. Avoid providing unnecessary confidential or sensitive information.</p>
+          <p>For details about information handling, please refer to our <a href="/privacy">Privacy Policy</a>. Any future feature involving external file processing will be accompanied by appropriate privacy information.</p>
+        </section>
+
+        <section id="intellectual-property" data-terms-section>
+          <h2>8. Intellectual Property</h2>
+          <p>The SizeVera name, original website design, written content, software and other original materials are protected where applicable by intellectual property laws.</p>
+          <p>Users receive permission to access and use the website for purposes described in these Terms. This permission does not automatically authorize reproduction or republication of protected website materials as a competing service.</p>
+          <p>Third-party libraries, open-source software, reference materials, product names and standards remain subject to their ownership and licensing conditions. Nothing in these Terms restricts rights granted under applicable open-source licenses or lawful exceptions.</p>
+        </section>
+
+        <section id="third-party" data-terms-section>
+          <h2>9. Third-Party Resources and References</h2>
+          <p>SizeVera may link to external websites, measurement standards, product specifications, manufacturer documentation and other reference materials.</p>
+          <p>Third-party websites operate independently and are subject to their own terms and privacy policies. SizeVera does not control their availability, accuracy or future changes.</p>
+          <p>References to product names, manufacturers or trademarks do not imply sponsorship, endorsement or an official partnership.</p>
+        </section>
+
+        <section id="availability" data-terms-section>
+          <h2>10. Service Availability and Updates</h2>
+          <p>We aim to keep SizeVera accessible and useful, but uninterrupted availability cannot be guaranteed. Tools or features may be unavailable due to maintenance, updates, technical problems, security requirements or circumstances outside our reasonable control.</p>
+          <p>We may improve, modify or discontinue individual features as necessary and will provide appropriate information about significant changes where practical.</p>
+        </section>
+
+        <section id="advertising" data-terms-section>
+          <h2>11. Advertising and Future Monetization</h2>
+          <p>SizeVera currently provides an advertisement-free experience. We may introduce advertising services, including Google AdSense, in the future to support development and continued availability.</p>
+          <p>No advertising script or advertising placeholder is currently active. If advertising is introduced, relevant disclosures and applicable privacy and consent requirements will be implemented before activation.</p>
+          <p>Advertising content supplied by third parties does not represent an endorsement by SizeVera. Users must not engage in fraudulent clicks, automated advertising interactions or other deceptive activity.</p>
+        </section>
+
+        <section id="privacy" data-terms-section>
+          <h2>12. Privacy and Data Protection</h2>
+          <p>Our <a href="/privacy">Privacy Policy</a> explains the browser storage and information-handling practices that apply to the website. It also describes current measurement processing and third-party technical services.</p>
+          <p>These Terms do not replace separate consent that must be obtained under applicable privacy laws.</p>
+        </section>
+
+        <section id="liability" data-terms-section>
+          <h2>13. Disclaimer and Limitation of Liability</h2>
+          <p>SizeVera is provided for general informational, educational and practical reference purposes. While we aim to maintain accurate calculations and reliable functionality, the website and tools may contain errors, limitations or outdated reference information.</p>
+          <p>To the extent permitted by applicable law, SizeVera does not guarantee uninterrupted availability, complete accuracy, suitability for every purpose or compatibility with every device. Verify results before relying on them for important decisions.</p>
+          <p>To the extent permitted by applicable law, the operator is not responsible for losses resulting from incorrect inputs, improper calibration, unsuitable printing settings, approximate sizing information or use of tools beyond their intended purposes.</p>
+          <p>Nothing in these Terms excludes or limits liability where prohibited by law or removes mandatory consumer protections or statutory rights.</p>
+        </section>
+
+        <section id="applicable-law" data-terms-section>
+          <h2>14. Applicable Law</h2>
+          <p>These Terms are intended to be governed by applicable laws of Morocco, subject to mandatory legal protections that apply in the user's jurisdiction.</p>
+          <p>Nothing in this section deprives users of rights or remedies available under applicable mandatory law. If a dispute arises, users are encouraged to <a href="/contact">contact SizeVera</a> so it can be reviewed and, where reasonably possible, resolved amicably.</p>
+        </section>
+
+        <section id="changes" data-terms-section>
+          <h2>15. Changes to These Terms</h2>
+          <p>We may update these Terms when tools, website functionality, operational practices or legal obligations change. The latest version will remain available on this page with its revision date.</p>
+          <p>Where required, significant changes will be communicated through appropriate notices.</p>
+        </section>
+
+        <section id="contact" data-terms-section>
+          <h2>16. Contact Us</h2>
+          <p>If you have questions about these Terms, experience a tool problem or wish to report inaccurate information, use the <a href="/contact">SizeVera Contact page</a> or email <a href="mailto:contact@sizevera.com">contact@sizevera.com</a>.</p>
+          <p>SizeVera<br /><a href="https://sizevera.com">https://sizevera.com</a></p>
+        </section>
+
+        <p class="last-updated"><strong>Last updated:</strong> November 29, 2026</p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-terms-section]'));
+  const mobileDetails = document.querySelector<HTMLDetailsElement>('.mobile-toc');
+
+  links.forEach((link) => {
+    link.addEventListener('click', () => {
+      if (mobileDetails?.open) mobileDetails.open = false;
+    });
+  });
+
+  const updateActiveSection = () => {
+    let activeId = sections[0]?.id;
+    const offset = 140;
+
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= offset) activeId = section.id;
+    }
+
+    links.forEach((link) => {
+      const isActive = link.dataset.tocLink === activeId;
+      link.classList.toggle('active', isActive);
+      if (isActive) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  let scheduled = false;
+  window.addEventListener('scroll', () => {
+    if (scheduled) return;
+    scheduled = true;
+    window.requestAnimationFrame(() => {
+      updateActiveSection();
+      scheduled = false;
+    });
+  }, { passive: true });
+
+  updateActiveSection();
+</script>
+
+<style>
+  .terms-layout { display: grid; grid-template-columns: 250px minmax(0, 820px); column-gap: 48px; justify-content: center; }
+  .terms-sidebar { position: relative; }
+  .desktop-toc { position: sticky; top: 32px; max-height: calc(100vh - 64px); overflow-y: auto; border-right: 1px solid #e2e8f0; padding: 0 24px 8px 0; }
+  :global(.dark) .desktop-toc { border-color: #1e293b; }
+  .toc-title { margin: 0 0 12px; color: #64748b; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+  .desktop-toc ol, .mobile-toc ol { margin: 0; padding: 0; list-style: none; }
+  .desktop-toc li { margin: 2px 0; }
+  .desktop-toc a { display: flex; align-items: flex-start; gap: 9px; border-left: 2px solid transparent; margin-left: -2px; padding: 7px 8px; color: #64748b; font-size: 13px; line-height: 1.35; text-decoration: none; }
+  .desktop-toc a span { min-width: 16px; color: #94a3b8; }
+  .desktop-toc a:hover, .desktop-toc a.active { border-left-color: #2563eb; color: #2563eb; }
+  .desktop-toc a.active { background: rgba(37,99,235,.06); font-weight: 700; }
+  .mobile-toc { display: none; }
+
+  .terms-document { min-width: 0; font-size: 16px; line-height: 1.8; color: #334155; }
+  :global(.dark) .terms-document { color: #cbd5e1; }
+  .terms-document section { margin-bottom: 2.75rem; scroll-margin-top: 32px; }
+  .terms-document h2 { margin: 0 0 1rem; color: #0f172a; font-size: 1.25rem; line-height: 1.4; font-weight: 800; }
+  :global(.dark) .terms-document h2 { color: #fff; }
+  .terms-document h3 { margin: 1.35rem 0 .55rem; color: #334155; font-size: 1.05rem; line-height: 1.5; font-weight: 750; }
+  :global(.dark) .terms-document h3 { color: #e2e8f0; }
+  .terms-document p { margin: 0 0 1rem; }
+  .terms-document a { color: #2563eb; text-decoration: none; }
+  .terms-document a:hover { text-decoration: underline; }
+  .last-updated { padding-top: 1.25rem; border-top: 1px solid #e2e8f0; color: #64748b; }
+  :global(.dark) .last-updated { border-color: #1e293b; }
+
+  @media (max-width: 960px) {
+    .terms-layout { display: block; max-width: 820px; margin: 0 auto; }
+    .desktop-toc { display: none; }
+    .mobile-toc { display: block; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+    :global(.dark) .mobile-toc { border-color: #1e293b; background: #0f172a; }
+    .mobile-toc summary { cursor: pointer; padding: 12px 14px; font-size: 14px; font-weight: 700; }
+    .mobile-toc nav { border-top: 1px solid #e2e8f0; padding: 8px 14px 12px; }
+    :global(.dark) .mobile-toc nav { border-color: #1e293b; }
+    .mobile-toc a { display: flex; gap: 8px; padding: 7px 0; color: #64748b; font-size: 14px; text-decoration: none; }
+    .mobile-toc a.active { color: #2563eb; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { :global(html) { scroll-behavior: auto; } }
+  :global(html) { scroll-behavior: smooth; }
+</style>

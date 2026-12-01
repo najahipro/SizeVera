@@ -1,0 +1,56 @@
+---
+interface Props {
+  className?: string;
+  iconOnly?: boolean;
+  dark?: boolean;
+  withTagline?: boolean;
+}
+
+const {
+  className = 'w-[155px]',
+  iconOnly = false,
+  dark = false,
+  withTagline = false
+} = Astro.props;
+
+const lightSrc = withTagline ? '/sizevera-logo-tagline.svg' : '/sizevera-logo.svg';
+const darkSrc = withTagline ? '/sizevera-logo-tagline-dark.svg' : '/sizevera-logo-dark.svg';
+const width = withTagline ? 640 : 640;
+const height = withTagline ? 228 : 172;
+---
+
+{iconOnly ? (
+  <img
+    src="/sizevera-symbol.svg"
+    alt="SizeVera"
+    class={`${className} h-auto block`}
+    width="210"
+    height="210"
+  />
+) : dark ? (
+  <img
+    src={darkSrc}
+    alt="SizeVera — Measure Anything. Compare Everything."
+    class={`${className} h-auto block`}
+    width={width}
+    height={height}
+  />
+) : (
+  <span class="block">
+    <img
+      src={lightSrc}
+      alt="SizeVera — Measure Anything. Compare Everything."
+      class={`${className} h-auto block dark:hidden`}
+      width={width}
+      height={height}
+    />
+    <img
+      src={darkSrc}
+      alt=""
+      aria-hidden="true"
+      class={`${className} h-auto hidden dark:block`}
+      width={width}
+      height={height}
+    />
+  </span>
+)}

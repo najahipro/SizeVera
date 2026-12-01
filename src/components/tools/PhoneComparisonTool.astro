@@ -1,0 +1,882 @@
+---
+// SizeVera — Tool 09: Phone Size Comparison
+// Faithfully reproducing sizevera_phone_size_comparison.html with true proportional scaling on both axes, front and side views, and verified smartphone catalog.
+---
+
+<div id="phone-tool-root" class="w-full space-y-8">
+
+  <!-- UNIFIED WORKSPACE -->
+  <section aria-label="Phone Size Comparison Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs">
+
+    <!-- LEFT DEVICE SELECTION PANEL (340px WIDE ON DESKTOP) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[340px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col gap-4">
+
+      <!-- UNIT SELECTOR -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Measurement Unit</span>
+        <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/60 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 gap-0.5" role="radiogroup" aria-label="Measurement units">
+          <button type="button" data-unit="mm" aria-pressed="true" class="unit-btn h-7 px-2.5 rounded-md bg-blue-600 text-white font-semibold shadow-xs transition-colors text-xs">mm</button>
+          <button type="button" data-unit="cm" aria-pressed="false" class="unit-btn h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors text-xs">cm</button>
+          <button type="button" data-unit="in" aria-pressed="false" class="unit-btn h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors text-xs">inches</button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC PHONES PANEL (2 TO 4 PHONES) -->
+      <div id="phones-panel" class="flex flex-col gap-3"></div>
+
+      <!-- ADD PHONE BUTTON -->
+      <button id="btn-add-phone" type="button" class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 hover:border-blue-300 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>Add Phone (Max 4)</span>
+      </button>
+
+      <!-- RESET BUTTON -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button id="btn-reset" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Reset Comparison</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT VISUALIZATION CANVAS & RESULTS -->
+    <div id="phone-comparison-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- TOOLBAR -->
+      <div class="phone-toolbar px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-slate-900 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- Layout Mode -->
+          <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 gap-0.5">
+            <button id="layout-side" type="button" aria-pressed="true" class="h-7 px-2.5 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs transition-colors whitespace-nowrap">
+              Side by Side
+            </button>
+            <button id="layout-overlay" type="button" aria-pressed="false" class="h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap">
+              Overlay
+            </button>
+          </div>
+
+          <!-- View Focus (Front View / Side Profile) -->
+          <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 gap-0.5">
+            <button id="view-front" type="button" aria-pressed="true" class="h-7 px-2.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 font-bold shadow-2xs transition-colors whitespace-nowrap">
+              Front View
+            </button>
+            <button id="view-profile" type="button" aria-pressed="false" class="h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap">
+              Side Profile
+            </button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block" aria-hidden="true"></span>
+
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>Dimensions</span>
+          </button>
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z M4 9h16M4 15h16M9 4v16M15 4v16"/></svg>
+            <span>Grid</span>
+          </button>
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h3m12 0h3M12 3v3m0 12v3"/></svg>
+            <span>Center</span>
+          </button>
+          <button
+            id="btn-fullscreen"
+            type="button"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen workspace"
+            class="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shadow-2xs inline-flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
+          >
+            <svg class="w-4 h-4 fullscreen-enter-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            <span class="fullscreen-exit-text hidden whitespace-nowrap font-medium">Exit Fullscreen</span>
+          </button>
+        </div>
+
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+          Shared proportional scale (both axes)
+        </div>
+      </div>
+
+      <!-- CANVAS STAGE -->
+      <div id="canvas-stage" class="relative flex-1 min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] bg-slate-50/50 dark:bg-slate-950/40 canvas-grid-bg overflow-hidden flex flex-col items-center justify-center p-3 sm:p-4 lg:p-6">
+        <svg id="phone-svg" class="w-full h-full max-w-[820px] max-h-[360px] overflow-visible select-none" viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Proportional smartphone size comparison diagram">
+          <g id="phones-layer"></g>
+        </svg>
+      </div>
+
+      <!-- SEPARATE SIDE-PROFILE THICKNESS DETAIL STRIP -->
+      <div id="profile-strip" class="px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-900 dark:text-white">Side Profile — Relative Chassis Thickness</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Proportional body depth (excluding camera module)</span>
+        </div>
+        <div id="profile-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- RESULTS TABLE -->
+      <div id="phone-results-container" class="phone-results-container p-4 sm:p-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col gap-3">
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 px-3 sm:px-4">Phone</th>
+                <th class="py-2.5 px-3 sm:px-4">Height × Width</th>
+                <th class="py-2.5 px-3 sm:px-4">Thickness</th>
+                <th class="py-2.5 px-3 sm:px-4">Weight</th>
+                <th class="py-2.5 px-3 sm:px-4">Display / Res</th>
+                <th class="py-2.5 px-3 sm:px-4">Body Footprint</th>
+                <th class="py-2.5 px-3 sm:px-4 text-right">Diff vs Phone A</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-col gap-1.5 pt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p>
+            External body dimensions (height, width, thickness, and rectangular footprint area) are distinct from diagonal display size and actual viewable screen area.
+          </p>
+          <div id="source-citations" class="font-mono text-[10.5px] text-slate-400 break-words"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3 CONCISE USAGE INSTRUCTIONS -->
+  <section aria-label="How to compare smartphone sizes" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Pick or search phone models.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Filter by brand, search for up to four smartphones, or enter custom body dimensions in mm, cm, or inches.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Compare front and side profiles.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Switch between Side by Side and Overlay views to see height and width differences, and inspect the side-profile strip for thickness.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Review footprint and weight.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Check rectangular body footprint area, weight delta, and display resolution side by side in the comparison table.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICAL EXAMPLE & DATA ACCURACY NOTE -->
+  <section aria-label="Phone comparison example and data note" class="text-center flex flex-col items-center gap-1.5 px-4">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-4xl text-pretty">
+      <strong class="font-semibold text-slate-900 dark:text-white">iPhone 17 vs Galaxy S25:</strong>
+      The iPhone 17 (<span class="font-mono text-slate-900 dark:text-white">149.6 × 71.5 × 7.95 mm</span>, <span class="font-mono text-slate-900 dark:text-white">177 g</span>) is
+      <span class="font-mono text-slate-900 dark:text-white">2.7 mm</span> taller, <span class="font-mono text-slate-900 dark:text-white">1.0 mm</span> wider,
+      <span class="font-mono text-slate-900 dark:text-white">0.75 mm</span> thicker, and <span class="font-mono text-slate-900 dark:text-white">15 g</span> heavier than the Galaxy S25
+      (<span class="font-mono text-slate-900 dark:text-white">146.9 × 70.5 × 7.20 mm</span>, <span class="font-mono text-slate-900 dark:text-white">162 g</span>).
+    </p>
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-3xl text-pretty">
+      Data accuracy note: Dimensions reflect published manufacturer chassis specifications (excluding camera module protrusions) and are provided for proportional reference.
+    </p>
+  </section>
+
+</div>
+
+<script>
+  import { SMARTPHONE_CATALOG, getPhoneById, filterPhones, type SmartphoneSpec } from '../../core/data/phoneCatalog';
+
+  function initPhoneTool() {
+    const root = document.getElementById('phone-tool-root');
+    if (!root) return;
+
+    const COLORS = [
+      { stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.05)', label: 'Phone A' },
+      { stroke: '#14B8A6', fill: 'rgba(20, 184, 166, 0.06)', label: 'Phone B' },
+      { stroke: '#6366F1', fill: 'rgba(99, 102, 241, 0.06)', label: 'Phone C' },
+      { stroke: '#F59E0B', fill: 'rgba(245, 158, 11, 0.06)', label: 'Phone D' }
+    ];
+
+    interface ActivePhone {
+      slotId: number;
+      modelId: string;
+      brandFilter: string;
+      search: string;
+      isOpen: boolean;
+      isCustom: boolean;
+      name: string;
+      brand: string;
+      heightMm: number;
+      widthMm: number;
+      thicknessMm: number;
+      weightG: number | null;
+      displayDiagonalIn: number | null;
+      resolution: string | null;
+      sourceName: string;
+      verifiedDate: string;
+      isVerified: boolean;
+    }
+
+    function createSlot(modelId: string, slotId: number): ActivePhone {
+      const m = getPhoneById(modelId) || SMARTPHONE_CATALOG[0];
+      return {
+        slotId,
+        modelId: m.id,
+        brandFilter: 'All',
+        search: '',
+        isOpen: false,
+        isCustom: false,
+        name: m.name,
+        brand: m.brand,
+        heightMm: m.heightMm,
+        widthMm: m.widthMm,
+        thicknessMm: m.thicknessMm,
+        weightG: m.weightG,
+        displayDiagonalIn: m.displayDiagonalIn,
+        resolution: m.resolution,
+        sourceName: m.sourceName,
+        verifiedDate: m.verifiedDate,
+        isVerified: m.isVerified
+      };
+    }
+
+    let state = {
+      unit: 'mm' as 'mm' | 'cm' | 'in',
+      layout: 'side' as 'side' | 'overlay',
+      focus: 'front' as 'front' | 'profile',
+      showDimensions: true,
+      showGrid: true,
+      phones: [
+        createSlot('iphone-17', 1),
+        createSlot('galaxy-s25', 2)
+      ]
+    };
+
+    const panelEl = root.querySelector('#phones-panel') as HTMLElement | null;
+    const btnAdd = root.querySelector('#btn-add-phone') as HTMLButtonElement | null;
+    const layerEl = root.querySelector('#phone-svg g#phones-layer') as SVGGElement | null;
+    const profileBars = root.querySelector('#profile-bars') as HTMLElement | null;
+    const tbodyEl = root.querySelector('#results-tbody') as HTMLElement | null;
+    const citationsEl = root.querySelector('#source-citations') as HTMLElement | null;
+    const stageEl = root.querySelector('#canvas-stage') as HTMLElement | null;
+
+    function escapeHtml(str: string): string {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtDim(mm: number, digits?: number): string {
+      if (state.unit === 'cm') return `${(mm / 10).toFixed(digits ?? 2)} cm`;
+      if (state.unit === 'in') return `${(mm / 25.4).toFixed(digits ?? 2)} in`;
+      return `${mm.toFixed(digits ?? 1)} mm`;
+    }
+
+    function fromMm(mm: number): number {
+      if (state.unit === 'cm') return Number((mm / 10).toFixed(2));
+      if (state.unit === 'in') return Number((mm / 25.4).toFixed(2));
+      return Number(mm.toFixed(2));
+    }
+
+    function toMm(val: number): number {
+      if (state.unit === 'cm') return val * 10;
+      if (state.unit === 'in') return val * 25.4;
+      return val;
+    }
+
+    function fmtArea(hMm: number, wMm: number): string {
+      if (state.unit === 'cm') return `${((hMm * wMm) / 100).toFixed(1)} cm²`;
+      if (state.unit === 'in') return `${((hMm * wMm) / 645.16).toFixed(2)} in²`;
+      return `${Math.round(hMm * wMm).toLocaleString()} mm²`;
+    }
+
+    function renderControls() {
+      if (!panelEl) return;
+      const canRemove = state.phones.length > 2;
+
+      panelEl.innerHTML = state.phones.map((p, idx) => {
+        const c = COLORS[idx % COLORS.length];
+        const filtered = filterPhones(p.brandFilter, p.search);
+        const safeName = escapeHtml(p.name);
+
+        return `
+          <div data-slot-id="${p.slotId}" class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2 relative">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.stroke}"></span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${c.label}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="toggle-custom" class="text-[10px] px-1.5 py-0.5 rounded border transition-colors ${p.isCustom ? 'border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+                  Custom
+                </button>
+                ${canRemove ? `
+                  <button type="button" data-action="remove" aria-label="Remove ${c.label}" class="w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${!p.isCustom ? `
+              <!-- Dropdown Trigger -->
+              <button type="button" data-action="toggle-dropdown" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-slate-300 flex items-center justify-between gap-1.5 text-left outline-none focus:border-blue-600">
+                <span class="text-xs font-semibold text-slate-900 dark:text-white truncate">${safeName}</span>
+                <svg class="w-4 h-4 text-slate-400 shrink-0 transform ${p.isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+
+              ${p.isOpen ? `
+                <div class="border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 p-2 flex flex-col gap-1.5 shadow-sm">
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" data-action="search" value="${escapeHtml(p.search)}" placeholder="Search smartphone..." class="flex-1 min-w-0 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-900 focus:border-blue-600 outline-none">
+                    <select data-action="brand" aria-label="Filter by brand" class="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-300 focus:border-blue-600 outline-none">
+                      ${['All', 'Apple', 'Samsung', 'Google', 'Xiaomi', 'OnePlus'].map(b => `<option value="${b}" ${p.brandFilter === b ? 'selected' : ''}>${b}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.length ? filtered.map(m => `
+                      <button type="button" data-action="pick-model" data-model-id="${m.id}" class="w-full px-2 py-1.5 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 rounded transition-colors ${m.id === p.modelId ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-800 dark:text-slate-200'}">
+                        <span class="text-xs truncate">${escapeHtml(m.name)}</span>
+                        <span class="font-mono text-[10px] text-slate-400 shrink-0 ml-2">${m.heightMm}×${m.widthMm}</span>
+                      </button>
+                    `).join('') : `<div class="px-2 py-2 text-xs text-slate-400 text-center">No matching devices found</div>`}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Specs readout -->
+              <div class="flex items-center justify-between text-[10.5px] font-mono text-slate-500 dark:text-slate-400 pt-0.5 tabular-nums">
+                <span>${fmtDim(p.heightMm)} × ${fmtDim(p.widthMm)} × ${fmtDim(p.thicknessMm, 2)}</span>
+                <span>${p.weightG ? p.weightG + ' g' : '—'} · ${p.displayDiagonalIn ? p.displayDiagonalIn + '"' : '—'}</span>
+              </div>
+            ` : `
+              <!-- Custom phone inputs -->
+              <input type="text" data-action="custom-name" value="${safeName}" placeholder="Custom Phone Name" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+              <div class="grid grid-cols-3 gap-1.5">
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">H (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" max="500" data-action="custom-h" value="${fromMm(p.heightMm)}" class="w-full px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">W (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" max="500" data-action="custom-w" value="${fromMm(p.widthMm)}" class="w-full px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">T (${state.unit})</span>
+                  <input type="number" step="0.1" min="0.5" max="50" data-action="custom-t" value="${fromMm(p.thicknessMm)}" class="w-full px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">Weight (g)</span>
+                  <input type="number" step="1" min="0" max="1000" data-action="custom-weight" value="${p.weightG ?? ''}" placeholder="Optional" class="w-full px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">Display (in)</span>
+                  <input type="number" step="0.1" min="0" max="20" data-action="custom-display" value="${p.displayDiagonalIn ?? ''}" placeholder="Optional" class="w-full px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+                </label>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      if (btnAdd) {
+        btnAdd.disabled = state.phones.length >= 4;
+        btnAdd.classList.toggle('opacity-50', state.phones.length >= 4);
+      }
+    }
+
+    function renderCanvas() {
+      if (!layerEl) return;
+
+      const items = state.phones.map((p, idx) => ({
+        ...p,
+        color: COLORS[idx % COLORS.length]
+      }));
+
+      // Determine max height and width depending on Front View vs Side Profile
+      const isProfile = state.focus === 'profile';
+      const maxH = Math.max(...items.map(i => i.heightMm), 1);
+      const totalW = state.layout === 'side'
+        ? items.reduce((s, i) => s + (isProfile ? i.thicknessMm : i.widthMm), 0)
+        : Math.max(...items.map(i => isProfile ? i.thicknessMm : i.widthMm), 1);
+
+      // Shared proportional scale for both axes!
+      const gapMm = isProfile ? 45 : (items.length > 2 ? 35 : 25);
+      const availW = 680 - gapMm * (items.length - 1);
+      const availH = 210;
+      const scale = Math.min(availW / Math.max(totalW, 1), availH / maxH);
+
+      const baselineY = 270;
+      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" />`;
+
+      if (state.layout === 'side') {
+        // Enforce minimum pixel gap between phone silhouettes so labels never collide (BUG-012)
+        const pixelGap = Math.max(gapMm * scale, items.length === 2 ? 80 : 50);
+        const renderedW = items.reduce((s, i) => s + (isProfile ? i.thicknessMm : i.widthMm) * scale, 0)
+          + pixelGap * (items.length - 1);
+        let curX = (820 - renderedW) / 2;
+
+        items.forEach((item, idx) => {
+          const wDimMm = isProfile ? item.thicknessMm : item.widthMm;
+          const wPx = wDimMm * scale;
+          const hPx = item.heightMm * scale;
+          const y = baselineY - hPx;
+          const rx = isProfile ? Math.max(2, Math.min(6, wPx * 0.25)) : Math.max(4, Math.min(14, wPx * 0.12));
+
+          // Clean generic phone silhouette
+          svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="${rx}" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+
+          // Clean text below baseline (stacked on 2 lines with compact width to guarantee zero collisions)
+          const safeName = escapeHtml(item.name);
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 16}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${safeName}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 29}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B">${fmtDim(item.heightMm)} × ${fmtDim(item.widthMm)}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 41}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#94A3B8">T: ${fmtDim(item.thicknessMm, 2)}</text>`;
+
+          if (state.showDimensions) {
+            const widthText = isProfile ? fmtDim(item.thicknessMm, 2) : fmtDim(item.widthMm);
+
+            // Width / thickness top leader
+            svgHtml += `
+              <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX}" y1="${y - 14}" x2="${curX}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX + wPx}" y1="${y - 14}" x2="${curX + wPx}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${curX + wPx / 2 - 36}" y="${y - 20}" width="72" height="17" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F172A">${widthText}</text>
+            `;
+
+            // Height leader
+            const onLeft = idx === 0;
+            const hx = onLeft ? curX - 10 : curX + wPx + 10;
+            const badgeX = onLeft ? hx - 68 : hx + 4;
+            svgHtml += `
+              <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="64" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${badgeX + 32}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F172A">${fmtDim(item.heightMm)}</text>
+            `;
+          }
+
+          curX += wPx + pixelGap;
+        });
+      } else {
+        // Overlay view works for both front and side profile!
+        const cx = 410;
+        const sortedItems = [...items].sort((a, b) => b.heightMm - a.heightMm);
+
+        sortedItems.forEach((item, i) => {
+          const wDimMm = isProfile ? item.thicknessMm : item.widthMm;
+          const wPx = wDimMm * scale;
+          const hPx = item.heightMm * scale;
+          const x = cx - wPx / 2;
+          const y = baselineY - hPx;
+          const rx = isProfile ? 3 : 8;
+
+          svgHtml += `<rect x="${x}" y="${y}" width="${wPx}" height="${hPx}" rx="${rx}" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+
+          if (state.showDimensions) {
+            const safeName = escapeHtml(item.name);
+            const wText = isProfile ? `${fmtDim(item.thicknessMm, 2)} thick` : `${fmtDim(item.heightMm)} × ${fmtDim(item.widthMm)}`;
+            svgHtml += `<text x="${cx}" y="${y - 8 - i * 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${item.color.stroke}">${safeName}: ${wText}</text>`;
+          }
+        });
+      }
+
+      layerEl.innerHTML = svgHtml;
+      renderProfileStrip(items);
+      renderTable(items);
+    }
+
+    function renderProfileStrip(items: Array<any>) {
+      if (!profileBars) return;
+      const maxT = Math.max(...items.map(i => i.thicknessMm), 1);
+
+      profileBars.innerHTML = items.map(item => {
+        const safeName = escapeHtml(item.name);
+        const pct = Math.min(100, Math.round((item.thicknessMm / Math.max(maxT, 10)) * 100));
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-3 shadow-2xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${item.color.stroke}"></span>
+              <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${safeName}</span>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="w-20 sm:w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex items-center">
+                <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: ${item.color.stroke};"></div>
+              </div>
+              <span class="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 tabular-nums w-16 text-right">${fmtDim(item.thicknessMm, 2)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTable(items: Array<any>) {
+      if (!tbodyEl || items.length === 0) return;
+      const base = items[0];
+
+      tbodyEl.innerHTML = items.map((item, idx) => {
+        const safeName = escapeHtml(item.name);
+        let diffHtml = '<span class="text-slate-400">Baseline</span>';
+
+        if (idx > 0) {
+          const dh = item.heightMm - base.heightMm;
+          const dw = item.widthMm - base.widthMm;
+          const dt = item.thicknessMm - base.thicknessMm;
+          const dwg = (item.weightG && base.weightG) ? (item.weightG - base.weightG) : null;
+          const sign = (v: number) => (v >= 0 ? '+' : '') + fmtDim(v, state.unit === 'mm' ? 1 : 2);
+
+          diffHtml = `
+            <div class="text-[11px] leading-tight">
+              <div>${sign(dh)} H · ${sign(dw)} W</div>
+              <div class="text-slate-400">${(dt >= 0 ? '+' : '') + fmtDim(dt, 2)} T${dwg !== null ? ` · ${(dwg >= 0 ? '+' : '') + dwg} g` : ''}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-3 sm:px-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color.stroke}"></span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">${safeName}</div>
+                  <div class="font-mono text-[10.5px] text-slate-400">${item.isCustom ? 'Custom Entry' : item.sourceName}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 sm:px-4 font-mono tabular-nums">${fmtDim(item.heightMm)} × ${fmtDim(item.widthMm)}</td>
+            <td class="py-2.5 px-3 sm:px-4 font-mono tabular-nums">${fmtDim(item.thicknessMm, 2)}</td>
+            <td class="py-2.5 px-3 sm:px-4 font-mono tabular-nums">${item.weightG ? item.weightG + ' g' : '—'}</td>
+            <td class="py-2.5 px-3 sm:px-4 font-mono tabular-nums">${item.displayDiagonalIn ? item.displayDiagonalIn + '"' : '—'}${item.resolution ? ` · ${item.resolution}` : ''}</td>
+            <td class="py-2.5 px-3 sm:px-4 font-mono tabular-nums">${fmtArea(item.heightMm, item.widthMm)}</td>
+            <td class="py-2.5 px-3 sm:px-4 font-mono text-right tabular-nums">${diffHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      if (citationsEl) {
+        citationsEl.textContent = items
+          .filter(i => !i.isCustom && i.isVerified)
+          .map(i => `${i.sourceName} (Verified: ${i.verifiedDate})`)
+          .join(' · ');
+      }
+    }
+
+    // Panel event delegation
+    panelEl?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement | null;
+      if (!btn) return;
+      const card = btn.closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.phones.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+
+      const action = btn.dataset.action;
+      if (action === 'toggle-dropdown') {
+        state.phones.forEach(x => { if (x.slotId !== p.slotId) x.isOpen = false; });
+        p.isOpen = !p.isOpen;
+        renderControls();
+      } else if (action === 'pick-model') {
+        const m = getPhoneById(btn.dataset.modelId || '');
+        if (m) {
+          Object.assign(p, {
+            modelId: m.id,
+            isOpen: false,
+            isCustom: false,
+            name: m.name,
+            brand: m.brand,
+            heightMm: m.heightMm,
+            widthMm: m.widthMm,
+            thicknessMm: m.thicknessMm,
+            weightG: m.weightG,
+            displayDiagonalIn: m.displayDiagonalIn,
+            resolution: m.resolution,
+            sourceName: m.sourceName,
+            verifiedDate: m.verifiedDate,
+            isVerified: m.isVerified
+          });
+          renderControls();
+          renderCanvas();
+        }
+      } else if (action === 'toggle-custom') {
+        p.isCustom = !p.isCustom;
+        p.isOpen = false;
+        if (p.isCustom) {
+          p.isVerified = false;
+          p.sourceName = 'Custom Specification';
+        }
+        renderControls();
+        renderCanvas();
+      } else if (action === 'remove' && state.phones.length > 2) {
+        state.phones = state.phones.filter(x => x.slotId !== p.slotId);
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    panelEl?.addEventListener('input', e => {
+      const target = e.target as HTMLInputElement;
+      const card = target.closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.phones.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+      const action = target.dataset.action;
+
+      if (action === 'search') {
+        p.search = target.value;
+        renderControls();
+        const newInput = panelEl?.querySelector(`[data-slot-id="${p.slotId}"] [data-action="search"]`) as HTMLInputElement | null;
+        if (newInput) {
+          newInput.focus();
+          newInput.setSelectionRange(p.search.length, p.search.length);
+        }
+      } else if (action === 'custom-name') {
+        p.name = target.value || 'Custom Phone';
+        renderCanvas();
+      } else {
+        const val = parseFloat(target.value);
+        if (action === 'custom-h' && val > 0) p.heightMm = toMm(val);
+        if (action === 'custom-w' && val > 0) p.widthMm = toMm(val);
+        if (action === 'custom-t' && val > 0) p.thicknessMm = toMm(val);
+        if (action === 'custom-weight') p.weightG = isNaN(val) ? null : val;
+        if (action === 'custom-display') p.displayDiagonalIn = isNaN(val) ? null : val;
+        renderCanvas();
+      }
+    });
+
+    panelEl?.addEventListener('change', e => {
+      const target = e.target as HTMLSelectElement;
+      const card = target.closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.phones.find(x => x.slotId === Number(card.dataset.slotId));
+      if (p && target.dataset.action === 'brand') {
+        p.brandFilter = target.value;
+        renderControls();
+      }
+    });
+
+    // Add phone button
+    btnAdd?.addEventListener('click', () => {
+      if (state.phones.length >= 4) return;
+      const nextId = state.phones.length === 2 ? 'pixel-9' : 'xiaomi-15';
+      state.phones.push(createSlot(nextId, Date.now()));
+      renderControls();
+      renderCanvas();
+    });
+
+    // Unit toggle (BUG-011)
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = (btn as HTMLElement).dataset.unit as 'mm' | 'cm' | 'in';
+        root.querySelectorAll('.unit-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.unit === state.unit;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'unit-btn h-7 px-2.5 rounded-md bg-blue-600 text-white font-semibold shadow-xs transition-colors text-xs'
+            : 'unit-btn h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors text-xs';
+        });
+        renderControls();
+        renderCanvas();
+      });
+    });
+
+    // Reset button
+    root.querySelector('#btn-reset')?.addEventListener('click', () => {
+      state.unit = 'mm';
+      state.layout = 'side';
+      state.focus = 'front';
+      state.phones = [createSlot('iphone-17', 1), createSlot('galaxy-s25', 2)];
+
+      const mmBtn = root.querySelector('.unit-btn[data-unit="mm"]') as HTMLElement | null;
+      mmBtn?.click();
+
+      setLayout('side');
+      setFocus('front');
+
+      renderControls();
+      renderCanvas();
+    });
+
+    // Layout and View Focus
+    const btnSide = root.querySelector('#layout-side') as HTMLElement | null;
+    const btnOverlay = root.querySelector('#layout-overlay') as HTMLElement | null;
+    function setLayout(m: 'side' | 'overlay') {
+      state.layout = m;
+      btnSide?.setAttribute('aria-pressed', String(m === 'side'));
+      btnOverlay?.setAttribute('aria-pressed', String(m === 'overlay'));
+      if (btnSide) {
+        btnSide.className = m === 'side'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      if (btnOverlay) {
+        btnOverlay.className = m === 'overlay'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      renderCanvas();
+    }
+    btnSide?.addEventListener('click', () => setLayout('side'));
+    btnOverlay?.addEventListener('click', () => setLayout('overlay'));
+
+    const btnFront = root.querySelector('#view-front') as HTMLElement | null;
+    const btnProfile = root.querySelector('#view-profile') as HTMLElement | null;
+    function setFocus(f: 'front' | 'profile') {
+      state.focus = f;
+      const isFront = f === 'front';
+      btnFront?.setAttribute('aria-pressed', String(isFront));
+      btnProfile?.setAttribute('aria-pressed', String(!isFront));
+      if (btnFront) {
+        btnFront.className = isFront
+          ? 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-2xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      if (btnProfile) {
+        btnProfile.className = !isFront
+          ? 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-2xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      renderCanvas();
+    }
+    btnFront?.addEventListener('click', () => setFocus('front'));
+    btnProfile?.addEventListener('click', () => setFocus('profile'));
+
+    const btnDims = root.querySelector('#toggle-dims') as HTMLElement | null;
+    btnDims?.addEventListener('click', () => {
+      state.showDimensions = !state.showDimensions;
+      btnDims.setAttribute('aria-pressed', String(state.showDimensions));
+      btnDims.className = state.showDimensions
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      renderCanvas();
+    });
+
+    const btnGrid = root.querySelector('#toggle-grid') as HTMLElement | null;
+    btnGrid?.addEventListener('click', () => {
+      state.showGrid = !state.showGrid;
+      btnGrid.setAttribute('aria-pressed', String(state.showGrid));
+      stageEl?.classList.toggle('canvas-grid-bg', state.showGrid);
+      btnGrid.className = state.showGrid
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+    });
+
+    root.querySelector('#btn-center')?.addEventListener('click', () => renderCanvas());
+
+    const btnFullscreen = root.querySelector('#btn-fullscreen') as HTMLElement | null;
+    const phoneWorkspace = root.querySelector('#phone-comparison-workspace') as HTMLElement | null;
+    const fsIconEnter = root.querySelector('#fs-icon-enter') as HTMLElement | null;
+    const fsIconExit = root.querySelector('#fs-icon-exit') as HTMLElement | null;
+    const fsBtnText = root.querySelector('#fs-btn-text') as HTMLElement | null;
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === phoneWorkspace;
+      if (fsIconEnter) fsIconEnter.classList.toggle('hidden', isFs);
+      if (fsIconExit) fsIconExit.classList.toggle('hidden', !isFs);
+      if (fsBtnText) fsBtnText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      if (btnFullscreen) {
+        btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Enter fullscreen');
+        btnFullscreen.setAttribute('title', isFs ? 'Exit fullscreen mode (Esc)' : 'Fullscreen workspace');
+      }
+      setTimeout(renderCanvas, 60);
+    }
+
+    btnFullscreen?.addEventListener('click', () => {
+      if (!phoneWorkspace) return;
+      if (!document.fullscreenElement) {
+        phoneWorkspace.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && document.fullscreenElement === phoneWorkspace) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    document.addEventListener('keydown', onKeydown);
+
+    window.addEventListener('resize', () => {
+      renderCanvas();
+    });
+
+    renderControls();
+    renderCanvas();
+  }
+
+  initPhoneTool();
+  document.addEventListener('astro:page-load', initPhoneTool);
+</script>
+
+<style is:global>
+  #phone-comparison-workspace:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    padding: 1rem 1.5rem !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    z-index: 999999 !important;
+  }
+
+  html.dark #phone-comparison-workspace:fullscreen {
+    background: #0f172a !important;
+  }
+
+  /* Prevent interface icon blowup in fullscreen */
+  #phone-comparison-workspace svg:not(#phone-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  #phone-comparison-workspace:fullscreen #canvas-stage {
+    flex: 1 1 auto !important;
+    min-height: 200px !important;
+    max-height: calc(100vh - 280px) !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  #phone-comparison-workspace:fullscreen #phone-svg {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  #phone-comparison-workspace:fullscreen #profile-strip {
+    margin-top: 0.5rem !important;
+    padding: 0.5rem !important;
+  }
+
+  #phone-comparison-workspace:fullscreen #phone-results-container {
+    max-height: 180px !important;
+    overflow-y: auto !important;
+    margin-top: 0.5rem !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding-top: 0.5rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  html.dark #phone-comparison-workspace:fullscreen #phone-results-container {
+    border-top-color: #334155 !important;
+  }
+</style>

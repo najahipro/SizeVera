@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: #F2EBDD;
+    --color-card: #FFFFFF;
+    --color-border: #DDD8CD;
+    --color-navy: #20251F;
+    --color-primary: #394638;
+    --color-primary-hover: #2D392C;
+    --color-accent: #D5A84B;
+    --color-secondary: #62685D;
+    --color-muted: #73776E;
+  }
+
+  .dark {
+    --color-bg: #181E18;
+    --color-card: #252E25;
+    --color-border: #414D40;
+    --color-navy: #F2EBDD;
+    --color-primary: #394638;
+    --color-primary-hover: #4A5A48;
+    --color-accent: #D5A84B;
+    --color-secondary: #B8C0B3;
+    --color-muted: #A5AEA0;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-navy);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Golden Hour brand utility overrides for existing components */
+.bg-blue-600, .bg-blue-700, .bg-blue-500 { background-color: #394638 !important; }
+.hover\:bg-blue-700:hover, .hover\:bg-blue-600:hover { background-color: #2D392C !important; }
+.text-blue-600, .text-blue-700, .text-blue-500, .text-blue-400 { color: #394638 !important; }
+.dark .text-blue-400, .dark .text-blue-300 { color: #D5A84B !important; }
+.border-blue-600, .border-blue-500 { border-color: #394638 !important; }
+.ring-blue-600, .focus\:ring-blue-600:focus, .focus\:ring-blue-100:focus { --tw-ring-color: #394638 !important; }
+.bg-blue-50, .bg-blue-100 { background-color: #E7EBE3 !important; }
+.dark .bg-blue-950\/40, .dark .bg-blue-900\/40 { background-color: #252E25 !important; }
+.selection\:bg-blue-600::selection { background-color: #394638; }
+
+/* Warm ivory page foundation */
+body { background-color: var(--color-bg); }
+.dark body { background-color: #181E18; }
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+/* Print optimizations */
+@media print {
+  header, footer, .no-print, .ad-placeholder, nav {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}
+
+.canvas-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
+    linear-gradient(to right, rgba(226, 232, 240, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.25) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+}
+
+.dark .canvas-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(30, 41, 59, 0.6) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.6) 1px, transparent 1px),
+    linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+}
+
+dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+/* ==========================================================================
+   Global Fullscreen Subsystem (BUG-001, BUG-008, BUG-009, BUG-010)
+   ========================================================================== */
+:fullscreen, ::backdrop {
+  background-color: #FFFFFF;
+}
+
+.dark:fullscreen, .dark ::backdrop, html.dark :fullscreen, html.dark ::backdrop {
+  background-color: #181E18;
+}
+
+.tool-fullscreen-stage:fullscreen {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  background-color: #FFFFFF !important;
+  overflow: hidden !important;
+}
+
+html.dark .tool-fullscreen-stage:fullscreen,
+.dark .tool-fullscreen-stage:fullscreen {
+  background-color: #181E18 !important;
+}
+
+.tool-fullscreen-stage:fullscreen .tool-fullscreen-toolbar {
+  display: flex !important;
+  width: 100% !important;
+  flex-shrink: 0 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  background-color: #FFFFFF !important;
+  padding: 0.5rem 1rem !important;
+  z-index: 50 !important;
+}
+
+html.dark .tool-fullscreen-stage:fullscreen .tool-fullscreen-toolbar,
+.dark .tool-fullscreen-stage:fullscreen .tool-fullscreen-toolbar {
+  border-bottom-color: #2D392C !important;
+  background-color: #252E25 !important;
+}
+
+.tool-fullscreen-stage:fullscreen .tool-fullscreen-canvas {
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  background-color: #FFFFFF !important;
+}
+
+html.dark .tool-fullscreen-stage:fullscreen .tool-fullscreen-canvas,
+.dark .tool-fullscreen-stage:fullscreen .tool-fullscreen-canvas {
+  background-color: #181E18 !important;
+}
+
+.tool-fullscreen-stage:fullscreen svg {
+  max-width: 90vw !important;
+  max-height: 80vh !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.fullscreen-exit-icon { display: none; }
+:fullscreen .fullscreen-enter-icon { display: none !important; }
+:fullscreen .fullscreen-exit-icon { display: inline-block !important; }
+

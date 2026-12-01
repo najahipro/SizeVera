@@ -1,0 +1,173 @@
+<div id="graph-generator-root" data-grid-tool="graph" class="w-full flex flex-col gap-6">
+  <section aria-label="Graph Paper Generator workspace" class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-col lg:flex-row">
+    <aside class="order-2 lg:order-1 w-full shrink-0 border-t border-slate-200 p-4 dark:border-slate-800 lg:w-[336px] lg:border-t-0 lg:border-r">
+      <div class="mb-3 font-semibold text-sm">Graph Settings</div>
+      <div class="grid gap-3">
+        <label class="text-xs text-slate-500">Graph type
+          <select id="graph-type" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="square">Square grid</option><option value="engineering">Engineering grid</option><option value="dot">Dot grid</option><option value="isometric">Isometric grid</option><option value="cartesian">Cartesian coordinate</option></select>
+        </label>
+        <label class="text-xs text-slate-500">Paper size
+          <select id="paper-size" class="mt-1 w-full rounded border px-2 py-1.5 text-sm">
+            <option value="a0">A0</option><option value="a1">A1</option><option value="a2">A2</option><option value="a3">A3</option><option value="a4" selected>A4</option><option value="a5">A5</option><option value="a6">A6</option><option value="letter">US Letter</option><option value="legal">US Legal</option><option value="arch-c">Architectural C</option><option value="arch-d">Architectural D</option><option value="arch-e">Architectural E</option><option value="custom">Custom</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Orientation<select id="orientation" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+          <label class="text-xs text-slate-500">Unit<select id="unit" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="mm">Millimeters</option><option value="cm">Centimeters</option><option value="in">Inches</option></select></label>
+        </div>
+        <div id="custom-paper-fields" class="hidden grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Width<input id="custom-width" type="number" min="20" max="1500" step="0.1" value="210" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Height<input id="custom-height" type="number" min="20" max="1500" step="0.1" value="297" class="mt-1 w-full border px-2 py-1.5 text-sm"></label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Spacing X<input id="spacing-x" type="number" min="0.25" max="100" step="0.25" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Spacing Y<input id="spacing-y" type="number" min="0.25" max="100" step="0.25" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Line weight (mm)<input id="line-weight" type="number" min="0.1" max="2" step="0.05" value="0.25" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Major every<input id="major-every" type="number" min="2" max="50" step="1" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Grid color<input id="grid-color" type="color" value="#64748b" class="mt-1 h-9 w-full rounded border p-1"></label>
+          <label class="text-xs text-slate-500">Background<input id="background-color" type="color" value="#ffffff" class="mt-1 h-9 w-full rounded border p-1"></label>
+        </div>
+        <label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" step="0.5" value="10" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 text-xs"><input id="ink-saver" type="checkbox">Ink saver</label>
+          <label class="flex items-center gap-2 text-xs"><input id="edge-rulers" type="checkbox">Edge rulers</label>
+        </div>
+        <label class="text-xs text-slate-500">Copies<input id="copies" type="number" min="1" max="20" value="1" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        <p id="graph-error" class="min-h-4 text-xs text-red-600" role="alert"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="graph-reset" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Reset</button>
+          <button id="graph-fullscreen" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Fullscreen</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="graph-download" type="button" class="h-10 rounded-lg bg-blue-600 text-white text-sm font-semibold">Download PDF</button>
+          <button id="graph-print" type="button" class="h-10 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Print</button>
+        </div>
+        <button id="graph-calibration" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Download Calibration PDF</button>
+        <div class="rounded-lg border border-slate-200 p-2 dark:border-slate-800">
+          <div class="mb-2 text-xs font-semibold">Saved presets</div>
+          <div class="flex gap-2"><input id="preset-name" type="text" maxlength="40" placeholder="Preset name" class="min-w-0 flex-1 rounded border px-2 py-1 text-xs"><button id="preset-save" type="button" class="rounded border px-2 text-xs">Save</button></div>
+          <div id="preset-list" class="mt-2 max-h-32 space-y-1 overflow-y-auto"></div>
+          <button id="preset-batch" type="button" class="mt-2 h-8 w-full rounded border text-xs">Download Saved Batch</button>
+        </div>
+      </div>
+    </aside>
+    <div id="graph-workspace" class="order-1 lg:order-2 flex min-w-0 flex-1 flex-col bg-slate-100 dark:bg-slate-950">
+      <div class="flex h-11 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
+        <span id="graph-paper-label" class="text-xs font-mono text-slate-500">A4 · 210 × 297 mm</span>
+        <div class="flex items-center gap-2"><button id="graph-zoom-out" type="button" class="px-2 text-sm">−</button><span id="graph-zoom-label" class="text-xs">78%</span><button id="graph-zoom-in" type="button" class="px-2 text-sm">+</button></div>
+      </div>
+      <div class="flex min-h-[360px] sm:min-h-[480px] lg:min-h-[620px] items-start justify-center overflow-auto p-3 sm:p-4 lg:p-6"><svg id="graph-preview" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Graph paper preview"></svg></div>
+      <div class="border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900"><strong>Print at 100% or Actual Size.</strong> Disable Fit to Page and verify with a calibration sheet.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { downloadVectorPdf, downloadBatchVectorPdf, printVectorPdf } from '../../core/printing/vectorPdf';
+  import { buildGraphDocument, displayToMm, mmToDisplay, resolvePage, type GraphSettings } from '../../core/printing/gridGeometry';
+
+  const root = document.getElementById('graph-generator-root') as HTMLElement | null;
+  if (root) {
+    const $ = (id: string) => root.querySelector('#' + id) as HTMLElement | HTMLInputElement | HTMLSelectElement | null;
+    const ns = 'http://www.w3.org/2000/svg';
+    let zoom = 78;
+    let customColorBeforeInkSaver = '#64748b';
+    const storageKey = 'sizevera_graph_presets_v1';
+
+    const defaults: GraphSettings = { paperId: 'a4', orientation: 'portrait', customWidth: 210, customHeight: 297, margin: 10, mode: 'square', spacingX: 5, spacingY: 5, unit: 'mm', lineWeight: 0.25, majorEvery: 5, gridColor: '#64748b', backgroundColor: '#ffffff', inkSaver: false, showRulers: false, copies: 1 };
+    let settings: GraphSettings = { ...defaults };
+
+    function readNumber(id: string, fallback: number) { const el = $(id) as HTMLInputElement | null; const n = Number(el?.value); return Number.isFinite(n) ? n : fallback; }
+    function syncFromControls() {
+      settings.paperId = (($("paper-size") as HTMLSelectElement)?.value || 'a4');
+      settings.orientation = (($("orientation") as HTMLSelectElement)?.value || 'portrait') as 'portrait' | 'landscape';
+      settings.customWidth = displayToMm(readNumber('custom-width', 210), settings.unit); settings.customHeight = displayToMm(readNumber('custom-height', 297), settings.unit);
+      settings.margin = readNumber('margin', 10); settings.mode = (($("graph-type") as HTMLSelectElement)?.value || 'square') as GraphSettings['mode'];
+      settings.unit = (($("unit") as HTMLSelectElement)?.value || 'mm') as GraphSettings['unit'];
+      settings.lineWeight = readNumber('line-weight', 0.25); settings.majorEvery = Math.round(readNumber('major-every', 5));
+      settings.gridColor = (($("grid-color") as HTMLInputElement)?.value || '#64748b'); settings.backgroundColor = (($("background-color") as HTMLInputElement)?.value || '#ffffff');
+      settings.inkSaver = (($('ink-saver') as HTMLInputElement)?.checked || false); settings.showRulers = (($('edge-rulers') as HTMLInputElement)?.checked || false);
+      settings.copies = Math.round(readNumber('copies', 1));
+      settings.spacingX = displayToMm(readNumber('spacing-x', 5), settings.unit); settings.spacingY = displayToMm(readNumber('spacing-y', 5), settings.unit);
+    }
+
+    function setError(text: string) { const el = $('graph-error'); if (el) el.textContent = text; }
+    function buildAndValidate() {
+      try { syncFromControls(); const doc = buildGraphDocument(settings); setError(''); return doc; } catch (error) { setError(error instanceof Error ? error.message : 'Invalid grid settings.'); return null; }
+    }
+
+    function renderPreview() {
+      const doc = buildAndValidate(); if (!doc) return;
+      const page = doc.pages[0]; const svg = $('graph-preview') as unknown as SVGSVGElement | null; if (!svg) return;
+      svg.setAttribute('viewBox', `0 0 ${page.widthMm} ${page.heightMm}`);
+      svg.style.width = `${page.widthMm * zoom / 100 * 3.7795}px`; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; svg.style.aspectRatio = `${page.widthMm} / ${page.heightMm}`;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const bg = document.createElementNS(ns, 'rect'); bg.setAttribute('width', String(page.widthMm)); bg.setAttribute('height', String(page.heightMm)); bg.setAttribute('fill', settings.backgroundColor); svg.appendChild(bg);
+      for (const item of page.items) {
+        let el: SVGElement | null = null;
+        if (item.type === 'line') { el=document.createElementNS(ns,'line'); el.setAttribute('x1',String(item.x1)); el.setAttribute('y1',String(item.y1)); el.setAttribute('x2',String(item.x2)); el.setAttribute('y2',String(item.y2)); el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`); el.setAttribute('stroke-width',String(item.widthMm)); }
+        else if (item.type === 'rect') { el=document.createElementNS(ns,'rect'); el.setAttribute('x',String(item.x)); el.setAttribute('y',String(item.y)); el.setAttribute('width',String(item.width)); el.setAttribute('height',String(item.height)); if(item.fill)el.setAttribute('fill',`rgb(${item.fill.r*255},${item.fill.g*255},${item.fill.b*255})`);else el.setAttribute('fill','none'); if(item.stroke)el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`); el.setAttribute('stroke-width',String(item.widthMm||0)); }
+        else if (item.type === 'circle') { el=document.createElementNS(ns,'circle'); el.setAttribute('cx',String(item.cx)); el.setAttribute('cy',String(item.cy)); el.setAttribute('r',String(item.radius)); el.setAttribute('fill',item.fill?`rgb(${item.fill.r*255},${item.fill.g*255},${item.fill.b*255})`:'none'); }
+        else if (item.type === 'text') { el=document.createElementNS(ns,'text'); el.setAttribute('x',String(item.x)); el.setAttribute('y',String(item.y)); el.setAttribute('fill',`rgb(${item.color.r*255},${item.color.g*255},${item.color.b*255})`); el.setAttribute('font-size',String(item.sizeMm)); el.setAttribute('text-anchor',item.align==='center'?'middle':item.align==='right'?'end':'start'); el.textContent=item.text; }
+        if (el) svg.appendChild(el);
+      }
+      try { const pageInfo=resolvePage(settings.paperId,settings.customWidth,settings.customHeight,settings.orientation); const label=$('graph-paper-label'); if(label) label.textContent=`${settings.paperId==='custom'? 'Custom':pageInfo.name} · ${pageInfo.widthMm} × ${pageInfo.heightMm} mm`; } catch {}
+      (($('custom-paper-fields') as HTMLElement|null)?.classList.toggle('hidden', settings.paperId !== 'custom'));
+    }
+
+    function getPresets(): Record<string, GraphSettings> { try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { return {}; } }
+    function renderPresets() { const list=$('preset-list'); if(!list)return; const presets=getPresets(); list.replaceChildren(); Object.entries(presets).forEach(([name,preset])=>{ const row=document.createElement('div'); row.className='flex items-center justify-between gap-2'; const label=document.createElement('button'); label.type='button'; label.className='min-w-0 flex-1 truncate text-left text-xs'; label.textContent=name; label.addEventListener('click',()=>{settings={...preset};applySettings();}); const del=document.createElement('button'); del.type='button'; del.textContent='×'; del.className='px-1 text-xs'; del.addEventListener('click',()=>{const all=getPresets();delete all[name];localStorage.setItem(storageKey,JSON.stringify(all));renderPresets();}); row.append(label,del); list.append(row); }); }
+
+    function applySettings() {
+      const setSelect=(id:string,value:string)=>{const el=$(id) as HTMLSelectElement|null;if(el)el.value=value}; const setInput=(id:string,value:string|number)=>{const el=$(id) as HTMLInputElement|null;if(el)el.value=String(value)};
+      setSelect('paper-size',settings.paperId); setSelect('orientation',settings.orientation); setSelect('graph-type',settings.mode); setSelect('unit',settings.unit);
+      setInput('custom-width',mmToDisplay(settings.customWidth,settings.unit)); setInput('custom-height',mmToDisplay(settings.customHeight,settings.unit)); setInput('margin',settings.margin);
+      setInput('spacing-x',mmToDisplay(settings.spacingX,settings.unit)); setInput('spacing-y',mmToDisplay(settings.spacingY,settings.unit)); setInput('line-weight',settings.lineWeight); setInput('major-every',settings.majorEvery);
+      setInput('grid-color',settings.gridColor); setInput('background-color',settings.backgroundColor); setInput('copies',settings.copies);
+      (($('ink-saver') as HTMLInputElement|null)?.setAttribute('checked',settings.inkSaver?'':'x'));
+      const ink= $('ink-saver') as HTMLInputElement|null;if(ink)ink.checked=settings.inkSaver;
+      const rulers=$('edge-rulers') as HTMLInputElement|null;if(rulers)rulers.checked=settings.showRulers;
+      renderPreview();
+    }
+
+    root.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',renderPreview));
+    (($('ink-saver') as HTMLInputElement|null)?.addEventListener('change',(event)=>{const checked=(event.target as HTMLInputElement).checked;if(checked){customColorBeforeInkSaver=String((($('grid-color') as HTMLInputElement)?.value||customColorBeforeInkSaver));}else{const color=$('grid-color') as HTMLInputElement|null;if(color)color.value=customColorBeforeInkSaver;}renderPreview();}));
+    (($('unit') as HTMLSelectElement|null)?.addEventListener('change',()=>{
+      const unit=(($('unit') as HTMLSelectElement)?.value||'mm') as GraphSettings['unit'];
+      settings.unit=unit;
+      const sxEl=$('spacing-x') as HTMLInputElement|null;
+      const syEl=$('spacing-y') as HTMLInputElement|null;
+      const cwEl=$('custom-width') as HTMLInputElement|null;
+      const chEl=$('custom-height') as HTMLInputElement|null;
+      if(sxEl)sxEl.value=String(mmToDisplay(settings.spacingX,unit));
+      if(syEl)syEl.value=String(mmToDisplay(settings.spacingY,unit));
+      if(cwEl)cwEl.value=String(mmToDisplay(settings.customWidth,unit));
+      if(chEl)chEl.value=String(mmToDisplay(settings.customHeight,unit));
+      renderPreview();
+    }));
+    (($('graph-reset') as HTMLElement|null)?.addEventListener('click',()=>{settings={...defaults};applySettings();}));
+    (($('graph-fullscreen') as HTMLElement|null)?.addEventListener('click',()=>{const workspace=$('graph-workspace') as HTMLElement|null;if(document.fullscreenElement)document.exitFullscreen();else workspace?.requestFullscreen();}));
+    (($('graph-zoom-in') as HTMLElement|null)?.addEventListener('click',()=>{zoom=Math.min(140,zoom+10);const label=$('graph-zoom-label');if(label)label.textContent=`${zoom}%`;renderPreview();}));
+    (($('graph-zoom-out') as HTMLElement|null)?.addEventListener('click',()=>{zoom=Math.max(40,zoom-10);const label=$('graph-zoom-label');if(label)label.textContent=`${zoom}%`;renderPreview();}));
+    (($('preset-save') as HTMLElement|null)?.addEventListener('click',()=>{
+      const nameInput=$('preset-name') as HTMLInputElement|null;
+      const name=(nameInput?.value||'').trim();
+      if(!name)return;
+      syncFromControls();
+      const presets=getPresets();
+      presets[name]={...settings};
+      localStorage.setItem(storageKey,JSON.stringify(presets));
+      if(nameInput)nameInput.value='';
+      renderPresets();
+    }));
+    (($('preset-batch') as HTMLElement|null)?.addEventListener('click',async()=>{const presets=getPresets();const docs=Object.values(presets).map(preset=>{try{return buildGraphDocument(preset)}catch{return null}}).filter((doc): doc is NonNullable<typeof doc>=>Boolean(doc));if(docs.length===0){setError('Save at least one valid preset before batch export.');return;}await downloadBatchVectorPdf(docs,'sizevera-saved-graphs.pdf');}));
+    (($('graph-download') as HTMLElement|null)?.addEventListener('click',async()=>{const doc=buildAndValidate();if(doc)await downloadVectorPdf(doc,'sizevera-graph-paper.pdf');}));
+    (($('graph-print') as HTMLElement|null)?.addEventListener('click',async()=>{const doc=buildAndValidate();if(doc)await printVectorPdf(doc);}));
+    (($('graph-calibration') as HTMLElement|null)?.addEventListener('click',async()=>{const { buildCalibrationDocument }=await import('../../core/printing/gridGeometry');await downloadVectorPdf(buildCalibrationDocument(),'sizevera-grid-calibration.pdf');}));
+    renderPresets(); applySettings();
+  }
+</script>

@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Methodology & Accuracy Policy — SizeVera"
+  description="How SizeVera computes measurements, uses reference standards, and distinguishes calibrated 1:1 results from proportional previews."
+  canonical="https://sizevera.com/editorial-policy"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">
+      <span>Methodology &amp; Standards</span>
+    </div>
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-6">
+      Methodology &amp; Accuracy Policy
+    </h1>
+
+    <div class="space-y-6 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+      <p>
+        SizeVera builds browser-based measurement, conversion, comparison, and printable tools. This page explains the calculations and reference data behind them, and where a computed or displayed result may differ from a physical object.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">1. Our Commitment to Accuracy</h2>
+      <p>
+        We aim to use clear units, appropriate formulas, identifiable reference data, and visible qualifications. A calculation can be mathematically consistent while its inputs, published reference chart, display scale, or printed output are approximate. We distinguish calculated values from physical measurements and do not claim certification, professional accreditation, or guaranteed accuracy.
+      </p>
+      <p>
+        Tool-specific notes take precedence where a feature uses a particular dataset, convention, or approximation.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">2. Mathematical Methodology</h2>
+      <p>
+        Tools apply formulas appropriate to the quantity being calculated. Examples include unit conversion, area from width and height, circle relationships such as circumference = π × diameter, and geometric proportions. The ruler and actual-size tools convert between millimeters and CSS pixels using a screen PPI value; the PDF generator converts millimeter page coordinates to PDF points.
+      </p>
+      <p>
+        The inch-to-millimeter relationship is exact (1 inch = 25.4 mm). Other displayed results may be rounded to the precision appropriate for a readout or reference table. Size labels that do not have one universal mathematical conversion are mapped using published sizing references rather than treated as exact physical equivalences.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">3. International Standards &amp; Data Sources</h2>
+      <p>
+        We use standards only where their scope matches the feature. A reference to a standard describes the source or convention used; it does not mean that SizeVera, a tool, or a result is certified by its publisher.
+      </p>
+      <ul class="list-disc list-inside space-y-2 pl-2">
+        <li><a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.iso.org/standard/36631.html">ISO 216</a> covers trimmed A- and B-series paper sizes. It is relevant to the corresponding paper-size presets, not every regional paper format.</li>
+        <li><a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.iso.org/standard/4185.html">ISO 269</a> covers correspondence envelope sizes and is used as a reference for envelope data.</li>
+        <li><a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.iso.org/standard/70480.html">ISO/IEC 7810</a> defines physical characteristics of identification cards, including the ID-1 card format used as a screen-calibration reference. It is a joint ISO and IEC standard.</li>
+        <li><a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.iso.org/standard/66687.html">ISO 8653:2016</a> concerns ring-size definition, measurement, and designation; SizeVera uses its inner-circumference basis for the corresponding international reference.</li>
+        <li><a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.iso.org/standard/71571.html">ISO 9407:2019</a> specifies the Mondopoint footwear sizing and marking system. It is relevant to foot-length sizing, but does not make all national or brand size labels interchangeable.</li>
+        <li><a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.asme.org/codes-standards/find-codes-standards">ASME Y14.1</a> concerns decimal-inch engineering drawing sheet sizes and format. Its scope applies to the ANSI drawing-sheet family, not to ordinary US Letter or Legal paper.</li>
+        <li>The <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.bipm.org/en/publications/si-brochure">BIPM SI Brochure</a> and <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.nist.gov/pml/special-publication-330">NIST SP 330</a> are references for SI units and their presentation. They provide measurement-system context, not validation of SizeVera results.</li>
+      </ul>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">4. Screen Calibration &amp; Actual Size Measurements</h2>
+      <p>
+        The online ruler and actual-size visualizer can use a physical reference, such as an ID-1 card (85.60 × 53.98 mm) or a measured ruler length, to estimate the display's CSS pixels per inch (PPI). Without calibration, the default PPI is only an estimate. A screen result should be treated as 1:1 only when the feature indicates calibration and the displayed reference has been matched to a physical reference.
+      </p>
+      <p>
+        Browser zoom changes the relationship between CSS pixels and the visible page. Calibrate and use the tool at 100% browser zoom, and recalibrate if the zoom, browser, display, or operating-system display-scaling setting changes. A CSS pixel is a logical reference unit, not necessarily one physical panel pixel; devicePixelRatio alone does not establish a screen's physical PPI. The W3C's <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.w3.org/TR/css-values-4/">CSS Values and Units specification</a> describes CSS absolute lengths and their reference-pixel basis.
+      </p>
+      <p>
+        Calibration depends on the accuracy of the physical reference and the user's alignment. It is an everyday aid, not laboratory calibration or a guarantee of physical measurement accuracy.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">5. Proportional Size Comparisons</h2>
+      <p>
+        Many product, object, screen, and paper comparison views scale illustrations to fit the available browser space. These are proportional visualizations: their relative sizes or aspect ratios are intended to aid comparison, but the drawing itself is not necessarily life-size. A responsive layout, zoom level, or available viewport can change its on-screen size.
+      </p>
+      <p>
+        Use only a feature explicitly identified as calibrated 1:1 for a physical on-screen reference. A “fit to screen” or “scaled preview” mode is not 1:1, and a screenshot or proportional comparison should not be used as a ruler.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">6. Printable Tools &amp; PDF Accuracy</h2>
+      <p>
+        Printable tools generate vector PDF geometry from dimensions expressed in millimeters and convert those dimensions into PDF points at 72 points per inch. This encodes the requested page and drawing dimensions in the PDF file; it cannot control how a PDF viewer, printer driver, or physical printer scales or feeds the page.
+      </p>
+      <p>
+        For a physical-size print, choose the correct paper size and orientation, then print at <strong>100% / Actual Size</strong>. Turn off “Fit,” “Shrink,” “Scale to fit,” or similar options. Printer margins, driver settings, paper feed, and device tolerances can still affect the result. Measure a known dimension on the printout before relying on it; use a calibration page when the tool provides one.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">7. Product &amp; Fashion Size Data</h2>
+      <p>
+        Product dimensions and size charts are based on the referenced model or published sizing data where available. Manufacturer specifications can change between products, models, regions, and revisions. Shoe and apparel labels also vary by brand and fit; a conversion table is a guide, not a promise that two labelled sizes fit the same.
+      </p>
+      <p>
+        For an item you plan to buy, check the exact product's current manufacturer chart and measuring instructions. Examples of manufacturer footwear references include <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.nike.com/size-fit/mens-footwear">Nike</a>, <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.adidas.com/us/help/size_charts">adidas</a>, <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.newbalance.com/size-guide.html">New Balance</a>, and <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="https://www.converse.com/size-guide">Converse</a>. Their guidance applies to their products and may not transfer to another brand.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">8. Testing &amp; Quality Assurance</h2>
+      <p>
+        Automated tests can check selected formulas, conversions, and data mappings. Browser checks can assess page rendering and interactions on the browser and viewport tested. Neither type of software test proves that an on-screen object or printed page matches a physical standard.
+      </p>
+      <p>
+        Physical verification is a separate activity: it requires comparing the display or print against an appropriate known physical reference under stated conditions. SizeVera does not claim comprehensive testing across all devices, browsers, display settings, paper, or printers, and does not claim independent laboratory accreditation.
+      </p>
+
+      <h2 id="limitations" class="text-lg font-bold text-slate-900 dark:text-white">9. Limitations &amp; Responsible Use</h2>
+      <p>
+        Results depend on input quality, the scope and currency of reference data, rounding, display calibration, browser and operating-system settings, PDF viewer and printer scaling, and manufacturing variation. Dimensions shown for a product may not represent every specimen or production revision.
+      </p>
+      <p>
+        Treat outputs as informational aids, not as a substitute for checking an item, manufacturer specification, or appropriate professional measurement where a decision has safety, medical, engineering, fit, or financial consequences. See the <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="/editorial-policy#limitations">Measurement Disclaimer</a> for these limitations.
+      </p>
+
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white">10. Corrections &amp; User Feedback</h2>
+      <p>
+        If you find a calculation, reference, or explanation that appears incorrect or outdated, please send the tool or page name, the value in question, and a reliable source through <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="/contact">Contact &amp; Feedback</a> or email <a class="font-semibold text-blue-700 underline dark:text-blue-400" href="mailto:contact@sizevera.com">contact@sizevera.com</a>. Reports help us investigate and decide whether a correction or clarification is appropriate.
+      </p>
+
+      <p class="border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+        <strong>Last updated:</strong> November 29, 2026
+      </p>
+    </div>
+  </div>
+</BaseLayout>

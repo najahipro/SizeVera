@@ -1,0 +1,129 @@
+---
+import Logo from '../ui/Logo.astro';
+
+interface Props {
+  variant?: 'full' | 'minimal';
+}
+
+const { variant = 'full' } = Astro.props;
+---
+
+{variant === 'minimal' ? (
+  <footer class="bg-[#171717] text-[#D4D4D4] mt-auto border-t border-[#383838]">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <a href="/" class="inline-flex items-center" aria-label="SizeVera home"><Logo className="w-[145px]" dark={true} /></a>
+      <span class="text-[#F2EBDD]">© {new Date().getFullYear()} SizeVera. All rights reserved.</span>
+      <div class="flex flex-wrap items-center justify-center gap-5 sm:justify-end">
+        <nav aria-label="Footer Navigation" class="flex flex-wrap items-center gap-4 text-[#D4D4D4]">
+          <a href="/blog" class="hover:text-[#E2AA42] transition">Blog</a>
+          <a href="/privacy" class="hover:text-[#E2AA42] transition">Privacy Policy</a>
+          <a href="/terms" class="hover:text-[#E2AA42] transition">Terms</a>
+          <a href="/security" class="hover:text-[#E2AA42] transition">Security</a>
+          <a href="/contact" class="hover:text-[#E2AA42] transition">Contact</a>
+          <a href="mailto:contact@sizevera.com" class="hover:text-[#E2AA42] transition">contact@sizevera.com</a>
+        </nav>
+        <label class="relative inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[#F2EBDD] transition focus-within:ring-2 focus-within:ring-[#D5A84B]">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke-width="1.75" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12h18M12 3c2.25 2.45 3.25 5.45 3.25 9S14.25 18.55 12 21c-2.25-2.45-3.25-5.45-3.25-9S9.75 5.45 12 3z" />
+          </svg>
+          <span class="text-xs font-semibold">English</span>
+          <svg class="h-3 w-3 text-[#DDD8CD]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+          <select aria-label="Language" class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+            <option selected>English</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </footer>
+) : (
+  <footer class="border-t border-[#383838] bg-[#171717] text-[#D4D4D4] text-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-8 lg:gap-12">
+
+      <!-- Brand Summary Column -->
+      <div class="md:col-span-2 space-y-3.5">
+        <a href="/" class="inline-block" aria-label="SizeVera home">
+          <Logo className="w-[175px]" dark={true} />
+        </a>
+
+        <!-- Tagline -->
+        <h4 class="text-sm font-bold text-white tracking-tight">
+          Measure Anything. Compare Everything.
+        </h4>
+
+        <p class="text-[#A3A3A3] text-xs leading-relaxed max-w-sm font-normal">
+          Free online measurement and size comparison tools for everyday life.
+        </p>
+      </div>
+
+      <!-- Tools Column -->
+      <div>
+        <h3 class="font-bold text-white mb-3 text-xs tracking-wider">
+          Tools
+        </h3>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/tools/online-ruler" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Online Ruler</a></li>
+          <li><a href="/tools/tv-size-comparison" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">TV Size Comparison</a></li>
+          <li><a href="/tools/ring-sizer" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Ring Sizer</a></li>
+          <li><a href="/tools/paper-size-comparison" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Paper Size Comparison</a></li>
+          <li><a href="/tools/printable-ruler" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Printable Ruler</a></li>
+        </ul>
+      </div>
+
+      <!-- Resources Column -->
+      <div>
+        <h3 class="font-bold text-white mb-3 text-xs tracking-wider">
+          Resources
+        </h3>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/calibration-standards" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Screen Calibration Guide</a></li>
+          <li><a href="/tools/print-size-dpi-calculator" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">DPI & PPI Calculators</a></li>
+          <li><a href="/?category=everyday#tools-grid" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Unit Conversion Tables</a></li>
+          <li><a href="/blog" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Blog</a></li>
+        </ul>
+      </div>
+
+      <!-- Company Column -->
+      <div>
+        <h3 class="font-bold text-white mb-3 text-xs tracking-wider">
+          Company
+        </h3>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/about" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">About SizeVera</a></li>
+          <li><a href="/editorial-policy" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Methodology & Accuracy</a></li>
+          <li><a href="/contact" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Contact & Feedback</a></li>
+          <li><a href="mailto:contact@sizevera.com" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">contact@sizevera.com</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom Bar with Legal and Copyright -->
+    <div class="mt-12 pt-8 border-t border-[#383838] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3A3A3]">
+      <p>© {new Date().getFullYear()} SizeVera. All rights reserved.</p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] sm:justify-end">
+        <nav aria-label="Legal Footer Navigation" class="flex flex-wrap items-center justify-center gap-4 sm:justify-end">
+          <a href="/privacy" class="text-[#A3A3A3] hover:text-[#E2AA42] transition">Privacy Policy</a>
+          <a href="/terms" class="text-[#A3A3A3] hover:text-[#E2AA42] transition">Terms of Service</a>
+          <a href="/cookies" class="text-[#A3A3A3] hover:text-[#E2AA42] transition">Cookie Policy</a>
+          <a href="/security" class="text-[#A3A3A3] hover:text-[#E2AA42] transition">Security</a>
+          <a href="/editorial-policy" class="text-[#A3A3A3] hover:text-[#E2AA42] transition">Measurement Disclaimer</a>
+        </nav>
+        <label class="relative inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[#F2EBDD] transition focus-within:ring-2 focus-within:ring-[#D5A84B]">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke-width="1.75" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12h18M12 3c2.25 2.45 3.25 5.45 3.25 9S14.25 18.55 12 21c-2.25-2.45-3.25-5.45-3.25-9S9.75 5.45 12 3z" />
+          </svg>
+          <span class="text-xs font-semibold">English</span>
+          <svg class="h-3 w-3 text-[#DDD8CD]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+          <select aria-label="Language" class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+            <option selected>English</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+</footer>
+)}

@@ -1,0 +1,816 @@
+---
+// SizeVera — Ring Sizer Component (Tool 11)
+// Authoritative visual reference: sizevera_ring_sizer.html
+// Shared screen calibration and verified ring size registry
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Ring Sizer Workspace"
+    id="ring-sizer-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+      <!-- Measurement Method -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Measurement Method</span>
+        <div class="grid grid-cols-2 gap-1 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-1" role="group" aria-label="Measurement method">
+          <button
+            type="button"
+            data-method="ring"
+            class="method-btn py-1.5 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition"
+          >
+            Existing Ring
+          </button>
+          <button
+            type="button"
+            data-method="finger"
+            class="method-btn py-1.5 px-2 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition"
+          >
+            Finger Circumf.
+          </button>
+        </div>
+      </div>
+
+      <!-- Calibration Status (for Existing Ring mode) -->
+      <div id="group-calibration" class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Screen Calibration Status</span>
+          <span id="cal-status-side" class="font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">Uncalibrated (est.)</span>
+        </div>
+        <button
+          id="btn-cal-open"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/60 transition shrink-0 whitespace-nowrap shadow-2xs"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span>Calibrate Display</span>
+        </button>
+      </div>
+
+      <!-- Existing Ring: Inner Diameter Input + Precision Stepper + Slider -->
+      <div id="group-ring-controls" class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-white dark:bg-slate-900 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <label for="in-diam" class="text-xs font-semibold text-slate-900 dark:text-slate-200">Inner Diameter (mm)</label>
+          <span id="lbl-diam-in" class="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">0.681 in</span>
+        </div>
+
+        <div class="grid grid-cols-[36px_1fr_36px] gap-1.5 items-center">
+          <button
+            id="btn-minus"
+            type="button"
+            aria-label="Decrease diameter"
+            class="h-8 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-sm flex items-center justify-center transition"
+          >−</button>
+          <input
+            id="in-diam"
+            type="number"
+            step="0.05"
+            min="10"
+            max="30"
+            value="17.30"
+            class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-sm text-center tabular-nums text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+          />
+          <button
+            id="btn-plus"
+            type="button"
+            aria-label="Increase diameter"
+            class="h-8 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-sm flex items-center justify-center transition"
+          >+</button>
+        </div>
+
+        <input
+          id="diam-slider"
+          type="range"
+          min="10"
+          max="30"
+          step="0.05"
+          value="17.30"
+          aria-label="Ring inner diameter slider"
+          class="w-full accent-blue-600 cursor-pointer mt-1"
+        />
+        <div class="flex justify-between font-mono text-[10px] text-slate-400">
+          <span>10 mm</span>
+          <span>20 mm</span>
+          <span>30 mm</span>
+        </div>
+      </div>
+
+      <!-- Finger Circumference Controls (hidden by default) -->
+      <div id="group-finger-controls" class="hidden border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-white dark:bg-slate-900 flex flex-col gap-2">
+        <label for="in-circ" class="text-xs font-semibold text-slate-900 dark:text-slate-200">Finger Circumference (mm)</label>
+        <input
+          id="in-circ"
+          type="number"
+          step="0.1"
+          min="35"
+          max="85"
+          value="54.35"
+          class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-sm tabular-nums text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+        />
+        <span class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
+          No screen calibration required when entering finger circumference directly.
+        </span>
+      </div>
+
+      <!-- Common Ring Size Presets -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Common US Size Presets</span>
+        <div id="ring-presets" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- International Reference System Selector -->
+      <div class="flex flex-col gap-1.5">
+        <label for="ref-system" class="text-xs font-semibold text-slate-900 dark:text-slate-200">Reference Profile</label>
+        <select
+          id="ref-system"
+          class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+        >
+          <option value="iso" selected>ISO 8653 / International Reference</option>
+          <option value="retail">General Jeweler Chart</option>
+        </select>
+      </div>
+
+      <!-- Reset Measurement Button -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750 text-xs font-medium transition"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Measurement</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Measurement Canvas & Results Section -->
+    <div class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- Interactive Measurement Workspace (Fullscreen Target) -->
+      <div id="ring-sizer-stage" class="flex flex-col bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+
+        <!-- Visualization Toolbar -->
+        <div class="tool-fullscreen-toolbar px-4 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="tb-calibrate"
+              type="button"
+              class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Calibrate Display</span>
+            </button>
+
+            <span id="cal-status-pill" class="h-8 inline-flex items-center px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap shrink-0">
+              Uncalibrated (est.)
+            </span>
+
+            <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block shrink-0"></span>
+
+            <!-- Compact Fullscreen Stepper -->
+            <div id="fs-stepper-container" class="hidden fullscreen-controls items-center gap-1 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0">
+              <span class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">Diam:</span>
+              <button id="btn-minus-fs" type="button" aria-label="Decrease diameter" class="w-6 h-6 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-mono text-xs flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-600 transition">−</button>
+              <span id="lbl-diam-fs" class="font-mono text-xs font-bold text-slate-900 dark:text-white tabular-nums px-1 whitespace-nowrap">17.30 mm</span>
+              <button id="btn-plus-fs" type="button" aria-label="Increase diameter" class="w-6 h-6 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-mono text-xs flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-600 transition">+</button>
+            </div>
+
+            <button
+              id="toggle-dims"
+              type="button"
+              aria-pressed="true"
+              class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+              </svg>
+              <span>Dimensions</span>
+            </button>
+
+            <button
+              id="btn-center"
+              type="button"
+              class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>Center View</span>
+            </button>
+
+            <button
+              id="btn-fullscreen"
+              type="button"
+              aria-label="Enter fullscreen"
+              title="Fullscreen workspace"
+              class="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap shrink-0 shadow-2xs text-xs font-medium"
+            >
+              <svg id="fs-icon-enter" class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <svg id="fs-icon-exit" class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+              </svg>
+              <span id="fs-btn-text" class="text-xs font-medium whitespace-nowrap">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Calibration Drawer (Hidden until Calibrate Screen is clicked) -->
+        <div id="cal-drawer" class="hidden px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="text-xs font-medium text-slate-900 dark:text-slate-200">
+              Adjust slider until bar matches a standard 85.60 mm bank card:
+            </span>
+            <input id="cal-slider" type="range" min="200" max="450" step="1" value="323" class="w-48 accent-blue-600" />
+            <div id="cal-bar" class="h-3.5 bg-blue-600 rounded" style="width: 323px;"></div>
+          </div>
+          <button
+            id="cal-apply"
+            type="button"
+            class="px-3 py-1.5 rounded bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shadow-xs transition"
+          >
+            Apply Calibration
+          </button>
+        </div>
+
+        <!-- Clean White Technical Measurement Canvas (Unobstructed Ring Interior) -->
+        <!-- Rendered with exact CSS pixels (no responsive viewBox scale distortion) -->
+        <div
+          id="canvas-container"
+          class="relative w-full h-[360px] bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden select-none"
+        >
+          <svg id="ring-svg" class="w-full h-full select-none" aria-label="Ring inner diameter measurement circle">
+            <g id="ring-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Calibration Warning Banner Outside Canvas -->
+        <div id="cal-banner" class="px-5 py-2 border-t border-slate-200 dark:border-slate-800 bg-amber-50/60 dark:bg-amber-950/30 flex items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-300">
+          <span id="cal-banner-text">
+            Illustrative preview (uncalibrated display). Calibrate your screen with a standard bank card for true 1:1 physical measurement.
+          </span>
+          <span id="cal-scale-lbl" class="font-mono text-[11px] text-amber-900 dark:text-amber-200 shrink-0">
+            3.78 px/mm (est.)
+          </span>
+        </div>
+
+        <!-- Compact Results Row (Inside Fullscreen Stage so it remains accessible in Fullscreen) -->
+        <div id="ring-results-container" class="ring-results-container p-4 sm:p-5 flex flex-col gap-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/60 dark:bg-slate-800/40">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Inner Diameter</span>
+              <span id="res-diam" class="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400 tabular-nums">17.30 mm</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Exact Circumference</span>
+              <span id="res-circ" class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">54.35 mm</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">US / Canada</span>
+              <span id="res-us" class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">~7</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">UK / Australia</span>
+              <span id="res-uk" class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">~N½</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Europe (EU)</span>
+              <span id="res-eu" class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">~54</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Japan</span>
+              <span id="res-jp" class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">~14</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <p id="res-note" class="text-pretty">
+              Values with ~ indicate the nearest commercial size for the measured circumference. Actual fit may vary by band width and comfort-fit profile.
+            </p>
+            <a href="/tools/ring-size-converter" class="text-blue-600 dark:text-blue-400 hover:underline shrink-0 font-medium">
+              Open Full Converter →
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Concise Instruction Cards (Dynamic by measurement method) -->
+  <section aria-label="How to measure your ring size" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 id="inst-title-1" class="text-sm font-semibold text-slate-900 dark:text-white">Calibrate your screen.</h2>
+        <p id="inst-desc-1" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Use a standard card or physical ruler to set exact pixels-per-millimeter scaling for your display.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 id="inst-title-2" class="text-sm font-semibold text-slate-900 dark:text-white">Match the inside edge of your ring.</h2>
+        <p id="inst-desc-2" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Place a well-fitting ring over the blue circle and adjust the diameter until the line aligns with the inner edge.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 id="inst-title-3" class="text-sm font-semibold text-slate-900 dark:text-white">Read your estimated ring size.</h2>
+        <p id="inst-desc-3" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Review the inner diameter, exact circumference, and approximate US, UK, EU, and Japanese equivalents below.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practical Example & Fitting Accuracy Note -->
+  <section aria-label="Ring sizing example and accuracy note" class="text-center flex flex-col items-center gap-1.5 px-2">
+    <p class="text-xs text-slate-600 dark:text-slate-400 max-w-4xl text-pretty leading-relaxed">
+      <strong class="font-semibold text-slate-900 dark:text-white">Example (17.30 mm inner diameter):</strong>
+      A ring with an inner diameter of <span class="font-mono text-slate-900 dark:text-white">17.30 mm</span> has an inner circumference of
+      <span class="font-mono text-slate-900 dark:text-white">54.35 mm</span>, corresponding to approximately <span class="font-mono text-slate-900 dark:text-white">US 7</span>,
+      <span class="font-mono text-slate-900 dark:text-white">UK N½</span>, <span class="font-mono text-slate-900 dark:text-white">EU 54</span>, and <span class="font-mono text-slate-900 dark:text-white">Japan 14</span>.
+    </p>
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-3xl text-pretty">
+      Fitting accuracy note: Wide bands (6 mm+) often feel snugger than thin bands of the same inner diameter, and finger size fluctuates slightly with temperature and time of day.
+    </p>
+  </section>
+</div>
+
+<!-- CLIENT LOGIC -->
+<script>
+  import {
+    loadCalibration,
+    saveCalibration,
+    getPixelsPerMm,
+    calculatePpiFromMm,
+    STANDARD_ID_CARD_WIDTH_MM
+  } from '../../core/calibration/rulerEngine';
+  import {
+    RING_SIZE_TABLE,
+    findClosestRingByDiameter,
+    calculateCircumferenceFromDiameter,
+    calculateDiameterFromCircumference
+  } from '../../core/data/ringSizeRegistry';
+
+  function initRingSizer() {
+    const root = document.getElementById('ring-sizer-root');
+    if (!root) return;
+
+    // Load shared calibration state
+    const calData = loadCalibration();
+    const state = {
+      method: 'ring' as 'ring' | 'finger',
+      calibrated: calData.isCalibrated,
+      ppi: calData.ppi || 96,
+      diamMm: 17.30,
+      showDimensions: true
+    };
+
+    const inDiam = root.querySelector('#in-diam') as HTMLInputElement | null;
+    const inCirc = root.querySelector('#in-circ') as HTMLInputElement | null;
+    const slider = root.querySelector('#diam-slider') as HTMLInputElement | null;
+    const lblDiamIn = root.querySelector('#lbl-diam-in');
+    const presetsEl = root.querySelector('#ring-presets');
+    const ringLayer = root.querySelector('#ring-layer');
+    const ringSvg = root.querySelector('#ring-svg') as SVGSVGElement | null;
+    const canvasContainer = root.querySelector('#canvas-container') as HTMLElement | null;
+
+    const resDiam = root.querySelector('#res-diam');
+    const resCirc = root.querySelector('#res-circ');
+    const resUs = root.querySelector('#res-us');
+    const resUk = root.querySelector('#res-uk');
+    const resEu = root.querySelector('#res-eu');
+    const resJp = root.querySelector('#res-jp');
+
+    const calSide = root.querySelector('#cal-status-side');
+    const calPill = root.querySelector('#cal-status-pill');
+    const calDrawer = root.querySelector('#cal-drawer');
+    const calSlider = root.querySelector('#cal-slider') as HTMLInputElement | null;
+    const calBar = root.querySelector('#cal-bar') as HTMLElement | null;
+    const calScaleLbl = root.querySelector('#cal-scale-lbl');
+    const calBanner = root.querySelector('#cal-banner');
+    const calBannerText = root.querySelector('#cal-banner-text');
+
+    const lblDiamFs = root.querySelector('#lbl-diam-fs');
+
+    function getEffectivePxPerMm(): number {
+      return getPixelsPerMm(state.ppi);
+    }
+
+    function updateCalibrationUI() {
+      const pxPerMm = getEffectivePxPerMm();
+      if (calSide) {
+        calSide.textContent = state.calibrated ? `${state.ppi.toFixed(1)} PPI ✓ (calibrated)` : 'Uncalibrated (est.)';
+        calSide.className = state.calibrated
+          ? 'font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400'
+          : 'font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400';
+      }
+      if (calPill) {
+        calPill.textContent = state.calibrated ? `${state.ppi.toFixed(1)} PPI ✓` : 'Uncalibrated (96 PPI est.)';
+        calPill.className = state.calibrated
+          ? 'h-8 inline-flex items-center px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 font-mono text-[11px] text-emerald-700 dark:text-emerald-300 font-medium whitespace-nowrap shrink-0'
+          : 'h-8 inline-flex items-center px-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 font-mono text-[11px] text-amber-700 dark:text-amber-300 whitespace-nowrap shrink-0';
+      }
+      if (calScaleLbl) {
+        calScaleLbl.textContent = `${pxPerMm.toFixed(2)} px/mm ${state.calibrated ? '(calibrated 1:1 scale)' : '(estimated)'}`;
+      }
+      if (calBannerText) {
+        calBannerText.textContent = state.calibrated
+          ? 'Display calibrated to 1:1 physical scale. Match the inside edge of your physical ring.'
+          : 'Illustrative preview (uncalibrated display). Calibrate your screen with a standard bank card for true 1:1 physical measurement.';
+      }
+      if (calBanner) {
+        calBanner.className = state.calibrated
+          ? 'px-5 py-2 border-t border-slate-200 dark:border-slate-800 bg-emerald-50/60 dark:bg-emerald-950/30 flex items-center justify-between gap-3 text-xs text-emerald-800 dark:text-emerald-300'
+          : 'px-5 py-2 border-t border-slate-200 dark:border-slate-800 bg-amber-50/60 dark:bg-amber-950/30 flex items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-300';
+      }
+    }
+
+    function updateInstructions() {
+      const t1 = document.querySelector('#inst-title-1');
+      const d1 = document.querySelector('#inst-desc-1');
+      const t2 = document.querySelector('#inst-title-2');
+      const d2 = document.querySelector('#inst-desc-2');
+      const t3 = document.querySelector('#inst-title-3');
+      const d3 = document.querySelector('#inst-desc-3');
+
+      if (state.method === 'ring') {
+        if (t1) t1.textContent = 'Calibrate your screen.';
+        if (d1) d1.textContent = 'Use a standard card or physical ruler to set exact pixels-per-millimeter scaling for your display.';
+        if (t2) t2.textContent = 'Match the inside edge of your ring.';
+        if (d2) d2.textContent = 'Place a well-fitting ring over the blue circle and adjust the diameter until the line aligns with the inner edge.';
+        if (t3) t3.textContent = 'Read your estimated ring size.';
+        if (d3) d3.textContent = 'Review the inner diameter, exact circumference, and approximate US, UK, EU, and Japanese equivalents below.';
+      } else {
+        if (t1) t1.textContent = 'Measure your finger circumference.';
+        if (d1) d1.textContent = 'Wrap a strip of paper or flexible string around your finger base, mark the overlap, and measure length in mm.';
+        if (t2) t2.textContent = 'Enter circumference directly.';
+        if (d2) d2.textContent = 'Type your measured finger circumference into the box; direct calculation requires no screen calibration.';
+        if (t3) t3.textContent = 'Read your matching ring size.';
+        if (d3) d3.textContent = 'Review the calculated inner diameter and find your recommended commercial ring size across all regions.';
+      }
+    }
+
+    function renderPresets() {
+      if (!presetsEl) return;
+      const commonSizes = ['5', '6', '7', '8', '9', '10', '11', '12'];
+      presetsEl.innerHTML = commonSizes.map(sizeStr => {
+        const entry = RING_SIZE_TABLE.find(r => r.us === sizeStr);
+        if (!entry) return '';
+        const active = Math.abs(state.diamMm - entry.diamMm) < 0.08;
+        return `
+          <button
+            type="button"
+            data-diam="${entry.diamMm}"
+            class="preset-btn px-2 py-0.5 rounded border font-mono text-xs transition ${
+              active
+                ? 'border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-semibold shadow-xs'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }"
+          >
+            US ${entry.us}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function sync() {
+      const circMm = calculateCircumferenceFromDiameter(state.diamMm);
+      if (inDiam) inDiam.value = state.diamMm.toFixed(2);
+      if (slider) slider.value = state.diamMm.toString();
+      if (inCirc) inCirc.value = circMm.toFixed(2);
+      if (lblDiamIn) lblDiamIn.textContent = `${(state.diamMm / 25.4).toFixed(3)} in`;
+      if (lblDiamFs) lblDiamFs.textContent = `${state.diamMm.toFixed(2)} mm`;
+
+      const match = findClosestRingByDiameter(state.diamMm);
+      const row = match.entry;
+
+      if (resDiam) resDiam.textContent = state.calibrated ? `${state.diamMm.toFixed(2)} mm` : `${state.diamMm.toFixed(2)} mm (est.)`;
+      if (resCirc) resCirc.textContent = `${circMm.toFixed(2)} mm`;
+      if (resUs) resUs.textContent = `~${row.us}`;
+      if (resUk) resUk.textContent = `~${row.uk}`;
+      if (resEu) resEu.textContent = `~${row.eu}`;
+      if (resJp) resJp.textContent = `~${row.jp}`;
+
+      renderPresets();
+      renderRing();
+    }
+
+    function renderRing() {
+      if (!ringLayer || !ringSvg || !canvasContainer) return;
+
+      const width = canvasContainer.clientWidth || 820;
+      const height = canvasContainer.clientHeight || 360;
+
+      // Update SVG dimensions to match container exactly without CSS distortion
+      ringSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+      const cx = width / 2;
+      const cy = height / 2;
+      const pxPerMm = getEffectivePxPerMm();
+      const diamPx = state.diamMm * pxPerMm;
+      const r = diamPx / 2;
+
+      // Unobstructed circle interior: stroke width is 2, matching inside edge
+      let svg = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2563EB" stroke-width="2" />
+        <circle cx="${cx}" cy="${cy}" r="2" fill="#2563EB" opacity="0.6" />
+      `;
+
+      if (state.showDimensions) {
+        // External diameter measurement line above the circle
+        const yLine = cy - r - 24;
+        const circMm = calculateCircumferenceFromDiameter(state.diamMm);
+        const diamLabel = state.calibrated ? `${state.diamMm.toFixed(2)} mm` : `${state.diamMm.toFixed(2)} mm (est.)`;
+        const badgeWidth = state.calibrated ? 84 : 116;
+        svg += `
+          <line x1="${cx - r}" y1="${cy}" x2="${cx - r}" y2="${yLine - 4}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="${cx + r}" y1="${cy}" x2="${cx + r}" y2="${yLine - 4}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="${cx - r}" y1="${yLine}" x2="${cx + r}" y2="${yLine}" stroke="#2563EB" stroke-width="1.25" />
+          <line x1="${cx - r}" y1="${yLine - 4}" x2="${cx - r}" y2="${yLine + 4}" stroke="#2563EB" stroke-width="1.25" />
+          <line x1="${cx + r}" y1="${yLine - 4}" x2="${cx + r}" y2="${yLine + 4}" stroke="#2563EB" stroke-width="1.25" />
+          <rect x="${cx - badgeWidth / 2}" y="${yLine - 22}" width="${badgeWidth}" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+          <text x="${cx}" y="${yLine - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A">${diamLabel}</text>
+
+          <!-- External circumference label below circle -->
+          <text x="${cx}" y="${cy + r + 26}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">Circumference: ${circMm.toFixed(2)} mm</text>
+        `;
+      }
+
+      ringLayer.innerHTML = svg;
+    }
+
+    // Measurement Method Switcher
+    root.querySelectorAll('.method-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = (btn as HTMLElement).dataset.method as 'ring' | 'finger';
+        if (!target) return;
+        state.method = target;
+        root.querySelectorAll('.method-btn').forEach(b => {
+          const isActive = (b as HTMLElement).dataset.method === state.method;
+          b.className = isActive
+            ? 'method-btn py-1.5 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+            : 'method-btn py-1.5 px-2 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+        });
+
+        const grpCal = root.querySelector('#group-calibration');
+        const grpRing = root.querySelector('#group-ring-controls');
+        const grpFinger = root.querySelector('#group-finger-controls');
+
+        if (grpCal) grpCal.classList.toggle('hidden', state.method !== 'ring');
+        if (grpRing) grpRing.classList.toggle('hidden', state.method !== 'ring');
+        if (grpFinger) grpFinger.classList.toggle('hidden', state.method === 'ring');
+        if (calBanner) calBanner.classList.toggle('hidden', state.method === 'finger');
+
+        updateInstructions();
+      });
+    });
+
+    // Inputs
+    inDiam?.addEventListener('input', () => {
+      const v = parseFloat(inDiam.value);
+      if (Number.isFinite(v) && v >= 10 && v <= 30) {
+        state.diamMm = v;
+        sync();
+      }
+    });
+
+    slider?.addEventListener('input', () => {
+      const v = parseFloat(slider.value);
+      if (Number.isFinite(v)) {
+        state.diamMm = v;
+        sync();
+      }
+    });
+
+    inCirc?.addEventListener('input', () => {
+      const v = parseFloat(inCirc.value);
+      if (Number.isFinite(v) && v > 0) {
+        const d = calculateDiameterFromCircumference(v);
+        state.diamMm = Math.min(30, Math.max(10, d));
+        sync();
+      }
+    });
+
+    root.querySelector('#btn-minus')?.addEventListener('click', () => {
+      state.diamMm = Math.max(10, Number((state.diamMm - 0.1).toFixed(2)));
+      sync();
+    });
+
+    root.querySelector('#btn-plus')?.addEventListener('click', () => {
+      state.diamMm = Math.min(30, Number((state.diamMm + 0.1).toFixed(2)));
+      sync();
+    });
+
+    root.querySelector('#btn-minus-fs')?.addEventListener('click', () => {
+      state.diamMm = Math.max(10, Number((state.diamMm - 0.1).toFixed(2)));
+      sync();
+    });
+
+    root.querySelector('#btn-plus-fs')?.addEventListener('click', () => {
+      state.diamMm = Math.min(30, Number((state.diamMm + 0.1).toFixed(2)));
+      sync();
+    });
+
+    presetsEl?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('.preset-btn') as HTMLElement | null;
+      if (!btn || !btn.dataset.diam) return;
+      state.diamMm = parseFloat(btn.dataset.diam);
+      sync();
+    });
+
+    // Calibration Drawer
+    const toggleCal = () => calDrawer?.classList.toggle('hidden');
+    root.querySelector('#btn-cal-open')?.addEventListener('click', toggleCal);
+    root.querySelector('#tb-calibrate')?.addEventListener('click', toggleCal);
+
+    calSlider?.addEventListener('input', () => {
+      if (calBar && calSlider) {
+        calBar.style.width = `${calSlider.value}px`;
+      }
+    });
+
+    root.querySelector('#cal-apply')?.addEventListener('click', () => {
+      if (!calSlider) return;
+      const px = parseFloat(calSlider.value);
+      // Credit card width = 85.60 mm
+      const ppi = calculatePpiFromMm(px, STANDARD_ID_CARD_WIDTH_MM);
+      state.ppi = ppi;
+      state.calibrated = true;
+      saveCalibration({
+        ppi,
+        isCalibrated: true,
+        calibratedAt: new Date().toISOString(),
+        method: 'card',
+        referenceDimensionMm: STANDARD_ID_CARD_WIDTH_MM
+      });
+      updateCalibrationUI();
+      calDrawer?.classList.add('hidden');
+      sync();
+    });
+
+    // Toolbar actions
+    const toggleDimsBtn = root.querySelector('#toggle-dims');
+    toggleDimsBtn?.addEventListener('click', () => {
+      state.showDimensions = !state.showDimensions;
+      toggleDimsBtn.setAttribute('aria-pressed', String(state.showDimensions));
+      toggleDimsBtn.className = state.showDimensions
+        ? 'h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs'
+        : 'h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition whitespace-nowrap shrink-0 shadow-2xs';
+      renderRing();
+    });
+
+    root.querySelector('#btn-center')?.addEventListener('click', renderRing);
+
+    const sizerStage = root.querySelector('#ring-sizer-stage') as HTMLElement | null;
+    const fsBtn = root.querySelector('#btn-fullscreen');
+    const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+    const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+    const fsBtnText = root.querySelector('#fs-btn-text');
+    const fsStepper = root.querySelector('#fs-stepper-container');
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === sizerStage;
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (fsBtnText) fsBtnText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      if (fsBtn) {
+        fsBtn.setAttribute('aria-label', isFs ? 'Exit fullscreen mode' : 'Enter fullscreen mode');
+        fsBtn.setAttribute('title', isFs ? 'Exit fullscreen mode (Esc)' : 'Fullscreen workspace');
+      }
+      if (fsStepper) {
+        fsStepper.classList.toggle('hidden', !isFs);
+        fsStepper.classList.toggle('flex', isFs);
+      }
+      setTimeout(renderRing, 60);
+    }
+
+    fsBtn?.addEventListener('click', () => {
+      if (!sizerStage) return;
+      if (!document.fullscreenElement) {
+        sizerStage.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && document.fullscreenElement === sizerStage) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    document.addEventListener('keydown', onKeydown);
+
+    // Reset without destroying shared calibration data
+    root.querySelector('#btn-reset')?.addEventListener('click', () => {
+      state.diamMm = 17.30;
+      state.method = 'ring';
+      root.querySelectorAll('.method-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.method === 'ring';
+        b.className = isActive
+          ? 'method-btn py-1.5 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+          : 'method-btn py-1.5 px-2 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      });
+      root.querySelector('#group-calibration')?.classList.remove('hidden');
+      root.querySelector('#group-ring-controls')?.classList.remove('hidden');
+      root.querySelector('#group-finger-controls')?.classList.add('hidden');
+      calBanner?.classList.remove('hidden');
+      updateInstructions();
+      sync();
+    });
+
+    // Window resize observer to keep SVG responsive without distorting physical scale
+    window.addEventListener('resize', renderRing);
+
+    // Initial sync & render
+    updateCalibrationUI();
+    updateInstructions();
+    sync();
+  }
+
+  initRingSizer();
+  document.addEventListener('astro:page-load', initRingSizer);
+</script>
+
+<style is:global>
+  #ring-sizer-stage:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    z-index: 999999 !important;
+  }
+
+  html.dark #ring-sizer-stage:fullscreen {
+    background: #0f172a !important;
+  }
+
+  /* Prevent toolbar SVG icon blowup in fullscreen */
+  #ring-sizer-stage svg:not(#ring-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  #ring-sizer-stage:fullscreen #canvas-container {
+    flex: 1 1 auto !important;
+    min-height: 200px !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  #ring-sizer-stage:fullscreen #ring-svg {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  #ring-sizer-stage:fullscreen #ring-results-container {
+    flex-shrink: 0 !important;
+    max-height: 180px !important;
+    overflow-y: auto !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding: 0.75rem 1.25rem !important;
+  }
+
+  html.dark #ring-sizer-stage:fullscreen #ring-results-container {
+    background: #0f172a !important;
+    border-top-color: #334155 !important;
+  }
+
+  /* Show compact diameter stepper in fullscreen */
+  #ring-sizer-stage:fullscreen #fs-stepper-container {
+    display: inline-flex !important;
+  }
+</style>

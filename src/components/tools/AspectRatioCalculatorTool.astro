@@ -1,0 +1,995 @@
+---
+// SizeVera — Tool 10: Aspect Ratio Calculator
+// Faithfully reproducing sizevera_aspect_ratio_calculator.html with precision math, orientation toggles, and Fit & Fill containment.
+---
+
+<div id="aspect-ratio-tool-root" class="w-full space-y-8">
+
+  <!-- UNIFIED WORKSPACE -->
+  <section aria-label="Aspect Ratio Calculator Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs">
+
+    <!-- LEFT CALCULATOR PANEL (340px WIDE ON DESKTOP) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[340px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col gap-3.5">
+
+      <!-- 1. CALCULATION MODE SELECTOR -->
+      <div class="flex flex-col gap-1">
+        <label for="calc-mode" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Calculation Mode</label>
+        <select id="calc-mode" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-medium text-xs text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+          <option value="resize" selected>Resize Proportionally</option>
+          <option value="ratio">Calculate Aspect Ratio</option>
+          <option value="missing">Find Missing Dimension</option>
+        </select>
+      </div>
+
+      <!-- 2. UNIT & ORIENTATION ROW -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 gap-0.5" role="group" aria-label="Units">
+          <button type="button" data-unit="px" class="unit-btn px-2 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-semibold shadow-xs transition-colors">px</button>
+          <button type="button" data-unit="mm" class="unit-btn px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors">mm</button>
+          <button type="button" data-unit="cm" class="unit-btn px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors">cm</button>
+          <button type="button" data-unit="in" class="unit-btn px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors">in</button>
+        </div>
+        <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 gap-0.5" role="group" aria-label="Orientation">
+          <button type="button" id="ori-land" class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shadow-2xs transition-colors">Land</button>
+          <button type="button" id="ori-port" class="px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors">Port</button>
+        </div>
+      </div>
+
+      <!-- 3. ORIGINAL DIMENSIONS GROUP -->
+      <div id="group-original" class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span class="text-xs font-bold text-slate-900 dark:text-white">Original Dimensions</span>
+          </div>
+          <button id="btn-swap" type="button" title="Swap Width and Height" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            <span>Swap</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400">Width (<span class="unit-lbl">px</span>)</span>
+            <input id="in-orig-w" type="number" step="any" min="1" value="1920" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400">Height (<span class="unit-lbl">px</span>)</span>
+            <input id="in-orig-h" type="number" step="any" min="1" value="1080" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+          </label>
+        </div>
+      </div>
+
+      <!-- 4. ASPECT RATIO & PRESETS GROUP -->
+      <div id="group-ratio" class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-white dark:bg-slate-900 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-900 dark:text-white">Aspect Ratio</span>
+          <button id="btn-lock" type="button" aria-pressed="true" class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[11px] font-semibold transition-colors">
+            <svg id="lock-icon" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span id="lock-text">Locked</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+          <input id="in-ratio-w" type="number" step="any" min="0.01" value="16" aria-label="Ratio width" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-center text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+          <span class="font-mono text-xs text-slate-400 font-bold">:</span>
+          <input id="in-ratio-h" type="number" step="any" min="0.01" value="9" aria-label="Ratio height" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-center text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+        </div>
+
+        <div class="flex flex-wrap gap-1 pt-1" id="ratio-presets">
+          <!-- Populated by script -->
+        </div>
+      </div>
+
+      <!-- 5. RESIZED / TARGET DIMENSIONS GROUP -->
+      <div id="group-resized" class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+            <span id="lbl-target-title" class="text-xs font-bold text-slate-900 dark:text-white">Resized Dimensions</span>
+          </div>
+          <span id="scale-badge" class="font-mono text-[11px] text-blue-600 dark:text-blue-400 font-semibold tabular-nums">66.67%</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400">New Width (<span class="unit-lbl">px</span>)</span>
+            <input id="in-new-w" type="number" step="any" min="1" value="1280" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10.5px] text-slate-500 dark:text-slate-400">New Height (<span class="unit-lbl">px</span>)</span>
+            <input id="in-new-h" type="number" step="any" min="1" value="720" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+          </label>
+        </div>
+
+        <label id="group-scale" class="flex flex-col gap-0.5">
+          <span class="text-[10.5px] text-slate-500 dark:text-slate-400">Scale Percentage (%)</span>
+          <input id="in-scale" type="number" step="0.01" min="0.1" value="66.67" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+        </label>
+      </div>
+
+      <!-- 6. OPTIONAL COLLAPSED FIT & FILL SECTION -->
+      <details id="fit-fill-details" class="border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-800/30 overflow-hidden">
+        <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white list-none">
+          <span>Fit &amp; Fill (Letterboxing / Crop)</span>
+          <svg class="w-4 h-4 text-slate-400 transform transition-transform details-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-3.5 pb-3 pt-1 border-t border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-900 flex flex-col gap-2">
+          <div class="grid grid-cols-2 gap-1 bg-slate-50 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700">
+            <button type="button" id="ff-fit" class="py-1 rounded text-[11px] font-bold bg-blue-600 text-white shadow-2xs transition-colors">Fit (Contain)</button>
+            <button type="button" id="ff-fill" class="py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">Fill (Cover)</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">Frame W</span>
+              <input id="in-frame-w" type="number" min="1" value="1080" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+            </label>
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">Frame H</span>
+              <input id="in-frame-h" type="number" min="1" value="1080" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+            </label>
+          </div>
+          <p id="ff-summary" class="font-mono text-[10.5px] text-slate-500 dark:text-slate-400 tabular-nums leading-tight"></p>
+        </div>
+      </details>
+
+      <!-- 7. ACTION BUTTONS: COPY RESULTS & RESET -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto grid grid-cols-2 gap-2">
+        <button id="btn-copy" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold shadow-xs transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          <span id="copy-label">Copy Results</span>
+        </button>
+        <button id="btn-reset" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT VISUALIZATION CANVAS & COMPACT RESULTS BAR -->
+    <div id="aspect-ratio-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- TOOLBAR -->
+      <div class="tool-fullscreen-toolbar px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-slate-900 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 gap-0.5">
+            <button id="layout-side" type="button" aria-pressed="true" class="h-7 px-2.5 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs transition-colors whitespace-nowrap">
+              Side by Side
+            </button>
+            <button id="layout-overlay" type="button" aria-pressed="false" class="h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap">
+              Overlay
+            </button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block" aria-hidden="true"></span>
+
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>Dimensions</span>
+          </button>
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z M4 9h16M4 15h16M9 4v16M15 4v16"/></svg>
+            <span>Grid</span>
+          </button>
+          <button id="btn-fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen workspace" class="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs">
+            <svg id="fs-icon-enter" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            <svg id="fs-icon-exit" class="w-3.5 h-3.5 shrink-0 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v4H5m4 0L4 3m11 1v4h4m-4 0l5-5M9 20v-4H5m4 0l-5 5m11-1v-4h4m-4 0l5 5"/></svg>
+            <span id="fs-btn-text" class="text-xs font-medium whitespace-nowrap">Fullscreen</span>
+          </button>
+        </div>
+
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+          Shared proportional scale
+        </div>
+      </div>
+
+      <!-- CANVAS STAGE -->
+      <div id="canvas-stage" class="relative flex-1 min-h-[300px] sm:min-h-[360px] lg:min-h-[400px] bg-slate-50/50 dark:bg-slate-950/40 canvas-grid-bg overflow-hidden flex items-center justify-center p-3 sm:p-4 lg:p-6">
+        <svg id="ratio-svg" class="w-full h-full max-w-[820px] max-h-[380px] overflow-visible select-none" viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Proportional aspect ratio comparison diagram">
+          <g id="ratio-layer"></g>
+        </svg>
+      </div>
+
+      <!-- COMPACT RESULTS BAR -->
+      <div id="ar-results-container" class="ar-results-container p-4 sm:p-5 flex flex-col gap-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 bg-slate-50/70 dark:bg-slate-800/40">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Original Dimensions</span>
+            <span id="res-orig" class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums">1920 × 1080 px</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Simplified Aspect Ratio</span>
+            <span id="res-ratio" class="font-mono text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 tabular-nums">16:9</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-xs text-slate-500 dark:text-slate-400">New Dimensions</span>
+            <span id="res-new" class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums">1280 × 720 px</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Scale Percentage</span>
+            <span id="res-scale" class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white tabular-nums">66.67%</span>
+          </div>
+        </div>
+
+        <p id="res-rounding-note" class="font-mono text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
+          Exact mathematical match: rounded pixel output matches the 16:9 ratio with zero distortion.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3 CONCISE USAGE INSTRUCTIONS -->
+  <section aria-label="How to use the aspect ratio calculator" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Choose a calculation mode.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Resize an existing dimension proportionally, simplify width and height into a ratio, or solve for a missing side.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Lock ratio or pick a preset.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Keep proportions locked while editing width, height, or scale percentage, or apply presets like 16:9, 4:3, and 4:5.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Verify scale and Fit/Fill.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Inspect both rectangles on a shared scale or expand Fit &amp; Fill to measure letterboxing and cropping in a target frame.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICAL EXAMPLE & FORMULAS -->
+  <section aria-label="Resizing example and formulas" class="text-center flex flex-col items-center gap-1.5 px-4">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-4xl text-pretty">
+      <strong class="font-semibold text-slate-900 dark:text-white">Resizing 1920 × 1080 to 1280 × 720:</strong>
+      Downscaling a <span class="font-mono text-slate-900 dark:text-white">16:9</span> Full HD frame to a width of <span class="font-mono text-slate-900 dark:text-white">1280 px</span> yields an exact height of
+      <span class="font-mono text-slate-900 dark:text-white">720 px</span> at <span class="font-mono text-blue-600 dark:text-blue-400 font-bold">66.67%</span> scale.
+      Formulas: <span class="font-mono text-slate-900 dark:text-white">New H = (New W × Orig H) / Orig W</span>, <span class="font-mono text-slate-900 dark:text-white">Scale % = (New W / Orig W) × 100</span>.
+    </p>
+  </section>
+
+</div>
+
+<script>
+  import {
+    calculateProportionalResize,
+    calculateFit,
+    calculateFill,
+    convertPhysicalDimension,
+    type AspectRatioUnit
+  } from '../../core/geometry/aspectRatioEngine';
+  import { formatAspectRatio } from '../../core/geometry/screenGeometry';
+
+  function initAspectRatioTool() {
+    const root = document.getElementById('aspect-ratio-tool-root');
+    if (!root) return;
+
+    const PRESETS = [
+      { label: '1:1 Square', rw: 1, rh: 1 },
+      { label: '4:3', rw: 4, rh: 3 },
+      { label: '3:2', rw: 3, rh: 2 },
+      { label: '5:4', rw: 5, rh: 4 },
+      { label: '4:5', rw: 4, rh: 5 },
+      { label: '16:9', rw: 16, rh: 9 },
+      { label: '9:16', rw: 9, rh: 16 },
+      { label: '16:10', rw: 16, rh: 10 },
+      { label: '21:9', rw: 21, rh: 9 },
+      { label: '32:9', rw: 32, rh: 9 },
+      { label: 'ISO A', rw: 1, rh: Math.SQRT2 },
+      { label: 'Custom', rw: null, rh: null }
+    ];
+
+    let state = {
+      mode: 'resize' as 'resize' | 'ratio' | 'missing',
+      unit: 'px' as AspectRatioUnit,
+      orientation: 'land' as 'land' | 'port',
+      locked: true,
+      layout: 'side' as 'side' | 'overlay',
+      showDimensions: true,
+      showGrid: true,
+      origW: 1920,
+      origH: 1080,
+      ratioW: 16,
+      ratioH: 9,
+      newW: 1280,
+      newH: 720,
+      fitFillOpen: false,
+      fitMode: 'fit' as 'fit' | 'fill',
+      frameW: 1080,
+      frameH: 1080
+    };
+
+    const modeSelect = root.querySelector('#calc-mode') as HTMLSelectElement | null;
+    const inOrigW = root.querySelector('#in-orig-w') as HTMLInputElement | null;
+    const inOrigH = root.querySelector('#in-orig-h') as HTMLInputElement | null;
+    const inRatioW = root.querySelector('#in-ratio-w') as HTMLInputElement | null;
+    const inRatioH = root.querySelector('#in-ratio-h') as HTMLInputElement | null;
+    const inNewW = root.querySelector('#in-new-w') as HTMLInputElement | null;
+    const inNewH = root.querySelector('#in-new-h') as HTMLInputElement | null;
+    const inScale = root.querySelector('#in-scale') as HTMLInputElement | null;
+    const inFrameW = root.querySelector('#in-frame-w') as HTMLInputElement | null;
+    const inFrameH = root.querySelector('#in-frame-h') as HTMLInputElement | null;
+
+    const presetsContainer = root.querySelector('#ratio-presets') as HTMLElement | null;
+    const layerEl = root.querySelector('#ratio-layer') as SVGGElement | null;
+    const stageEl = root.querySelector('#canvas-stage') as HTMLElement | null;
+
+    const resOrig = root.querySelector('#res-orig') as HTMLElement | null;
+    const resRatio = root.querySelector('#res-ratio') as HTMLElement | null;
+    const resNew = root.querySelector('#res-new') as HTMLElement | null;
+    const resScale = root.querySelector('#res-scale') as HTMLElement | null;
+    const resNote = root.querySelector('#res-rounding-note') as HTMLElement | null;
+    const scaleBadge = root.querySelector('#scale-badge') as HTMLElement | null;
+    const ffSummary = root.querySelector('#ff-summary') as HTMLElement | null;
+    const ffDetails = root.querySelector('#fit-fill-details') as HTMLDetailsElement | null;
+    const copyLabel = root.querySelector('#copy-label') as HTMLElement | null;
+
+    const btnLock = root.querySelector('#btn-lock') as HTMLElement | null;
+    const lockText = root.querySelector('#lock-text') as HTMLElement | null;
+    const lockIcon = root.querySelector('#lock-icon') as SVGElement | null;
+
+    const btnLand = root.querySelector('#ori-land') as HTMLElement | null;
+    const btnPort = root.querySelector('#ori-port') as HTMLElement | null;
+
+    function renderPresets() {
+      if (!presetsContainer) return;
+      presetsContainer.innerHTML = PRESETS.map(p => {
+        const active = p.rw !== null && Math.abs(state.ratioW / state.ratioH - p.rw / p.rh) < 0.002;
+        return `
+          <button type="button" data-rw="${p.rw}" data-rh="${p.rh}" class="preset-chip px-2 py-0.5 rounded border text-[11px] font-medium transition-colors ${active ? 'border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+            ${p.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateModeVisibility() {
+      const groupOrig = root?.querySelector('#group-original');
+      const groupRatio = root?.querySelector('#group-ratio');
+      const groupResized = root?.querySelector('#group-resized');
+      const groupScale = root?.querySelector('#group-scale');
+      const targetTitle = root?.querySelector('#lbl-target-title');
+
+      groupOrig?.classList.toggle('hidden', state.mode === 'missing');
+      groupRatio?.classList.toggle('hidden', state.mode === 'ratio');
+      groupResized?.classList.toggle('hidden', state.mode === 'ratio');
+      groupScale?.classList.toggle('hidden', state.mode === 'missing');
+
+      if (targetTitle) {
+        targetTitle.textContent = state.mode === 'missing' ? 'Target Dimensions' : 'Resized Dimensions';
+      }
+    }
+
+    function syncUI() {
+      updateModeVisibility();
+      renderPresets();
+
+      const fmt = (v: number) => state.unit === 'px' ? Math.round(v) : Number(v.toFixed(2));
+      const res = calculateProportionalResize(
+        state.origW,
+        state.origH,
+        state.newW,
+        state.newH,
+        state.locked,
+        state.ratioW,
+        state.ratioH,
+        state.unit
+      );
+
+      if (scaleBadge) scaleBadge.textContent = `${res.scalePercent}%`;
+      if (resOrig) resOrig.textContent = `${fmt(state.origW)} × ${fmt(state.origH)} ${state.unit}`;
+      if (resRatio) resRatio.textContent = res.simplifiedRatio;
+      if (resNew) resNew.textContent = state.mode === 'ratio' ? '—' : `${fmt(res.newWidth)} × ${fmt(res.newHeight)} ${state.unit}`;
+      if (resScale) resScale.textContent = state.mode === 'ratio' ? '100.00%' : `${res.scalePercent}%`;
+
+      if (resNote) {
+        if (state.unit === 'px' && res.hasPixelRounding) {
+          resNote.textContent = `Exact math height: ${res.exactHeight.toFixed(2)} px · Rounded pixel output: ${res.newHeight} px (minor sub-pixel rounding).`;
+        } else {
+          resNote.textContent = `Exact mathematical match: rounded output matches the ${res.simplifiedRatio} ratio with zero distortion.`;
+        }
+      }
+
+      // Fit & Fill calculation
+      if (state.fitFillOpen && ffSummary) {
+        if (state.fitMode === 'fit') {
+          const fitRes = calculateFit(state.origW, state.origH, state.frameW, state.frameH);
+          ffSummary.textContent = `Fit: ${fmt(fitRes.renderedWidth)}×${fmt(fitRes.renderedHeight)} inside ${state.frameW}×${state.frameH} (${fitRes.emptyAreaPercent}% empty space)`;
+        } else {
+          const fillRes = calculateFill(state.origW, state.origH, state.frameW, state.frameH);
+          ffSummary.textContent = `Fill: ${fmt(fillRes.renderedWidth)}×${fmt(fillRes.renderedHeight)} covers ${state.frameW}×${state.frameH} (${fillRes.croppedAreaPercent}% cropped)`;
+        }
+      }
+
+      renderCanvas();
+    }
+
+    function renderCanvas() {
+      if (!layerEl) return;
+      let svgHtml = '';
+      const baselineY = 290;
+      svgHtml += `<line x1="40" y1="${baselineY}" x2="780" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" />`;
+
+      const fmt = (v: number) => state.unit === 'px' ? Math.round(v) : Number(v.toFixed(2));
+
+      if (state.fitFillOpen) {
+        // Render target frame and contained/covered box
+        const maxW = Math.max(state.frameW, state.origW);
+        const maxH = Math.max(state.frameH, state.origH);
+        const scale = Math.min(480 / maxW, 210 / maxH);
+
+        const fw = state.frameW * scale;
+        const fh = state.frameH * scale;
+        const fx = 410 - fw / 2;
+        const fy = baselineY - fh;
+
+        const res = state.fitMode === 'fit'
+          ? calculateFit(state.origW, state.origH, state.frameW, state.frameH)
+          : calculateFill(state.origW, state.origH, state.frameW, state.frameH);
+
+        const cw = res.renderedWidth * scale;
+        const ch = res.renderedHeight * scale;
+        const cx = 410 - cw / 2;
+        const cy = baselineY - fh / 2 - ch / 2;
+
+        // Content
+        svgHtml += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="2" fill="rgba(20, 184, 166, 0.08)" stroke="#14B8A6" stroke-width="1.75" stroke-dasharray="${state.fitMode === 'fill' ? '5 3' : 'none'}" />`;
+        // Target Frame
+        svgHtml += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="3" fill="none" stroke="#2563EB" stroke-width="2" />`;
+        svgHtml += `<text x="410" y="${baselineY + 22}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Target Frame (${state.frameW} × ${state.frameH}) · ${state.fitMode === 'fit' ? 'Fit (Contain)' : 'Fill (Cover)'}</text>`;
+
+        layerEl.innerHTML = svgHtml;
+        return;
+      }
+
+      const items = state.mode === 'ratio'
+        ? [{ label: 'Original', w: state.origW, h: state.origH, stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.06)' }]
+        : [
+            { label: 'Original', w: state.origW, h: state.origH, stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.06)' },
+            { label: 'Resized', w: state.newW, h: state.newH, stroke: '#14B8A6', fill: 'rgba(20, 184, 166, 0.06)' }
+          ];
+
+      const maxH = Math.max(...items.map(i => i.h), 1);
+      const totalW = state.layout === 'side'
+        ? items.reduce((s, i) => s + i.w, 0)
+        : Math.max(...items.map(i => i.w), 1);
+
+      const gapPx = state.layout === 'side' && items.length > 1 ? 64 : 0;
+      const availW = 600 - gapPx;
+      const availH = 210;
+      const scale = Math.min(availW / totalW, availH / maxH);
+
+      if (state.layout === 'side') {
+        const renderedW = items.reduce((s, i) => s + i.w * scale, 0) + gapPx;
+        let curX = (820 - renderedW) / 2;
+
+        items.forEach((item, idx) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const y = baselineY - hPx;
+
+          svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.fill}" stroke="${item.stroke}" stroke-width="1.75" />`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0F172A">${item.label}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 32}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">${fmt(item.w)} × ${fmt(item.h)} ${state.unit}</text>`;
+
+          if (state.showDimensions) {
+            // Top width leader
+            svgHtml += `
+              <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.stroke}" stroke-width="1.1" />
+              <line x1="${curX}" y1="${y - 14}" x2="${curX}" y2="${y - 6}" stroke="${item.stroke}" stroke-width="1.1" />
+              <line x1="${curX + wPx}" y1="${y - 14}" x2="${curX + wPx}" y2="${y - 6}" stroke="${item.stroke}" stroke-width="1.1" />
+              <rect x="${curX + wPx / 2 - 38}" y="${y - 20}" width="76" height="17" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${fmt(item.w)} ${state.unit}</text>
+            `;
+
+            // Height leader
+            const onLeft = idx === 0;
+            const hx = onLeft ? curX - 10 : curX + wPx + 10;
+            const badgeX = onLeft ? hx - 70 : hx + 4;
+            svgHtml += `
+              <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.stroke}" stroke-width="1.1" />
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="66" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${badgeX + 33}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${fmt(item.h)} ${state.unit}</text>
+            `;
+          }
+
+          curX += wPx + gapPx;
+        });
+      } else {
+        // Overlay centered along baseline
+        const cx = 410;
+        items.forEach((item, i) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const x = cx - wPx / 2;
+          const y = baselineY - hPx;
+
+          svgHtml += `<rect x="${x}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.fill}" stroke="${item.stroke}" stroke-width="1.75" />`;
+
+          if (state.showDimensions) {
+            svgHtml += `<text x="${cx}" y="${y - 8 - i * 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${item.stroke}">${item.label}: ${fmt(item.w)} × ${fmt(item.h)} ${state.unit}</text>`;
+          }
+        });
+      }
+
+      layerEl.innerHTML = svgHtml;
+    }
+
+    // Events
+    modeSelect?.addEventListener('change', () => {
+      if (!modeSelect) return;
+      state.mode = modeSelect.value as any;
+      syncUI();
+    });
+
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newUnit = (btn as HTMLElement).dataset.unit as AspectRatioUnit;
+        if (newUnit === state.unit) return;
+
+        // Convert dimensions accurately between units
+        if (state.unit !== 'px' && newUnit !== 'px') {
+          state.origW = convertPhysicalDimension(state.origW, state.unit, newUnit);
+          state.origH = convertPhysicalDimension(state.origH, state.unit, newUnit);
+          state.newW = convertPhysicalDimension(state.newW, state.unit, newUnit);
+          state.newH = convertPhysicalDimension(state.newH, state.unit, newUnit);
+          if (inOrigW) inOrigW.value = state.origW.toFixed(2);
+          if (inOrigH) inOrigH.value = state.origH.toFixed(2);
+          if (inNewW) inNewW.value = state.newW.toFixed(2);
+          if (inNewH) inNewH.value = state.newH.toFixed(2);
+        } else if (state.unit === 'px' && newUnit !== 'px') {
+          // Switching from pixels to physical units (96 DPI CSS reference: 1 in = 96 px = 25.4 mm = 2.54 cm)
+          const pxToMm = 25.4 / 96;
+          const mmW = state.origW * pxToMm;
+          const mmH = state.origH * pxToMm;
+          const newMmw = state.newW * pxToMm;
+          const newMmh = state.newH * pxToMm;
+
+          state.origW = convertPhysicalDimension(mmW, 'mm', newUnit);
+          state.origH = convertPhysicalDimension(mmH, 'mm', newUnit);
+          state.newW = convertPhysicalDimension(newMmw, 'mm', newUnit);
+          state.newH = convertPhysicalDimension(newMmh, 'mm', newUnit);
+
+          if (inOrigW) inOrigW.value = state.origW.toFixed(2);
+          if (inOrigH) inOrigH.value = state.origH.toFixed(2);
+          if (inNewW) inNewW.value = state.newW.toFixed(2);
+          if (inNewH) inNewH.value = state.newH.toFixed(2);
+        } else if (state.unit !== 'px' && newUnit === 'px') {
+          // Switching from physical units to pixels using 96 DPI CSS reference
+          const mmW = convertPhysicalDimension(state.origW, state.unit, 'mm');
+          const mmH = convertPhysicalDimension(state.origH, state.unit, 'mm');
+          const newMmw = convertPhysicalDimension(state.newW, state.unit, 'mm');
+          const newMmh = convertPhysicalDimension(state.newH, state.unit, 'mm');
+          const mmToPx = 96 / 25.4;
+
+          state.origW = Math.round(mmW * mmToPx);
+          state.origH = Math.round(mmH * mmToPx);
+          state.newW = Math.round(newMmw * mmToPx);
+          state.newH = Math.round(newMmh * mmToPx);
+
+          if (inOrigW) inOrigW.value = String(state.origW);
+          if (inOrigH) inOrigH.value = String(state.origH);
+          if (inNewW) inNewW.value = String(state.newW);
+          if (inNewH) inNewH.value = String(state.newH);
+        }
+
+        state.unit = newUnit;
+        root.querySelectorAll('.unit-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.unit === state.unit;
+          b.className = active
+            ? 'unit-btn px-2 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-semibold shadow-xs transition-colors'
+            : 'unit-btn px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors';
+        });
+
+        root.querySelectorAll('.unit-lbl').forEach(s => { s.textContent = state.unit; });
+        syncUI();
+      });
+    });
+
+    // Orientation Land / Port
+    function setOrientation(ori: 'land' | 'port') {
+      state.orientation = ori;
+      const isLand = ori === 'land';
+
+      btnLand?.setAttribute('aria-pressed', String(isLand));
+      btnPort?.setAttribute('aria-pressed', String(!isLand));
+
+      if (btnLand) {
+        btnLand.className = isLand
+          ? 'px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shadow-2xs transition-colors'
+          : 'px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors';
+      }
+      if (btnPort) {
+        btnPort.className = !isLand
+          ? 'px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shadow-2xs transition-colors'
+          : 'px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors';
+      }
+
+      // If switching to portrait and width > height, swap to match portrait
+      if (ori === 'port' && state.origW > state.origH) {
+        swapDimensions();
+      } else if (ori === 'land' && state.origH > state.origW) {
+        swapDimensions();
+      }
+    }
+
+    btnLand?.addEventListener('click', () => setOrientation('land'));
+    btnPort?.addEventListener('click', () => setOrientation('port'));
+
+    function swapDimensions() {
+      const tempW = state.origW;
+      state.origW = state.origH;
+      state.origH = tempW;
+
+      const tempRW = state.ratioW;
+      state.ratioW = state.ratioH;
+      state.ratioH = tempRW;
+
+      const tempNW = state.newW;
+      state.newW = state.newH;
+      state.newH = tempNW;
+
+      if (inOrigW) inOrigW.value = String(state.origW);
+      if (inOrigH) inOrigH.value = String(state.origH);
+      if (inRatioW) inRatioW.value = String(state.ratioW);
+      if (inRatioH) inRatioH.value = String(state.ratioH);
+      if (inNewW) inNewW.value = String(state.newW);
+      if (inNewH) inNewH.value = String(state.newH);
+
+      syncUI();
+    }
+
+    root.querySelector('#btn-swap')?.addEventListener('click', swapDimensions);
+
+    inOrigW?.addEventListener('input', () => {
+      const v = parseFloat(inOrigW.value);
+      if (v > 0) {
+        state.origW = v;
+        if (state.locked) {
+          state.ratioW = state.origW;
+          state.ratioH = state.origH;
+          if (inRatioW) inRatioW.value = String(state.ratioW);
+          if (inRatioH) inRatioH.value = String(state.ratioH);
+          state.newH = (state.newW * state.origH) / state.origW;
+          if (inNewH) inNewH.value = String(state.unit === 'px' ? Math.round(state.newH) : Number(state.newH.toFixed(2)));
+        }
+        syncUI();
+      }
+    });
+
+    inOrigH?.addEventListener('input', () => {
+      const v = parseFloat(inOrigH.value);
+      if (v > 0) {
+        state.origH = v;
+        if (state.locked) {
+          state.ratioW = state.origW;
+          state.ratioH = state.origH;
+          if (inRatioW) inRatioW.value = String(state.ratioW);
+          if (inRatioH) inRatioH.value = String(state.ratioH);
+          state.newH = (state.newW * state.origH) / state.origW;
+          if (inNewH) inNewH.value = String(state.unit === 'px' ? Math.round(state.newH) : Number(state.newH.toFixed(2)));
+        }
+        syncUI();
+      }
+    });
+
+    inRatioW?.addEventListener('input', () => {
+      const v = parseFloat(inRatioW.value);
+      if (v > 0) {
+        state.ratioW = v;
+        if (state.locked) {
+          state.newH = (state.newW * state.ratioH) / state.ratioW;
+          if (inNewH) inNewH.value = String(state.unit === 'px' ? Math.round(state.newH) : Number(state.newH.toFixed(2)));
+        }
+        syncUI();
+      }
+    });
+
+    inRatioH?.addEventListener('input', () => {
+      const v = parseFloat(inRatioH.value);
+      if (v > 0) {
+        state.ratioH = v;
+        if (state.locked) {
+          state.newH = (state.newW * state.ratioH) / state.ratioW;
+          if (inNewH) inNewH.value = String(state.unit === 'px' ? Math.round(state.newH) : Number(state.newH.toFixed(2)));
+        }
+        syncUI();
+      }
+    });
+
+    inNewW?.addEventListener('input', () => {
+      const v = parseFloat(inNewW.value);
+      if (v > 0) {
+        state.newW = v;
+        if (state.locked) {
+          state.newH = (state.newW * state.ratioH) / state.ratioW;
+          if (inNewH) inNewH.value = String(state.unit === 'px' ? Math.round(state.newH) : Number(state.newH.toFixed(2)));
+        }
+        if (inScale) inScale.value = ((state.newW / state.origW) * 100).toFixed(2);
+        syncUI();
+      }
+    });
+
+    inNewH?.addEventListener('input', () => {
+      const v = parseFloat(inNewH.value);
+      if (v > 0) {
+        state.newH = v;
+        if (state.locked) {
+          state.newW = (state.newH * state.ratioW) / state.ratioH;
+          if (inNewW) inNewW.value = String(state.unit === 'px' ? Math.round(state.newW) : Number(state.newW.toFixed(2)));
+        }
+        if (inScale) inScale.value = ((state.newW / state.origW) * 100).toFixed(2);
+        syncUI();
+      }
+    });
+
+    inScale?.addEventListener('input', () => {
+      const pct = parseFloat(inScale.value);
+      if (pct > 0) {
+        state.newW = state.origW * (pct / 100);
+        state.newH = state.origH * (pct / 100);
+        if (inNewW) inNewW.value = String(state.unit === 'px' ? Math.round(state.newW) : Number(state.newW.toFixed(2)));
+        if (inNewH) inNewH.value = String(state.unit === 'px' ? Math.round(state.newH) : Number(state.newH.toFixed(2)));
+        syncUI();
+      }
+    });
+
+    presetsContainer?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('.preset-chip') as HTMLElement | null;
+      if (!btn) return;
+      const rw = parseFloat(btn.dataset.rw || '');
+      const rh = parseFloat(btn.dataset.rh || '');
+      if (!isNaN(rw) && !isNaN(rh)) {
+        state.ratioW = rw;
+        state.ratioH = rh;
+        if (inRatioW) inRatioW.value = String(rw);
+        if (inRatioH) inRatioH.value = String(rh);
+
+        state.newH = (state.newW * rh) / rw;
+        if (inNewH) inNewH.value = String(state.unit === 'px' ? Math.round(state.newH) : Number(state.newH.toFixed(2)));
+
+        syncUI();
+      }
+    });
+
+    btnLock?.addEventListener('click', () => {
+      state.locked = !state.locked;
+      btnLock.setAttribute('aria-pressed', String(state.locked));
+
+      if (state.locked) {
+        btnLock.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[11px] font-semibold transition-colors';
+        if (lockText) lockText.textContent = 'Locked';
+      } else {
+        btnLock.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 text-[11px] font-medium transition-colors';
+        if (lockText) lockText.textContent = 'Unlocked';
+      }
+    });
+
+    // Fit & Fill toggles
+    ffDetails?.addEventListener('toggle', () => {
+      state.fitFillOpen = ffDetails.open;
+      syncUI();
+    });
+
+    const btnFfFit = root.querySelector('#ff-fit') as HTMLElement | null;
+    const btnFfFill = root.querySelector('#ff-fill') as HTMLElement | null;
+
+    btnFfFit?.addEventListener('click', () => {
+      state.fitMode = 'fit';
+      btnFfFit.className = 'py-1 rounded text-[11px] font-bold bg-blue-600 text-white shadow-2xs transition-colors';
+      if (btnFfFill) btnFfFill.className = 'py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors';
+      syncUI();
+    });
+
+    btnFfFill?.addEventListener('click', () => {
+      state.fitMode = 'fill';
+      if (btnFfFit) btnFfFit.className = 'py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors';
+      btnFfFill.className = 'py-1 rounded text-[11px] font-bold bg-blue-600 text-white shadow-2xs transition-colors';
+      syncUI();
+    });
+
+    inFrameW?.addEventListener('input', () => {
+      state.frameW = parseFloat(inFrameW.value) || 1080;
+      syncUI();
+    });
+
+    inFrameH?.addEventListener('input', () => {
+      state.frameH = parseFloat(inFrameH.value) || 1080;
+      syncUI();
+    });
+
+    // Toolbar
+    const btnSide = root.querySelector('#layout-side') as HTMLElement | null;
+    const btnOverlay = root.querySelector('#layout-overlay') as HTMLElement | null;
+    function setLayout(m: 'side' | 'overlay') {
+      state.layout = m;
+      btnSide?.setAttribute('aria-pressed', String(m === 'side'));
+      btnOverlay?.setAttribute('aria-pressed', String(m === 'overlay'));
+      if (btnSide) {
+        btnSide.className = m === 'side'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      if (btnOverlay) {
+        btnOverlay.className = m === 'overlay'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      renderCanvas();
+    }
+    btnSide?.addEventListener('click', () => setLayout('side'));
+    btnOverlay?.addEventListener('click', () => setLayout('overlay'));
+
+    const btnDims = root.querySelector('#toggle-dims') as HTMLElement | null;
+    btnDims?.addEventListener('click', () => {
+      state.showDimensions = !state.showDimensions;
+      btnDims.setAttribute('aria-pressed', String(state.showDimensions));
+      btnDims.className = state.showDimensions
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      renderCanvas();
+    });
+
+    const btnGrid = root.querySelector('#toggle-grid') as HTMLElement | null;
+    btnGrid?.addEventListener('click', () => {
+      state.showGrid = !state.showGrid;
+      btnGrid.setAttribute('aria-pressed', String(state.showGrid));
+      stageEl?.classList.toggle('canvas-grid-bg', state.showGrid);
+      btnGrid.className = state.showGrid
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+    });
+
+    const btnFullscreen = root.querySelector('#btn-fullscreen') as HTMLElement | null;
+    const arWorkspace = root.querySelector('#aspect-ratio-workspace') as HTMLElement | null;
+    const fsIconEnter = root.querySelector('#fs-icon-enter') as HTMLElement | null;
+    const fsIconExit = root.querySelector('#fs-icon-exit') as HTMLElement | null;
+    const fsBtnText = root.querySelector('#fs-btn-text') as HTMLElement | null;
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === arWorkspace;
+      if (fsIconEnter) fsIconEnter.classList.toggle('hidden', isFs);
+      if (fsIconExit) fsIconExit.classList.toggle('hidden', !isFs);
+      if (fsBtnText) fsBtnText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      if (btnFullscreen) {
+        btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Enter fullscreen');
+        btnFullscreen.setAttribute('title', isFs ? 'Exit fullscreen mode (Esc)' : 'Fullscreen workspace');
+      }
+      setTimeout(renderCanvas, 60);
+    }
+
+    btnFullscreen?.addEventListener('click', () => {
+      if (!arWorkspace) return;
+      if (!document.fullscreenElement) {
+        arWorkspace.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && document.fullscreenElement === arWorkspace) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    document.addEventListener('keydown', onKeydown);
+
+    window.addEventListener('resize', () => {
+      renderCanvas();
+    });
+
+    root.querySelector('#btn-copy')?.addEventListener('click', () => {
+      const text = `Original: ${resOrig?.textContent} | Ratio: ${resRatio?.textContent} | New: ${resNew?.textContent} (${resScale?.textContent})`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      if (copyLabel) {
+        copyLabel.textContent = 'Copied!';
+        setTimeout(() => { copyLabel.textContent = 'Copy Results'; }, 1500);
+      }
+    });
+
+    root.querySelector('#btn-reset')?.addEventListener('click', () => {
+      state.mode = 'resize';
+      state.unit = 'px';
+      state.orientation = 'land';
+      state.locked = true;
+      state.origW = 1920;
+      state.origH = 1080;
+      state.ratioW = 16;
+      state.ratioH = 9;
+      state.newW = 1280;
+      state.newH = 720;
+      state.fitFillOpen = false;
+
+      if (modeSelect) modeSelect.value = 'resize';
+      if (inOrigW) inOrigW.value = '1920';
+      if (inOrigH) inOrigH.value = '1080';
+      if (inRatioW) inRatioW.value = '16';
+      if (inRatioH) inRatioH.value = '9';
+      if (inNewW) inNewW.value = '1280';
+      if (inNewH) inNewH.value = '720';
+      if (inScale) inScale.value = '66.67';
+      if (ffDetails) ffDetails.open = false;
+
+      const pxBtn = root.querySelector('.unit-btn[data-unit="px"]') as HTMLElement | null;
+      pxBtn?.click();
+
+      setLayout('side');
+      setOrientation('land');
+
+      syncUI();
+    });
+
+    syncUI();
+  }
+
+  initAspectRatioTool();
+  document.addEventListener('astro:page-load', initAspectRatioTool);
+</script>
+
+<style is:global>
+  #aspect-ratio-workspace:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    padding: 1rem 1.5rem !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    z-index: 999999 !important;
+  }
+
+  html.dark #aspect-ratio-workspace:fullscreen {
+    background: #0f172a !important;
+  }
+
+  /* Prevent interface icon blowup in fullscreen */
+  #aspect-ratio-workspace svg:not(#ratio-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  #aspect-ratio-workspace:fullscreen #canvas-stage {
+    flex: 1 1 auto !important;
+    min-height: 200px !important;
+    max-height: calc(100vh - 220px) !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  #aspect-ratio-workspace:fullscreen #ratio-svg {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  #aspect-ratio-workspace:fullscreen #ar-results-container {
+    max-height: 180px !important;
+    overflow-y: auto !important;
+    margin-top: 0.5rem !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding-top: 0.75rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  html.dark #aspect-ratio-workspace:fullscreen #ar-results-container {
+    border-top-color: #334155 !important;
+  }
+</style>

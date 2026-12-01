@@ -1,0 +1,619 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OnlineRulerTool from '../../components/tools/OnlineRulerTool.astro';
+import ActualSizeTool from '../../components/tools/ActualSizeTool.astro';
+import ObjectComparisonTool from '../../components/tools/ObjectComparisonTool.astro';
+import OnlineProtractorTool from '../../components/tools/OnlineProtractorTool.astro';
+import CircleVisualizerTool from '../../components/tools/CircleVisualizerTool.astro';
+import TvComparisonTool from '../../components/tools/TvComparisonTool.astro';
+import ScreenSizeCalculatorTool from '../../components/tools/ScreenSizeCalculatorTool.astro';
+import MonitorComparisonTool from '../../components/tools/MonitorComparisonTool.astro';
+import PhoneComparisonTool from '../../components/tools/PhoneComparisonTool.astro';
+import AspectRatioCalculatorTool from '../../components/tools/AspectRatioCalculatorTool.astro';
+import RingSizerTool from '../../components/tools/RingSizerTool.astro';
+import RingSizeConverterTool from '../../components/tools/RingSizeConverterTool.astro';
+import ShoeSizeConverterTool from '../../components/tools/ShoeSizeConverterTool.astro';
+import BraceletSizeCalculatorTool from '../../components/tools/BraceletSizeCalculatorTool.astro';
+import NecklaceVisualizerTool from '../../components/tools/NecklaceVisualizerTool.astro';
+import PaperSizeComparisonTool from '../../components/tools/PaperSizeComparisonTool.astro';
+import PhotoSizeVisualizerTool from '../../components/tools/PhotoSizeVisualizerTool.astro';
+import BusinessCardSizeComparisonTool from '../../components/tools/BusinessCardSizeComparisonTool.astro';
+import EnvelopeSizeGuideTool from '../../components/tools/EnvelopeSizeGuideTool.astro';
+import PrintSizeDpiCalculatorTool from '../../components/tools/PrintSizeDpiCalculatorTool.astro';
+import BoxDimensionVisualizerTool from '../../components/tools/BoxDimensionVisualizerTool.astro';
+import FurnitureSizeVisualizerTool from '../../components/tools/FurnitureSizeVisualizerTool.astro';
+import RugSizeVisualizerTool from '../../components/tools/RugSizeVisualizerTool.astro';
+import RoomAreaCalculatorTool from '../../components/tools/RoomAreaCalculatorTool.astro';
+import TileLayoutCalculatorTool from '../../components/tools/TileLayoutCalculatorTool.astro';
+import PrintableToolsTool from '../../components/tools/PrintableToolsTool.astro';
+import GraphPaperGeneratorTool from '../../components/tools/GraphPaperGeneratorTool.astro';
+import CustomGridPaperGeneratorTool from '../../components/tools/CustomGridPaperGeneratorTool.astro';
+import ToolIllustration from '../../components/ui/ToolIllustration.astro';
+import ToolCard from '../../components/ui/ToolCard.astro';
+import { TOOLS, CATEGORIES, type ToolItem } from '../../data/tools';
+
+export function getStaticPaths() {
+  return TOOLS.map(tool => ({
+    params: { slug: tool.slug },
+    props: { tool }
+  }));
+}
+
+interface Props {
+  tool: ToolItem;
+}
+
+const { tool } = Astro.props;
+const categoryObj = CATEGORIES.find(c => c.id === tool.category);
+
+const isOnlineRuler = tool.id === 'online-ruler';
+const isActualSize = tool.id === 'actual-size-visualizer';
+const isObjectComparison = tool.id === 'object-size-comparison';
+const isProtractor = tool.id === 'online-protractor';
+const isCircleVisualizer = tool.id === 'circle-size-visualizer';
+const isTvComparison = tool.id === 'tv-size-comparison';
+const isScreenSize = tool.id === 'screen-size-calculator';
+const isMonitorComparison = tool.id === 'monitor-size-comparison';
+const isPhoneComparison = tool.id === 'phone-size-comparison';
+const isAspectRatio = tool.id === 'aspect-ratio-calculator';
+const isRingSizer = tool.id === 'ring-sizer';
+const isRingConverter = tool.id === 'ring-size-converter';
+const isShoeConverter = tool.id === 'shoe-size-converter';
+const isBraceletCalculator = tool.id === 'bracelet-size-calculator';
+const isNecklaceVisualizer = tool.id === 'necklace-length-visualizer';
+const isPaperComparison = tool.id === 'paper-size-comparison';
+const isPhotoVisualizer = tool.id === 'photo-size-visualizer';
+const isBusinessCardComparison = tool.id === 'business-card-size-comparison';
+const isEnvelopeGuide = tool.id === 'envelope-size-guide';
+const isPrintDpiCalculator = tool.id === 'print-size-dpi-calculator';
+const isBoxDimension = tool.id === 'box-dimension-visualizer';
+const isFurnitureVisualizer = tool.id === 'furniture-size-visualizer';
+const isRugVisualizer = tool.id === 'rug-size-visualizer';
+const isRoomArea = tool.id === 'room-area-calculator';
+const isTileLayout = tool.id === 'tile-layout-calculator';
+const isPrintableRuler = tool.id === 'printable-ruler';
+const isPrintableRingSizer = tool.id === 'printable-ring-sizer';
+const isPrintableProtractor = tool.id === 'printable-protractor';
+const isGraphPaper = tool.id === 'graph-paper-generator';
+const isCustomGridPaper = tool.id === 'custom-grid-paper-generator';
+
+const isToolReady = isOnlineRuler || isActualSize || isObjectComparison || isProtractor || isCircleVisualizer ||
+  isTvComparison || isScreenSize || isMonitorComparison || isPhoneComparison || isAspectRatio ||
+  isRingSizer || isRingConverter || isShoeConverter || isBraceletCalculator || isNecklaceVisualizer ||
+  isPaperComparison || isPhotoVisualizer || isBusinessCardComparison || isEnvelopeGuide || isPrintDpiCalculator ||
+  isBoxDimension || isFurnitureVisualizer || isRugVisualizer || isRoomArea || isTileLayout ||
+  isPrintableRuler || isPrintableRingSizer || isPrintableProtractor || isGraphPaper || isCustomGridPaper;
+const isAvailable = tool.status === 'available' || isToolReady;
+
+let pageTitle = `${tool.name} — Free Online Measurement Tool | SizeVera`;
+let pageDescription = tool.description;
+
+if (isActualSize) {
+  pageTitle = 'Actual Size Visualizer – View Real Object Dimensions Online | SizeVera';
+  pageDescription = 'Visualize objects at their actual size with SizeVera. Enter dimensions in millimeters, centimeters or inches, calibrate your screen, and preview rectangles, squares and circles.';
+} else if (isObjectComparison) {
+  pageTitle = 'Object Size Comparison – Compare Dimensions Visually | SizeVera';
+  pageDescription = 'Compare the dimensions of everyday objects side by side or overlaid on a shared scale. Choose from standard presets or enter custom millimeter, centimeter, or inch values.';
+} else if (isProtractor) {
+  pageTitle = 'Online Protractor – Measure Angles Online (180° & 360°) | SizeVera';
+  pageDescription = 'Measure angles interactively on your screen or overlay a digital protractor onto local photos in 180° semicircle and 360° circular modes with degree snapping and radians.';
+} else if (isCircleVisualizer) {
+  pageTitle = 'Circle Size Visualizer – Actual Size Circle Calculator | SizeVera';
+  pageDescription = 'Calculate circle dimensions and visualize the actual size of any circular object. Synchronize diameter, radius, circumference, and area with screen calibration.';
+} else if (isOnlineRuler) {
+  pageTitle = 'Online Ruler — Actual Size On-Screen Measurement | SizeVera';
+  pageDescription = 'Measure physical objects in true 1:1 scale on your screen with calibrated millimeter and fractional inch readouts for everyday reference.';
+} else if (isTvComparison) {
+  pageTitle = 'TV Size Comparison – Compare Television Dimensions & Screen Area | SizeVera';
+  pageDescription = 'Compare 32 to 100-inch TV dimensions side by side or overlaid. Calculate exact width, height, screen area percentage differences, and viewing distance.';
+} else if (isScreenSize) {
+  pageTitle = 'Screen Size Calculator – Calculate Display Width, Height & Area | SizeVera';
+  pageDescription = 'Calculate screen dimensions across 6 calculation modes: diagonal, width, height, and aspect ratios in mm, cm, or inches with proportional geometric diagrams.';
+} else if (isMonitorComparison) {
+  pageTitle = 'Monitor Size Comparison – Compare Display Dimensions, PPI & Ultrawide | SizeVera';
+  pageDescription = 'Compare monitor physical dimensions, resolution, screen area, PPI, pixel pitch, and dual-monitor gap setups on a shared proportional visual scale.';
+} else if (isPhoneComparison) {
+  pageTitle = 'Phone Size Comparison – Compare Smartphone Dimensions & Thickness | SizeVera';
+  pageDescription = 'Compare smartphone dimensions visually in height, width, thickness, and weight with verified manufacturer specifications, front and side profile silhouettes.';
+} else if (isAspectRatio) {
+  pageTitle = 'Aspect Ratio Calculator – Resize Dimensions Proportionally | SizeVera';
+  pageDescription = 'Calculate aspect ratios, resize dimensions proportionally without distortion, solve missing sides, and evaluate Fit & Fill letterbox/crop coverage.';
+} else if (isRingSizer) {
+  pageTitle = 'Ring Sizer – Measure Your Ring Size Online | SizeVera';
+  pageDescription = 'Measure your exact ring size online with calibrated screen accuracy or calculate standard US, UK, and EU sizes from finger circumference.';
+} else if (isRingConverter) {
+  pageTitle = 'Ring Size Converter – International Ring Size Chart | SizeVera';
+  pageDescription = 'Convert ring sizes instantly across US, UK, Europe, Japan, Switzerland, and Hong Kong standards with synchronized millimeter and inch measurements.';
+} else if (isShoeConverter) {
+  pageTitle = 'Shoe Size Converter – International Shoe Size Calculator | SizeVera';
+  pageDescription = 'Convert shoe sizes between US, UK, EU, and CM across Men, Women, and Kids with authentic brand profiles for Nike, Adidas, New Balance, and Converse.';
+} else if (isBraceletCalculator) {
+  pageTitle = 'Bracelet Size Calculator – Find Your Bracelet Length | SizeVera';
+  pageDescription = 'Calculate recommended bracelet length from wrist circumference and preferred fit style (snug, comfort, loose) across chain, beaded, and charm styles.';
+} else if (isNecklaceVisualizer) {
+  pageTitle = 'Necklace Length Visualizer – Compare Chain Lengths | SizeVera';
+  pageDescription = 'Compare necklace lengths from 14 to 36 inches on a neutral reference torso and visualize multi-chain layering combinations.';
+} else if (isPaperComparison) {
+  pageTitle = 'Paper Size Comparison – Compare International Paper Formats | SizeVera';
+  pageDescription = 'Compare ISO A0–A10, ISO B, JIS B, and North American paper sheet dimensions side by side, overlaid, or corner-anchored with area differences.';
+} else if (isPhotoVisualizer) {
+  pageTitle = 'Photo Size Visualizer – Compare Photo Print Dimensions & Aspect Crops | SizeVera';
+  pageDescription = 'Compare standard photo print sizes in centimeters and inches, load local photos privately, and preview Fit vs. Fill crop percentages.';
+} else if (isBusinessCardComparison) {
+  pageTitle = 'Business Card Size Comparison – Compare International Card Dimensions | SizeVera';
+  pageDescription = 'Compare EU, US/Canada, Japanese Meishi, and international business card sizes with customizable bleed and safe prepress margins.';
+} else if (isEnvelopeGuide) {
+  pageTitle = 'Envelope Size Guide – Find & Compare Envelope Sizes | SizeVera';
+  pageDescription = 'Find matching ISO C-series, DL, and USPS envelopes for folded documents or compare up to four envelope formats at true proportional scale.';
+} else if (isPrintDpiCalculator) {
+  pageTitle = 'Print Size & DPI Calculator – Pixels to Print Size & Resolution | SizeVera';
+  pageDescription = 'Convert image pixel dimensions to physical print size, calculate required pixels for target sheets at 300 DPI, and inspect effective PPI.';
+} else if (isBoxDimension) {
+  pageTitle = 'Box Dimension Visualizer – 3D Box Comparison & Object Fit | SizeVera';
+  pageDescription = 'Visualize box dimensions in isometric 3D and orthographic views, compare liter capacity and surface area, and check whether objects fit inside.';
+} else if (isFurnitureVisualizer) {
+  pageTitle = 'Furniture Size Visualizer – Plan Room Layout & Clearances | SizeVera';
+  pageDescription = 'Visualize furniture inside your room, compare dimensions, check wall clearances, and plan available floor space before buying.';
+} else if (isRugVisualizer) {
+  pageTitle = 'Rug Size Visualizer – Compare Rug Sizes & Room Placement | SizeVera';
+  pageDescription = 'Compare standard rug sizes under furniture, visualize room coverage, and view side by side or overlay footprints.';
+} else if (isRoomArea) {
+  pageTitle = 'Room Area Calculator – Square Footage, Cutouts & Flooring | SizeVera';
+  pageDescription = 'Calculate floor area and perimeter for rectangular, square, L-shaped, and combined multi-section rooms with flooring pack estimator.';
+} else if (isTileLayout) {
+  pageTitle = 'Tile Layout Calculator – Estimate Tiles, Boxes & Layout Cuts | SizeVera';
+  pageDescription = 'Calculate tile quantities, visualize straight grid layouts, highlight border cuts, and estimate boxes needed with grout and waste allowances.';
+}
+
+const allActiveTools = [
+  {
+    id: 'actual-size-visualizer',
+    name: 'Actual Size Visualizer',
+    path: '/tools/actual-size-visualizer',
+    desc: 'Preview custom dimensions at calibrated 1:1 true scale on your display.',
+    icon: 'maximize'
+  },
+  {
+    id: 'online-ruler',
+    name: 'Online Ruler',
+    path: '/tools/online-ruler',
+    desc: 'Measure physical objects in 1:1 scale with millimeter and inch ticks.',
+    icon: 'ruler'
+  },
+  {
+    id: 'screen-size-calculator',
+    name: 'Screen Size Calculator',
+    path: '/tools/screen-size-calculator',
+    desc: 'Calculate width, height, diagonal, and area from any known screen values.',
+    icon: 'monitor'
+  },
+  {
+    id: 'tv-size-comparison',
+    name: 'TV Size Comparison',
+    path: '/tools/tv-size-comparison',
+    desc: 'Compare television diagonals and screen areas side by side.',
+    icon: 'tv'
+  },
+  {
+    id: 'monitor-size-comparison',
+    name: 'Monitor Size Comparison',
+    path: '/tools/monitor-size-comparison',
+    desc: 'Compare monitor dimensions, resolution, screen area, and pixel density.',
+    icon: 'layout-grid'
+  },
+  {
+    id: 'phone-size-comparison',
+    name: 'Phone Size Comparison',
+    path: '/tools/phone-size-comparison',
+    desc: 'Compare smartphone dimensions visually in height, width, thickness and weight.',
+    icon: 'smartphone'
+  },
+  {
+    id: 'aspect-ratio-calculator',
+    name: 'Aspect Ratio Calculator',
+    path: '/tools/aspect-ratio-calculator',
+    desc: 'Calculate aspect ratios and resize dimensions proportionally without distortion.',
+    icon: 'ratio'
+  },
+  {
+    id: 'object-size-comparison',
+    name: 'Object Size Comparison',
+    path: '/tools/object-size-comparison',
+    desc: 'Compare everyday objects side by side or overlaid on a shared scale.',
+    icon: 'columns'
+  },
+  {
+    id: 'online-protractor',
+    name: 'Online Protractor',
+    path: '/tools/online-protractor',
+    desc: 'Measure angles interactively or overlay a digital protractor on photos.',
+    icon: 'compass'
+  },
+  {
+    id: 'circle-size-visualizer',
+    name: 'Circle Size Visualizer',
+    path: '/tools/circle-size-visualizer',
+    desc: 'Visualize metric and imperial circle diameters, radii, and areas.',
+    icon: 'circle'
+  }
+];
+
+const fashionRelatedTools = [
+  { id: 'ring-sizer', name: 'Ring Sizer', path: '/tools/ring-sizer', desc: 'Measure ring size accurately on screen or from finger circumference.', icon: 'sparkles' },
+  { id: 'ring-size-converter', name: 'Ring Size Converter', path: '/tools/ring-size-converter', desc: 'Convert ring sizes between US, UK, EU, Japan, Switzerland, and Hong Kong.', icon: 'refresh-cw' },
+  { id: 'printable-ring-sizer', name: 'Printable Ring Sizer', path: '/tools/printable-ring-sizer', desc: 'Printable calibrated ring sizer strip and circle diameter cutouts.', icon: 'printer' },
+  { id: 'bracelet-size-calculator', name: 'Bracelet Size Calculator', path: '/tools/bracelet-size-calculator', desc: 'Calculate bracelet length from wrist circumference and fit style.', icon: 'circle' },
+  { id: 'necklace-length-visualizer', name: 'Necklace Length Visualizer', path: '/tools/necklace-length-visualizer', desc: 'Compare necklace lengths and layer chains on a reference torso.', icon: 'sparkles' },
+  { id: 'shoe-size-converter', name: 'Shoe Size Converter', path: '/tools/shoe-size-converter', desc: 'Convert shoe sizes between US, UK, EU, and CM across men, women, and kids.', icon: 'footprints' },
+  { id: 'online-ruler', name: 'Online Ruler', path: '/tools/online-ruler', desc: 'Measure physical objects in 1:1 scale with calibrated readouts.', icon: 'ruler' },
+  { id: 'actual-size-visualizer', name: 'Actual Size Visualizer', path: '/tools/actual-size-visualizer', desc: 'Preview custom dimensions at calibrated 1:1 true scale on your display.', icon: 'maximize' },
+  { id: 'printable-ruler', name: 'Printable Ruler', path: '/tools/printable-ruler', desc: 'Print precise 1:1 millimeter and inch rulers on standard paper.', icon: 'ruler' }
+];
+
+const paperPrintingRelatedTools = [
+  { id: 'paper-size-comparison', name: 'Paper Size Comparison', path: '/tools/paper-size-comparison', desc: 'Compare international ISO A/B, JIS B, and North American paper sheets.', icon: 'copy' },
+  { id: 'photo-size-visualizer', name: 'Photo Size Visualizer', path: '/tools/photo-size-visualizer', desc: 'Compare standard photo print sizes and preview Fit vs Fill crop percentages.', icon: 'maximize' },
+  { id: 'business-card-size-comparison', name: 'Business Card Size Comparison', path: '/tools/business-card-size-comparison', desc: 'Compare international business card dimensions with prepress bleed & safe margins.', icon: 'credit-card' },
+  { id: 'envelope-size-guide', name: 'Envelope Size Guide', path: '/tools/envelope-size-guide', desc: 'Find matching ISO C-series, DL, and USPS envelopes for folded paper formats.', icon: 'mail' },
+  { id: 'print-size-dpi-calculator', name: 'Print Size & DPI Calculator', path: '/tools/print-size-dpi-calculator', desc: 'Convert pixel dimensions to print size, calculate required pixels, and check PPI.', icon: 'printer' },
+  { id: 'printable-ruler', name: 'Printable Ruler', path: '/tools/printable-ruler', desc: 'Print precise 1:1 millimeter and inch rulers on standard paper.', icon: 'ruler' },
+  { id: 'graph-paper-generator', name: 'Graph Paper Generator', path: '/tools/graph-paper-generator', desc: 'Generate printable calibrated grid and graph paper sheets.', icon: 'layout-grid' },
+  { id: 'actual-size-visualizer', name: 'Actual Size Visualizer', path: '/tools/actual-size-visualizer', desc: 'Preview custom dimensions at calibrated 1:1 true scale on your display.', icon: 'maximize' },
+  { id: 'aspect-ratio-calculator', name: 'Aspect Ratio Calculator', path: '/tools/aspect-ratio-calculator', desc: 'Calculate aspect ratios and resize dimensions proportionally without distortion.', icon: 'ratio' }
+];
+
+const homeDimensionsRelatedTools = [
+  { id: 'box-dimension-visualizer', name: 'Box Dimension Visualizer', path: '/tools/box-dimension-visualizer', desc: 'Visualize 3D box dimensions, compare capacities, and check object fit.', icon: 'box' },
+  { id: 'furniture-size-visualizer', name: 'Furniture Size Visualizer', path: '/tools/furniture-size-visualizer', desc: 'Plan room layout, check wall clearances, and evaluate floor space.', icon: 'layout' },
+  { id: 'rug-size-visualizer', name: 'Rug Size Visualizer', path: '/tools/rug-size-visualizer', desc: 'Compare rug sizes, room coverage, and placement under furniture.', icon: 'maximize' },
+  { id: 'room-area-calculator', name: 'Room Area Calculator', path: '/tools/room-area-calculator', desc: 'Calculate floor area and perimeter for rectangle, L-shape, and combined rooms.', icon: 'home' },
+  { id: 'tile-layout-calculator', name: 'Tile Layout Calculator', path: '/tools/tile-layout-calculator', desc: 'Calculate tile quantities, grid layouts, cuts, and box estimates.', icon: 'grid' },
+  { id: 'actual-size-visualizer', name: 'Actual Size Visualizer', path: '/tools/actual-size-visualizer', desc: 'Preview custom dimensions at calibrated 1:1 true scale on your display.', icon: 'maximize' },
+  { id: 'online-ruler', name: 'Online Ruler', path: '/tools/online-ruler', desc: 'Measure physical objects in 1:1 scale with calibrated readouts.', icon: 'ruler' }
+];
+
+let relatedToolCards: typeof allActiveTools;
+
+if (tool.id === 'ring-sizer') {
+  relatedToolCards = [
+    fashionRelatedTools[1], // Ring Size Converter
+    fashionRelatedTools[2], // Printable Ring Sizer
+    fashionRelatedTools[3], // Bracelet Size Calculator
+    fashionRelatedTools[6]  // Online Ruler
+  ];
+} else if (tool.id === 'ring-size-converter') {
+  relatedToolCards = [
+    fashionRelatedTools[0], // Ring Sizer
+    fashionRelatedTools[2], // Printable Ring Sizer
+    fashionRelatedTools[3], // Bracelet Size Calculator
+    fashionRelatedTools[5]  // Shoe Size Converter
+  ];
+} else if (tool.id === 'shoe-size-converter') {
+  relatedToolCards = [
+    fashionRelatedTools[1], // Ring Size Converter
+    fashionRelatedTools[3], // Bracelet Size Calculator
+    fashionRelatedTools[6], // Online Ruler
+    fashionRelatedTools[7]  // Actual Size Visualizer
+  ];
+} else if (tool.id === 'bracelet-size-calculator') {
+  relatedToolCards = [
+    fashionRelatedTools[4], // Necklace Length Visualizer
+    fashionRelatedTools[0], // Ring Sizer
+    fashionRelatedTools[1], // Ring Size Converter
+    fashionRelatedTools[6]  // Online Ruler
+  ];
+} else if (tool.id === 'necklace-length-visualizer') {
+  relatedToolCards = [
+    fashionRelatedTools[3], // Bracelet Size Calculator
+    fashionRelatedTools[0], // Ring Sizer
+    fashionRelatedTools[1], // Ring Size Converter
+    fashionRelatedTools[7]  // Actual Size Visualizer
+  ];
+} else if (tool.id === 'printable-ring-sizer') {
+  relatedToolCards = [
+    fashionRelatedTools[0], // Ring Sizer
+    fashionRelatedTools[1], // Ring Size Converter
+    fashionRelatedTools[3], // Bracelet Size Calculator
+    fashionRelatedTools[8]  // Printable Ruler
+  ];
+} else if (tool.id === 'paper-size-comparison') {
+  relatedToolCards = [
+    paperPrintingRelatedTools[1], // Photo Size Visualizer
+    paperPrintingRelatedTools[3], // Envelope Size Guide
+    paperPrintingRelatedTools[2], // Business Card Size Comparison
+    paperPrintingRelatedTools[4]  // Print Size & DPI Calculator
+  ];
+} else if (tool.id === 'photo-size-visualizer') {
+  relatedToolCards = [
+    paperPrintingRelatedTools[4], // Print Size & DPI Calculator
+    paperPrintingRelatedTools[8], // Aspect Ratio Calculator
+    paperPrintingRelatedTools[0], // Paper Size Comparison
+    paperPrintingRelatedTools[7]  // Actual Size Visualizer
+  ];
+} else if (tool.id === 'business-card-size-comparison') {
+  relatedToolCards = [
+    paperPrintingRelatedTools[0], // Paper Size Comparison
+    paperPrintingRelatedTools[4], // Print Size & DPI Calculator
+    paperPrintingRelatedTools[3], // Envelope Size Guide
+    paperPrintingRelatedTools[7]  // Actual Size Visualizer
+  ];
+} else if (tool.id === 'envelope-size-guide') {
+  relatedToolCards = [
+    paperPrintingRelatedTools[0], // Paper Size Comparison
+    paperPrintingRelatedTools[2], // Business Card Size Comparison
+    paperPrintingRelatedTools[4], // Print Size & DPI Calculator
+    paperPrintingRelatedTools[5]  // Printable Ruler
+  ];
+} else if (tool.id === 'print-size-dpi-calculator') {
+  relatedToolCards = [
+    paperPrintingRelatedTools[1], // Photo Size Visualizer
+    paperPrintingRelatedTools[8], // Aspect Ratio Calculator
+    paperPrintingRelatedTools[0], // Paper Size Comparison
+    paperPrintingRelatedTools[2]  // Business Card Size Comparison
+  ];
+} else if (tool.id === 'printable-ruler') {
+  relatedToolCards = [
+    paperPrintingRelatedTools[0], // Paper Size Comparison
+    fashionRelatedTools[6],        // Online Ruler
+    paperPrintingRelatedTools[7], // Actual Size Visualizer
+    paperPrintingRelatedTools[4]  // Print Size & DPI Calculator
+  ];
+} else if (tool.id === 'graph-paper-generator' || tool.id === 'custom-grid-paper-generator') {
+  relatedToolCards = [
+    paperPrintingRelatedTools[0], // Paper Size Comparison
+    paperPrintingRelatedTools[5], // Printable Ruler
+    paperPrintingRelatedTools[4], // Print Size & DPI Calculator
+    paperPrintingRelatedTools[7]  // Actual Size Visualizer
+  ];
+} else if (tool.id === 'printable-protractor') {
+  relatedToolCards = [
+    { id: 'online-protractor', name: 'Online Protractor', path: '/tools/online-protractor', desc: 'Measure angles interactively in 180° and 360° modes.', icon: 'compass' },
+    { id: 'printable-ruler', name: 'Printable Ruler', path: '/tools/printable-ruler', desc: 'Print a calibrated metric or imperial ruler.', icon: 'ruler' },
+    { id: 'circle-size-visualizer', name: 'Circle Size Visualizer', path: '/tools/circle-size-visualizer', desc: 'Calculate diameter, radius, circumference, and area.', icon: 'circle' },
+    { id: 'actual-size-visualizer', name: 'Actual Size Visualizer', path: '/tools/actual-size-visualizer', desc: 'View dimensions at calibrated 1:1 scale on your screen.', icon: 'maximize' }
+  ];
+} else if (tool.id === 'box-dimension-visualizer') {
+  relatedToolCards = [
+    homeDimensionsRelatedTools[1], // Furniture Size Visualizer
+    homeDimensionsRelatedTools[3], // Room Area Calculator
+    homeDimensionsRelatedTools[5], // Actual Size Visualizer
+    homeDimensionsRelatedTools[6]  // Online Ruler
+  ];
+} else if (tool.id === 'furniture-size-visualizer') {
+  relatedToolCards = [
+    homeDimensionsRelatedTools[2], // Rug Size Visualizer
+    homeDimensionsRelatedTools[3], // Room Area Calculator
+    homeDimensionsRelatedTools[4], // Tile Layout Calculator
+    homeDimensionsRelatedTools[0]  // Box Dimension Visualizer
+  ];
+} else if (tool.id === 'rug-size-visualizer') {
+  relatedToolCards = [
+    homeDimensionsRelatedTools[1], // Furniture Size Visualizer
+    homeDimensionsRelatedTools[3], // Room Area Calculator
+    homeDimensionsRelatedTools[4], // Tile Layout Calculator
+    homeDimensionsRelatedTools[5]  // Actual Size Visualizer
+  ];
+} else if (tool.id === 'room-area-calculator') {
+  relatedToolCards = [
+    homeDimensionsRelatedTools[4], // Tile Layout Calculator
+    homeDimensionsRelatedTools[1], // Furniture Size Visualizer
+    homeDimensionsRelatedTools[2], // Rug Size Visualizer
+    homeDimensionsRelatedTools[0]  // Box Dimension Visualizer
+  ];
+} else if (tool.id === 'tile-layout-calculator') {
+  relatedToolCards = [
+    homeDimensionsRelatedTools[3], // Room Area Calculator
+    homeDimensionsRelatedTools[1], // Furniture Size Visualizer
+    homeDimensionsRelatedTools[2], // Rug Size Visualizer
+    homeDimensionsRelatedTools[0]  // Box Dimension Visualizer
+  ];
+} else {
+  relatedToolCards = allActiveTools.filter(t => t.id !== tool.id).slice(0, 4);
+}
+const fallbackRelated = TOOLS.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 4);
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={tool.keywords}
+  noindex={!isAvailable}
+  footerVariant={isToolReady ? 'minimal' : 'full'}
+>
+  {isToolReady ? (
+    <div class="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-8">
+      <!-- Minimal Page Intro -->
+      <section class="text-center flex flex-col items-center gap-1 pt-2 pb-1">
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+          {isActualSize && 'Actual Size Visualizer'}
+          {isOnlineRuler && 'Online Ruler — Actual Size'}
+          {isObjectComparison && 'Object Size Comparison'}
+          {isProtractor && 'Online Protractor'}
+          {isCircleVisualizer && 'Circle Size Visualizer'}
+          {isTvComparison && 'TV Size Comparison'}
+          {isScreenSize && 'Screen Size Calculator'}
+          {isMonitorComparison && 'Monitor Size Comparison'}
+          {isPhoneComparison && 'Phone Size Comparison'}
+          {isAspectRatio && 'Aspect Ratio Calculator'}
+          {isRingSizer && 'Ring Sizer'}
+          {isRingConverter && 'Ring Size Converter'}
+          {isShoeConverter && 'Shoe Size Converter'}
+          {isBraceletCalculator && 'Bracelet Size Calculator'}
+          {isNecklaceVisualizer && 'Necklace Length Visualizer'}
+          {isPaperComparison && 'Paper Size Comparison'}
+          {isPhotoVisualizer && 'Photo Size Visualizer'}
+          {isBusinessCardComparison && 'Business Card Size Comparison'}
+          {isEnvelopeGuide && 'Envelope Size Guide'}
+          {isPrintDpiCalculator && 'Print Size & DPI Calculator'}
+          {isBoxDimension && 'Box Dimension Visualizer'}
+          {isFurnitureVisualizer && 'Furniture Size Visualizer'}
+          {isRugVisualizer && 'Rug Size Visualizer'}
+          {isRoomArea && 'Room Area Calculator'}
+          {isTileLayout && 'Tile Layout Calculator'}
+          {isPrintableRuler && 'Printable Ruler'}
+          {isPrintableRingSizer && 'Printable Ring Sizer'}
+          {isPrintableProtractor && 'Printable Protractor'}
+          {isGraphPaper && 'Graph Paper Generator'}
+          {isCustomGridPaper && 'Custom Grid Paper Generator'}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+          {isActualSize && 'Enter custom dimensions and preview objects at their actual size on your screen.'}
+          {isOnlineRuler && 'Measure physical objects in true 1:1 scale on your screen with calibrated millimeter and fractional inch readouts for everyday reference.'}
+          {isObjectComparison && 'Compare the dimensions of everyday objects side by side or overlaid on a shared scale.'}
+          {isProtractor && 'Measure angles interactively or overlay a digital protractor on your own images.'}
+          {isCircleVisualizer && 'Calculate circle dimensions and visualize the actual size of any circular object.'}
+          {isTvComparison && 'Compare TV dimensions visually and discover how much bigger your next television will be.'}
+          {isScreenSize && 'Calculate screen width, height, diagonal and area from any known dimensions.'}
+          {isMonitorComparison && 'Compare monitor dimensions, resolution, screen area and pixel density on a shared visual scale.'}
+          {isPhoneComparison && 'Compare smartphone dimensions visually and see the real differences in height, width, thickness and weight.'}
+          {isAspectRatio && 'Calculate aspect ratios and resize dimensions proportionally without distortion.'}
+          {isRingSizer && 'Measure your ring size accurately on screen or find your size from finger circumference.'}
+          {isRingConverter && 'Convert ring sizes instantly between US, UK, European, and Japanese measurement systems.'}
+          {isShoeConverter && 'Convert shoe sizes between US, UK, EU, and CM across men, women, and kids with brand comparisons.'}
+          {isBraceletCalculator && 'Estimate your ideal bracelet length based on wrist circumference and preferred fit style.'}
+          {isNecklaceVisualizer && 'Compare necklace lengths and explore how different chains look when worn together.'}
+          {isPaperComparison && 'Compare international ISO A/B, JIS B, and North American paper sheets.'}
+          {isPhotoVisualizer && 'Compare photo print sizes in centimeters and inches, and preview cropping differences.'}
+          {isBusinessCardComparison && 'Compare international business card dimensions with trim, bleed, and safe margins.'}
+          {isEnvelopeGuide && 'Find suitable envelope sizes for your documents and compare international envelope formats.'}
+          {isPrintDpiCalculator && 'Calculate printable image dimensions, required pixels and effective print resolution.'}
+          {isBoxDimension && 'Visualize box dimensions, compare volumes, and check whether an object may fit inside a box.'}
+          {isFurnitureVisualizer && 'Visualize furniture inside your room, compare dimensions, and plan your available floor space before buying.'}
+          {isRugVisualizer && 'Compare rug dimensions and visualize how different rug sizes fit beneath your furniture.'}
+          {isRoomArea && 'Calculate floor area and perimeter for rectangular, square, L-shaped, and combined room layouts.'}
+          {isTileLayout && 'Calculate tile quantities, visualize your layout, and estimate the number of boxes needed for your floor or wall.'}
+          {isPrintableRuler && 'Configure and download a true-scale ruler with metric, imperial, or dual graduations.'}
+          {isPrintableRingSizer && 'Generate a printable ring size chart or circumference strip for validated at-home reference.'}
+          {isPrintableProtractor && 'Create a vector 180° or 360° protractor with exact degree graduations.'}
+          {isGraphPaper && 'Generate square, engineering, dot, isometric, or coordinate graph paper in PDF.'}
+          {isCustomGridPaper && 'Create custom rectangular grids with exact spacing, counts, dimensions, and margins.'}
+        </p>
+      </section>
+
+      <!-- Main Tool Component -->
+      {isActualSize && <ActualSizeTool />}
+      {isOnlineRuler && <OnlineRulerTool />}
+      {isObjectComparison && <ObjectComparisonTool />}
+      {isProtractor && <OnlineProtractorTool />}
+      {isCircleVisualizer && <CircleVisualizerTool />}
+      {isTvComparison && <TvComparisonTool />}
+      {isScreenSize && <ScreenSizeCalculatorTool />}
+      {isMonitorComparison && <MonitorComparisonTool />}
+      {isPhoneComparison && <PhoneComparisonTool />}
+      {isAspectRatio && <AspectRatioCalculatorTool />}
+      {isRingSizer && <RingSizerTool />}
+      {isRingConverter && <RingSizeConverterTool />}
+      {isShoeConverter && <ShoeSizeConverterTool />}
+      {isBraceletCalculator && <BraceletSizeCalculatorTool />}
+      {isNecklaceVisualizer && <NecklaceVisualizerTool />}
+      {isPaperComparison && <PaperSizeComparisonTool />}
+      {isPhotoVisualizer && <PhotoSizeVisualizerTool />}
+      {isBusinessCardComparison && <BusinessCardSizeComparisonTool />}
+      {isEnvelopeGuide && <EnvelopeSizeGuideTool />}
+      {isPrintDpiCalculator && <PrintSizeDpiCalculatorTool />}
+      {isBoxDimension && <BoxDimensionVisualizerTool />}
+      {isFurnitureVisualizer && <FurnitureSizeVisualizerTool />}
+      {isRugVisualizer && <RugSizeVisualizerTool />}
+      {isRoomArea && <RoomAreaCalculatorTool />}
+      {isTileLayout && <TileLayoutCalculatorTool />}
+      {isPrintableRuler && <PrintableToolsTool toolId="printable-ruler" />}
+      {isPrintableRingSizer && <PrintableToolsTool toolId="printable-ring-sizer" />}
+      {isPrintableProtractor && <PrintableToolsTool toolId="printable-protractor" />}
+      {isGraphPaper && <GraphPaperGeneratorTool />}
+      {isCustomGridPaper && <CustomGridPaperGeneratorTool />}
+
+      <!-- Single Compact Row of Four Related Measurement Tools -->
+      <section aria-label="Related SizeVera Tools" class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Related Measurement Tools</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {relatedToolCards.map(t => (
+            <a href={t.path} class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col gap-2.5 hover:border-blue-500 dark:hover:border-blue-400 transition-colors shadow-2xs group">
+              <ToolIllustration toolId={t.id} iconName={t.icon} className="w-10 h-10" />
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{t.name}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{t.desc}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  ) : (
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+      <nav class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-blue-600 dark:hover:text-blue-400">Home</a>
+        <span>›</span>
+        <a href={`/?category=${tool.category}#tools-grid`} class="hover:text-blue-600 dark:hover:text-blue-400">
+          {categoryObj?.name || 'Tools'}
+        </a>
+        <span>›</span>
+        <span class="text-slate-900 dark:text-white font-medium">{tool.name}</span>
+      </nav>
+
+      <div>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start gap-4">
+            <ToolIllustration
+              iconName={tool.iconName}
+              category={tool.category}
+              className="w-14 h-14 flex-shrink-0"
+            />
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                  {categoryObj?.name}
+                </span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  In Development
+                </span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                {tool.name}
+              </h1>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+                {tool.description}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="my-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center shadow-xs">
+          <div class="max-w-md mx-auto py-10">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900 flex items-center justify-center text-amber-600">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+              {tool.name} is Coming Soon
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+              In accordance with SizeVera engineering standards, this tool calculation engine and SVG projection system are undergoing precision testing before public release.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {fallbackRelated.length > 0 && (
+        <div class="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              Related Measurement Tools in {categoryObj?.name}
+            </h2>
+            <a href={`/?category=${tool.category}#tools-grid`} class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+              View all in category &rarr;
+            </a>
+          </div>
+          <div class="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-4 gap-4">
+            {fallbackRelated.map(t => (
+              <ToolCard tool={t} />
+            ))}
+          </div>
+        </div>
+      )}
+
+    </div>
+  )}
+</BaseLayout>

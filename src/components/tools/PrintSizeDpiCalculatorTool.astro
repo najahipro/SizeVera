@@ -1,0 +1,1011 @@
+---
+// PrintSizeDpiCalculatorTool.astro - Print Size & DPI Calculator for SizeVera
+// Conforms to sizevera_print_size_dpi_calculator.html visual design & interactive specs
+---
+
+<div id="print-dpi-app" class="w-full">
+  <!-- Unified White Workspace -->
+  <section aria-label="Print Size and DPI Calculator Workspace" class="bg-white dark:bg-slate-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col">
+
+    <!-- Top Mode Tabs + Units Bar -->
+    <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex flex-wrap items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-0.5" role="tablist" aria-label="Calculator modes">
+        <button id="tab-px-to-print" type="button" role="tab" aria-selected="true" class="mode-tab h-7 px-3.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition">
+          Pixels to Print Size
+        </button>
+        <button id="tab-print-to-px" type="button" role="tab" aria-selected="false" class="mode-tab h-7 px-3.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition">
+          Print Size to Pixels
+        </button>
+        <button id="tab-check-res" type="button" role="tab" aria-selected="false" class="mode-tab h-7 px-3.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition">
+          Check Print Resolution
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Output Units</span>
+        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Output measurement units">
+          <button type="button" data-unit="mm" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">mm</button>
+          <button type="button" data-unit="cm" class="unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition">cm</button>
+          <button type="button" data-unit="in" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">inches</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace Columns -->
+    <div class="flex flex-col lg:flex-row">
+
+      <!-- Left Calculator Panel (336px wide on desktop) -->
+      <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 dark:border-slate-800 bg-white dark:bg-slate-900 dark:bg-slate-900 p-5 flex flex-col gap-3">
+
+        <!-- Local Image Inspection (Shared across Mode 1 & Mode 3) -->
+        <div id="image-picker-box" class="border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800/40 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Source Image (Optional)</span>
+            <button id="btn-remove-img" type="button" class="hidden text-xs text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white">Remove Image</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <label class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 hover:border-blue-400 dark:border-blue-500 hover:bg-blue-50 dark:bg-blue-950/40 dark:hover:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs cursor-pointer transition-colors duration-150 ease-in-out">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span id="lbl-choose-img">Choose Image</span>
+              <input id="in-file-img" type="file" accept="image/*" class="sr-only" />
+            </label>
+          </div>
+          <p id="img-privacy-note" class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400 leading-snug">
+            Processed locally in your browser; image files never leave your device.
+          </p>
+        </div>
+
+        <!-- MODE 1 CONTROLS: PIXELS TO PRINT SIZE -->
+        <div id="controls-m1" class="flex flex-col gap-3">
+          <div class="border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800/40 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Image Pixels</span>
+              <button id="btn-m1-swap" type="button" class="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                <span>Swap W / H</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Width (px)</span>
+                <input id="in-m1-w" type="number" min="1" step="1" value="3000" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Height (px)</span>
+                <input id="in-m1-h" type="number" min="1" step="1" value="2000" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+            </div>
+            <label class="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 dark:text-slate-400 cursor-pointer">
+              <input id="chk-m1-lock" type="checkbox" class="rounded-md border-slate-300 dark:border-slate-700 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-brand-blue" />
+              <span>Lock Aspect Ratio</span>
+            </label>
+          </div>
+
+          <!-- Target PPI -->
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label for="in-m1-ppi" class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Target Resolution (PPI)</label>
+              <input id="in-m1-ppi" type="number" min="1" step="1" value="300" class="w-20 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white text-right tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+            </div>
+            <div class="grid grid-cols-4 gap-1" role="group" aria-label="PPI presets">
+              <button type="button" data-ppi="72" class="m1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono">72</button>
+              <button type="button" data-ppi="96" class="m1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono">96</button>
+              <button type="button" data-ppi="150" class="m1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono">150</button>
+              <button type="button" data-ppi="200" class="m1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono">200</button>
+              <button type="button" data-ppi="240" class="m1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono">240</button>
+              <button type="button" data-ppi="300" class="m1-ppi-btn px-xs py-1 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-mono font-semibold">300</button>
+              <button type="button" data-ppi="450" class="m1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono">450</button>
+              <button type="button" data-ppi="600" class="m1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono">600</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2 CONTROLS: PRINT SIZE TO PIXELS -->
+        <div id="controls-m2" class="hidden flex-col gap-3">
+          <!-- Searchable Preset Selector -->
+          <div class="flex flex-col gap-1 relative">
+            <div class="flex items-center justify-between">
+              <label for="m2-preset-search" class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Print Format Preset</label>
+              <button id="btn-m2-custom" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Custom</button>
+            </div>
+            <div class="relative">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="m2-preset-search" type="text" autocomplete="off" value="A4 (21.00 × 29.70 cm)" placeholder="Search paper, photo, card..." class="w-full pl-8 pr-8 py-2.5 rounded border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-xs text-slate-900 dark:text-white dark:text-white focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              <button id="m2-dd-toggle" type="button" aria-label="Toggle print presets" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+            </div>
+            <div id="m2-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-20 bg-white dark:bg-slate-900 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 dark:border-slate-700 rounded shadow-md max-h-56 overflow-y-auto py-1"></div>
+          </div>
+
+          <!-- Physical Print Dimensions -->
+          <div class="border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800/40 flex flex-col gap-2.5">
+            <div class="grid grid-cols-2 gap-1">
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Width (<span class="unit-lbl">cm</span>)</span>
+                <input id="in-m2-w" type="number" step="0.1" min="0.1" value="21.0" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Height (<span class="unit-lbl">cm</span>)</span>
+                <input id="in-m2-h" type="number" step="0.1" min="0.1" value="29.7" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Trim / Bleed Allowance</span>
+              <select id="in-m2-bleed" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-xs text-slate-900 dark:text-white dark:text-white focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none">
+                <option value="0">Trim Size Only (No Bleed)</option>
+                <option value="3">+ 3 mm Bleed per edge (ISO / EU)</option>
+                <option value="3.175">+ 0.125 in Bleed per edge (US)</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Target PPI -->
+          <div class="flex items-center justify-between gap-1">
+            <label for="in-m2-ppi" class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Target PPI</label>
+            <input id="in-m2-ppi" type="number" min="1" step="1" value="300" class="w-24 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white text-right tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- MODE 3 CONTROLS: CHECK PRINT RESOLUTION -->
+        <div id="controls-m3" class="hidden flex-col gap-3">
+          <div class="border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800/40 flex flex-col gap-1">
+            <span class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Existing Image Pixels</span>
+            <div class="grid grid-cols-2 gap-1">
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Width (px)</span>
+                <input id="in-m3-px-w" type="number" min="1" step="1" value="3000" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Height (px)</span>
+                <input id="in-m3-px-h" type="number" min="1" step="1" value="2000" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800/40 flex flex-col gap-1">
+            <span class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Desired Print Size</span>
+            <div class="grid grid-cols-2 gap-1">
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Width (<span class="unit-lbl">cm</span>)</span>
+                <input id="in-m3-pr-w" type="number" min="0.1" step="0.1" value="30.0" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">Height (<span class="unit-lbl">cm</span>)</span>
+                <input id="in-m3-pr-h" type="number" min="0.1" step="0.1" value="20.0" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 font-mono text-xs font-mono dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="text-xs font-semibold text-slate-900 dark:text-white dark:text-white">Placement Mode</span>
+            <div class="grid grid-cols-3 gap-1" role="group" aria-label="Image placement mode">
+              <button type="button" data-place="fit" class="m3-place-btn px-xs py-1 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">Fit</button>
+              <button type="button" data-place="fill" class="m3-place-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs">Fill</button>
+              <button type="button" data-place="stretch" class="m3-place-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs">Stretch</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="pt-sm border-t border-slate-200 dark:border-slate-800 dark:border-slate-800 mt-auto">
+          <button id="btn-reset" type="button" class="w-full inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 border border-slate-200 dark:border-slate-800 dark:border-slate-700 hover:bg-slate-50 dark:bg-slate-800/50 dark:hover:bg-slate-700 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Results & Visualization Area -->
+      <div class="order-1 lg:order-2 flex-1 flex flex-col bg-white dark:bg-slate-900 dark:bg-slate-900 min-w-0">
+
+        <!-- Dominant Numerical Results Banner -->
+        <div class="border-b border-slate-200 dark:border-slate-800 p-5 sm:p-6 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span id="res-primary-label" class="text-xs font-semibold text-blue-600 dark:text-blue-400">Physical Print Size (at 300 PPI)</span>
+            <div class="flex flex-wrap items-baseline gap-3">
+              <h2 id="res-primary-value" class="font-mono text-2xl sm:text-3xl leading-tight font-bold text-slate-900 dark:text-white tabular-nums">25.40 × 16.93 cm</h2>
+              <span id="res-secondary-value" class="font-mono text-sm text-slate-500 dark:text-slate-400 tabular-nums">10 × 6.6667 inches</span>
+            </div>
+          </div>
+
+          <button id="btn-copy-results" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium shrink-0 transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span>Copy Results</span>
+          </button>
+        </div>
+
+        <!-- Aspect-Ratio Mismatch Warning (Mode 3 only when mismatched) -->
+        <div id="m3-mismatch-banner" class="hidden border-b border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-5 py-2.5 flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <p id="m3-mismatch-text" class="text-xs text-amber-800 dark:text-amber-300"></p>
+        </div>
+
+        <!-- Technical SVG Visualization -->
+        <div id="calc-workspace-stage" class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-col gap-0.5">
+              <span id="svg-caption" class="font-semibold text-sm text-slate-900 dark:text-white">Print Outline &amp; Conceptual Pixel Grid</span>
+              <span id="svg-subcaption" class="text-xs text-slate-500 dark:text-slate-400">Proportional representation with external dimension labels</span>
+            </div>
+            <button id="btn-calc-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shrink-0">
+              <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4"/></svg>
+              <span class="fs-btn-text">Fullscreen</span>
+            </button>
+          </div>
+
+          <div id="calc-canvas-box" class="w-full h-[190px] sm:h-[230px] lg:h-[270px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded canvas-grid-bg flex items-center justify-center overflow-hidden p-3">
+            <svg id="calc-svg" viewBox="0 0 760 250" class="w-full h-full max-w-[760px] select-none" aria-label="Technical print outline and conceptual pixel grid diagram"></svg>
+          </div>
+        </div>
+
+        <!-- Compact Calculation Breakdown Grid -->
+        <div class="p-5 sm:p-6 flex flex-col gap-5">
+          <div id="breakdown-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+          <!-- Contextual Resolution Guidance & Accuracy Note -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded p-4 flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-slate-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              <p id="res-guidance-text" class="text-xs text-slate-600 dark:text-slate-400 text-pretty">
+                At 300 PPI, this file supplies fine-detail pixel density suited to close-viewing photo prints and brochures. Larger viewing-distance banners often print cleanly at 100–150 PPI.
+              </p>
+            </div>
+            <div class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded p-4 flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-slate-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <p class="text-xs text-slate-600 dark:text-slate-400 text-pretty">
+                PPI measures image pixel density. Printer DPI is a separate output-device specification. Changing resolution metadata alone does not create additional image detail.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Concise Instructions -->
+  <section aria-label="How to use the Print Size and DPI Calculator" class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-2xl">
+    <div class="bg-white dark:bg-slate-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded-md bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-mono font-semibold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white dark:text-white">Choose your calculation mode.</h2>
+        <p class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400 text-pretty">
+          Convert pixel dimensions to physical print size, compute required pixels for a target sheet, or verify effective PPI.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded-md bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-mono font-semibold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white dark:text-white">Enter dimensions or inspect a file.</h2>
+        <p class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400 text-pretty">
+          Type pixel or print measurements, pick an ISO/photo/card preset, or read an image file locally in your browser.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded-md bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-mono font-semibold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white dark:text-white">Review conversions and PPI.</h2>
+        <p class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400 text-pretty">
+          Compare mm, cm, and inch equivalents, check aspect-ratio alignment, and copy the calculated summary.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practical Example, DPI vs PPI & Essential Formulas -->
+  <section aria-label="Printing example, DPI vs PPI, and formulas" class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-2xl">
+    <div class="bg-white dark:bg-slate-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-5 flex flex-col gap-1">
+      <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white dark:text-white">Practical Printing Example</h2>
+      <p class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400 text-pretty">
+        A <span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">3000 × 2000 px</span> (<span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">6 MP</span>, <span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">3:2</span>) photo at <span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">300 PPI</span> prints at <span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">10 × 6.6667 in</span> (<span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">25.40 × 16.93 cm</span>). Conversely, an <span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">A4 (210 × 297 mm)</span> layout at <span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">300 PPI</span> requires at least <span class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-white">2481 × 3508 px</span>.
+      </p>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-5 flex flex-col gap-1">
+      <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white dark:text-white">DPI vs. PPI Explained</h2>
+      <p class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400 text-pretty">
+        <strong class="font-semibold text-slate-900 dark:text-white dark:text-white">PPI (Pixels Per Inch)</strong> describes digital image pixel density for a given print size. <strong class="font-semibold text-slate-900 dark:text-white dark:text-white">DPI (Dots Per Inch)</strong> describes how many physical ink droplets a printer places per inch. Changing a file's PPI header only changes its intended print scale—it does not add detail.
+      </p>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-5 flex flex-col gap-1">
+      <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white dark:text-white">Essential Formulas &amp; References</h2>
+      <ul class="font-mono text-xs font-mono text-slate-900 dark:text-white dark:text-slate-200 flex flex-col gap-1">
+        <li>Print (in) = Pixels ÷ PPI</li>
+        <li>Min Pixels = ⌈Print (in) × PPI⌉</li>
+        <li>Effective PPI = Pixels ÷ Print (in)</li>
+      </ul>
+      <div class="flex flex-wrap items-center gap-3 pt-xs text-xs">
+        <a href="https://www.iso.org/standard/36631.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">ISO 216 Paper Sizes</a>
+        <a href="https://www.w3.org/TR/css-values-3/#absolute-lengths" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">W3C 25.4 mm/in Definition</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { calculatePrintResolution, formatAspectRatio } from '../../core/geometry/printGeometry';
+
+  const PRINT_PRESETS = [
+    { id: 'a4', name: 'A4', wMm: 210, hMm: 297, group: 'Paper Sizes' },
+    { id: 'a3', name: 'A3', wMm: 297, hMm: 420, group: 'Paper Sizes' },
+    { id: 'a5', name: 'A5', wMm: 148, hMm: 210, group: 'Paper Sizes' },
+    { id: 'letter', name: 'US Letter', wMm: 215.9, hMm: 279.4, group: 'Paper Sizes' },
+    { id: 'legal', name: 'US Legal', wMm: 215.9, hMm: 355.6, group: 'Paper Sizes' },
+    { id: 'p4x6', name: '4 × 6 in Photo', wMm: 101.6, hMm: 152.4, group: 'Photo Prints' },
+    { id: 'p5x7', name: '5 × 7 in Photo', wMm: 127.0, hMm: 177.8, group: 'Photo Prints' },
+    { id: 'p8x10', name: '8 × 10 in Photo', wMm: 203.2, hMm: 254.0, group: 'Photo Prints' },
+    { id: 'p11x14', name: '11 × 14 in Photo', wMm: 279.4, hMm: 355.6, group: 'Photo Prints' },
+    { id: 'p10x15', name: '10 × 15 cm Photo', wMm: 100.0, hMm: 150.0, group: 'Photo Prints' },
+    { id: 'bce', name: 'EU Business Card', wMm: 85.0, hMm: 55.0, group: 'Business Cards' },
+    { id: 'bcu', name: 'US Business Card', wMm: 88.9, hMm: 50.8, group: 'Business Cards' }
+  ];
+
+  const state = {
+    mode: 'm1' as 'm1' | 'm2' | 'm3',
+    unit: 'cm' as 'mm' | 'cm' | 'in',
+    m1W: 3000,
+    m1H: 2000,
+    m1Ppi: 300,
+    m1Lock: false,
+    m1Ratio: 1.5,
+    m2Wmm: 210,
+    m2Hmm: 297,
+    m2BleedMm: 0,
+    m2Ppi: 300,
+    m3PxW: 3000,
+    m3PxH: 2000,
+    m3PrWmm: 300,
+    m3PrHmm: 200,
+    m3Place: 'fit' as 'fit' | 'fill' | 'stretch',
+    lastSummaryText: ''
+  };
+
+  const UNIT_MULT: Record<string, number> = { mm: 1, cm: 0.1, in: 1 / 25.4 };
+  const UNIT_LABEL: Record<string, string> = { mm: 'mm', cm: 'cm', in: 'inches' };
+
+  function fmtIn(inches: number): string {
+    return Number.isInteger(inches) ? String(inches) : inches.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+  }
+
+  function fmtUnit(mm: number, u: string = state.unit): string {
+    const v = mm * UNIT_MULT[u];
+    if (u === 'in') return fmtIn(v);
+    return v.toFixed(2);
+  }
+
+  function toMm(val: string, u: string = state.unit): number {
+    const n = parseFloat(val);
+    if (isNaN(n) || n <= 0) return 10;
+    return n / UNIT_MULT[u];
+  }
+
+  function drawPrintSvg(wRatio: number, hRatio: number, topLabel: string, leftLabel: string, cols: number, rows: number, showCropNote: boolean = false) {
+    const svg = document.getElementById('calc-svg');
+    if (!svg) return;
+
+    const maxW = 460;
+    const maxH = 155;
+    const scale = Math.min(maxW / wRatio, maxH / hRatio);
+    const pw = wRatio * scale;
+    const ph = hRatio * scale;
+    const cx = 380;
+    const cy = 128;
+    const x = cx - pw / 2;
+    const y = cy - ph / 2;
+
+    let gridLines = '';
+    const gCols = Math.min(12, Math.max(4, cols));
+    const gRows = Math.min(8, Math.max(3, rows));
+    for (let i = 1; i < gCols; i++) {
+      const gx = x + (pw * i) / gCols;
+      gridLines += `<line x1="${gx}" y1="${y}" x2="${gx}" y2="${y + ph}" stroke="#BFDBFE" stroke-width="0.9"/>`;
+    }
+    for (let j = 1; j < gRows; j++) {
+      const gy = y + (ph * j) / gRows;
+      gridLines += `<line x1="${x}" y1="${gy}" x2="${x + pw}" y2="${gy}" stroke="#BFDBFE" stroke-width="0.9"/>`;
+    }
+
+    const topY = y - 24;
+    const leftX = x - 28;
+
+    svg.innerHTML = `
+      <defs>
+        <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+        </marker>
+      </defs>
+
+      <rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="2" fill="rgba(37, 99, 235, 0.05)" stroke="#2563EB" stroke-width="2"/>
+      ${gridLines}
+      ${showCropNote ? `<rect x="${x + 4}" y="${y + 4}" width="${Math.max(8, pw - 8)}" height="${Math.max(8, ph - 8)}" fill="none" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="4 3"/>` : ''}
+
+      <!-- Top Width Dimension -->
+      <line x1="${x}" y1="${y - 5}" x2="${x}" y2="${topY - 6}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${x + pw}" y1="${y - 5}" x2="${x + pw}" y2="${topY - 6}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${x + 2}" y1="${topY}" x2="${x + pw - 2}" y2="${topY}" stroke="#2563EB" stroke-width="1.3" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+      <rect x="${cx - 68}" y="${topY - 11}" width="136" height="19" rx="3" fill="#FFFFFF"/>
+      <text x="${cx}" y="${topY + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2563EB">${topLabel}</text>
+
+      <!-- Left Height Dimension -->
+      <line x1="${x - 5}" y1="${y}" x2="${leftX - 6}" y2="${y}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${x - 5}" y1="${y + ph}" x2="${leftX - 6}" y2="${y + ph}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${leftX}" y1="${y + 2}" x2="${leftX}" y2="${y + ph - 2}" stroke="#2563EB" stroke-width="1.3" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+      <text x="${leftX - 8}" y="${cy + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2563EB">${leftLabel}</text>
+    `;
+  }
+
+  function renderBreakdown(items: Array<{ label: string; value: string }>) {
+    const grid = document.getElementById('breakdown-grid');
+    if (!grid) return;
+    grid.innerHTML = items.map(it => `
+      <div class="border border-slate-200 dark:border-slate-800 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800/40 flex flex-col gap-0.5">
+        <span class="text-xs text-slate-400 dark:text-slate-500 dark:text-slate-400">${it.label}</span>
+        <span class="font-mono text-xs font-mono font-semibold text-slate-900 dark:text-white dark:text-slate-200 tabular-nums">${it.value}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderMode1() {
+    const wIn = state.m1W / state.m1Ppi;
+    const hIn = state.m1H / state.m1Ppi;
+    const wMm = wIn * 25.4;
+    const hMm = hIn * 25.4;
+    const wCm = wMm / 10;
+    const hCm = hMm / 10;
+    const areaCm2 = wCm * hCm;
+    const mp = (state.m1W * state.m1H) / 1e6;
+    const mpStr = Number.isInteger(mp) ? `${mp} MP` : `${mp.toFixed(2)} MP`;
+    const ratio = formatAspectRatio(state.m1W, state.m1H);
+
+    const lbl = document.getElementById('res-primary-label');
+    const val1 = document.getElementById('res-primary-value');
+    const val2 = document.getElementById('res-secondary-value');
+
+    if (lbl) lbl.textContent = `Physical Print Size (at ${state.m1Ppi} PPI)`;
+    const primaryStr = `${fmtUnit(wMm)} × ${fmtUnit(hMm)} ${UNIT_LABEL[state.unit]}`;
+    const equivStr = state.unit === 'in'
+      ? `${wCm.toFixed(2)} × ${hCm.toFixed(2)} cm`
+      : `${fmtIn(wIn)} × ${fmtIn(hIn)} inches`;
+
+    if (val1) val1.textContent = primaryStr;
+    if (val2) val2.textContent = equivStr;
+    document.getElementById('m3-mismatch-banner')?.classList.add('hidden');
+
+    drawPrintSvg(
+      wMm,
+      hMm,
+      `${fmtUnit(wMm)} ${UNIT_LABEL[state.unit]} (${state.m1W} px)`,
+      `${fmtUnit(hMm)} ${UNIT_LABEL[state.unit]} (${state.m1H} px)`,
+      Math.round(wIn),
+      Math.round(hIn)
+    );
+
+    renderBreakdown([
+      { label: 'Image Dimensions', value: `${state.m1W} × ${state.m1H} px` },
+      { label: 'Megapixels', value: mpStr },
+      { label: 'Aspect Ratio', value: ratio },
+      { label: 'Print Area', value: `~${areaCm2.toFixed(2)} cm²` },
+      { label: 'Image Resolution', value: `${state.m1Ppi} PPI` },
+      { label: 'Millimeters', value: `${wMm.toFixed(2)} × ${hMm.toFixed(2)} mm` }
+    ]);
+
+    const guidance = document.getElementById('res-guidance-text');
+    if (guidance) {
+      if (state.m1Ppi >= 300) {
+        guidance.textContent = `At ${state.m1Ppi} PPI, this file supplies fine-detail density suited to close-viewing photo prints and brochures. Many large-format processes print cleanly at lower PPI.`;
+      } else if (state.m1Ppi >= 150) {
+        guidance.textContent = `At ${state.m1Ppi} PPI, this density is commonly used for flyers, posters, and medium viewing distances depending on the printing process.`;
+      } else {
+        guidance.textContent = `At ${state.m1Ppi} PPI, individual pixels may become noticeable at arm's length, though distant signage or banners may still be acceptable.`;
+      }
+    }
+
+    state.lastSummaryText = `Print Size: ${primaryStr} (${equivStr}) | Pixels: ${state.m1W} × ${state.m1H} px (${mpStr}, ${ratio}) | Resolution: ${state.m1Ppi} PPI | Area: ${areaCm2.toFixed(2)} cm²`;
+  }
+
+  function renderMode2() {
+    const totWmm = state.m2Wmm + 2 * state.m2BleedMm;
+    const totHmm = state.m2Hmm + 2 * state.m2BleedMm;
+    const wIn = totWmm / 25.4;
+    const hIn = totHmm / 25.4;
+    const reqW = Math.ceil(wIn * state.m2Ppi);
+    const reqH = Math.ceil(hIn * state.m2Ppi);
+    const reqMp = (reqW * reqH) / 1e6;
+
+    const lbl = document.getElementById('res-primary-label');
+    const val1 = document.getElementById('res-primary-value');
+    const val2 = document.getElementById('res-secondary-value');
+
+    if (lbl) lbl.textContent = `Minimum Required Pixels (at ${state.m2Ppi} PPI, rounded up)`;
+    if (val1) val1.textContent = `${reqW} × ${reqH} px`;
+    if (val2) val2.textContent = `${reqMp.toFixed(2)} MP`;
+    document.getElementById('m3-mismatch-banner')?.classList.add('hidden');
+
+    drawPrintSvg(
+      totWmm,
+      totHmm,
+      `${reqW} px (${fmtUnit(totWmm)} ${UNIT_LABEL[state.unit]})`,
+      `${reqH} px (${fmtUnit(totHmm)} ${UNIT_LABEL[state.unit]})`,
+      Math.round(wIn),
+      Math.round(hIn),
+      state.m2BleedMm > 0
+    );
+
+    renderBreakdown([
+      { label: 'Trim Size', value: `${fmtUnit(state.m2Wmm)} × ${fmtUnit(state.m2Hmm)} ${UNIT_LABEL[state.unit]}` },
+      { label: 'With Bleed', value: `${fmtUnit(totWmm)} × ${fmtUnit(totHmm)} ${UNIT_LABEL[state.unit]}` },
+      { label: 'Target PPI', value: `${state.m2Ppi} PPI` },
+      { label: 'Min Width', value: `${reqW} px` },
+      { label: 'Min Height', value: `${reqH} px` },
+      { label: 'Required MP', value: `${reqMp.toFixed(2)} MP` }
+    ]);
+
+    const guidance = document.getElementById('res-guidance-text');
+    if (guidance) {
+      guidance.textContent = `Values use upward rounding (⌈inches × PPI⌉) so the resulting pixel grid fully covers the target physical print dimensions.`;
+    }
+    state.lastSummaryText = `Required Pixels: ${reqW} × ${reqH} px (${reqMp.toFixed(2)} MP) for ${fmtUnit(totWmm)} × ${fmtUnit(totHmm)} ${UNIT_LABEL[state.unit]} at ${state.m2Ppi} PPI`;
+  }
+
+  function renderMode3() {
+    const prWIn = state.m3PrWmm / 25.4;
+    const prHIn = state.m3PrHmm / 25.4;
+    const res = calculatePrintResolution(state.m3PxW, state.m3PxH, prWIn, prHIn, state.m3Place);
+
+    let modeDesc = 'Proportional Fit (contained)';
+    if (state.m3Place === 'fit') modeDesc = 'Fit (Proportional, may leave margin)';
+    else if (state.m3Place === 'fill') modeDesc = 'Fill (Proportional, crops overflow)';
+    else modeDesc = 'Stretch (Non-proportional)';
+
+    const lbl = document.getElementById('res-primary-label');
+    const val1 = document.getElementById('res-primary-value');
+    const val2 = document.getElementById('res-secondary-value');
+
+    if (lbl) lbl.textContent = `Effective Resolution (${modeDesc})`;
+    if (val1) {
+      val1.textContent = state.m3Place === 'stretch'
+        ? `${res.horizontalPpi.toFixed(1)} × ${res.verticalPpi.toFixed(1)} PPI`
+        : `${res.effectivePpi.toFixed(1)} PPI`;
+    }
+    if (val2) val2.textContent = `H: ${res.horizontalPpi.toFixed(1)} PPI • V: ${res.verticalPpi.toFixed(1)} PPI`;
+
+    const banner = document.getElementById('m3-mismatch-banner');
+    if (!res.isAspectRatioExact) {
+      banner?.classList.remove('hidden');
+      const mmText = document.getElementById('m3-mismatch-text');
+      if (mmText) {
+        mmText.textContent = `Aspect-ratio mismatch: image is ${formatAspectRatio(state.m3PxW, state.m3PxH)} while target print is ${formatAspectRatio(state.m3PrWmm, state.m3PrHmm)}. ${state.m3Place === 'fit' ? 'Fit leaves blank margins.' : state.m3Place === 'fill' ? 'Fill crops edges.' : 'Stretch distorts proportions.'}`;
+      }
+    } else {
+      banner?.classList.add('hidden');
+    }
+
+    drawPrintSvg(
+      state.m3PrWmm,
+      state.m3PrHmm,
+      `${fmtUnit(state.m3PrWmm)} ${UNIT_LABEL[state.unit]} (${res.horizontalPpi.toFixed(0)} PPI)`,
+      `${fmtUnit(state.m3PrHmm)} ${UNIT_LABEL[state.unit]} (${res.verticalPpi.toFixed(0)} PPI)`,
+      Math.round(prWIn),
+      Math.round(prHIn),
+      !res.isAspectRatioExact && state.m3Place === 'fill'
+    );
+
+    renderBreakdown([
+      { label: 'Source Pixels', value: `${state.m3PxW} × ${state.m3PxH} px` },
+      { label: 'Target Print', value: `${fmtUnit(state.m3PrWmm)} × ${fmtUnit(state.m3PrHmm)} ${UNIT_LABEL[state.unit]}` },
+      { label: 'Horizontal PPI', value: `${res.horizontalPpi.toFixed(1)} PPI` },
+      { label: 'Vertical PPI', value: `${res.verticalPpi.toFixed(1)} PPI` },
+      { label: 'Placement Mode', value: state.m3Place.toUpperCase() },
+      { label: 'Aspect Match', value: res.isAspectRatioExact ? 'Exact Match' : 'Mismatch' }
+    ]);
+
+    const guidance = document.getElementById('res-guidance-text');
+    if (guidance) {
+      guidance.textContent = `Effective PPI indicates pixel density at the chosen physical size; actual print appearance also depends on viewing distance, paper stock, and halftone screening.`;
+    }
+    state.lastSummaryText = `Effective Resolution: ${res.effectivePpi.toFixed(1)} PPI (H: ${res.horizontalPpi.toFixed(1)}, V: ${res.verticalPpi.toFixed(1)}) for ${state.m3PxW} × ${state.m3PxH} px at ${fmtUnit(state.m3PrWmm)} × ${fmtUnit(state.m3PrHmm)} ${UNIT_LABEL[state.unit]}`;
+  }
+
+  function renderAll() {
+    document.querySelectorAll('.unit-lbl').forEach(el => {
+      el.textContent = UNIT_LABEL[state.unit];
+    });
+
+    // Update active unit button
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      if ((btn as HTMLElement).dataset.unit === state.unit) {
+        btn.className = 'unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition';
+      } else {
+        btn.className = 'unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      }
+    });
+
+    if (state.mode === 'm1') {
+      document.getElementById('controls-m1')?.classList.remove('hidden');
+      document.getElementById('controls-m2')?.classList.add('hidden');
+      document.getElementById('controls-m3')?.classList.add('hidden');
+      renderMode1();
+    } else if (state.mode === 'm2') {
+      document.getElementById('controls-m1')?.classList.add('hidden');
+      document.getElementById('controls-m2')?.classList.remove('hidden');
+      document.getElementById('controls-m3')?.classList.add('hidden');
+      renderMode2();
+    } else {
+      document.getElementById('controls-m1')?.classList.add('hidden');
+      document.getElementById('controls-m2')?.classList.add('hidden');
+      document.getElementById('controls-m3')?.classList.remove('hidden');
+      renderMode3();
+    }
+  }
+
+  function updatePresetDropdown() {
+    const dd = document.getElementById('m2-dropdown');
+    if (!dd) return;
+    const input = document.getElementById('m2-preset-search') as HTMLInputElement | null;
+    const q = input ? input.value.toLowerCase() : '';
+    const filtered = PRINT_PRESETS.filter(p => p.name.toLowerCase().includes(q) || p.group.toLowerCase().includes(q));
+    const list = filtered.length ? filtered : PRINT_PRESETS;
+    dd.innerHTML = list.map(p => `
+      <button type="button" data-pr="${p.id}" class="w-full text-left px-3 py-1 hover:bg-blue-50 dark:bg-blue-950/40 dark:hover:bg-slate-700 flex items-center justify-between text-xs">
+        <span class="font-medium text-slate-900 dark:text-white dark:text-white">${p.name}</span>
+        <span class="font-mono text-xs font-mono text-slate-400 dark:text-slate-500 dark:text-slate-400 tabular-nums">${fmtUnit(p.wMm)} × ${fmtUnit(p.hMm)} ${UNIT_LABEL[state.unit]}</span>
+      </button>
+    `).join('');
+
+    dd.querySelectorAll('[data-pr]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pr = PRINT_PRESETS.find(x => x.id === (btn as HTMLElement).dataset.pr);
+        if (!pr) return;
+        state.m2Wmm = pr.wMm;
+        state.m2Hmm = pr.hMm;
+        if (input) input.value = `${pr.name} (${fmtUnit(pr.wMm)} × ${fmtUnit(pr.hMm)} ${UNIT_LABEL[state.unit]})`;
+        const inW = document.getElementById('in-m2-w') as HTMLInputElement | null;
+        const inH = document.getElementById('in-m2-h') as HTMLInputElement | null;
+        if (inW) inW.value = fmtUnit(pr.wMm);
+        if (inH) inH.value = fmtUnit(pr.hMm);
+        dd.classList.add('hidden');
+        renderAll();
+      });
+    });
+  }
+
+  function initApp() {
+    // Mode tabs
+    const tab1 = document.getElementById('tab-px-to-print');
+    const tab2 = document.getElementById('tab-print-to-px');
+    const tab3 = document.getElementById('tab-check-res');
+
+    function setActiveTab(active: HTMLElement, others: HTMLElement[]) {
+      active.className = 'mode-tab h-7 px-3.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition';
+      others.forEach(t => {
+        t.className = 'mode-tab h-7 px-3.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      });
+    }
+
+    tab1?.addEventListener('click', () => {
+      state.mode = 'm1';
+      if (tab1 && tab2 && tab3) setActiveTab(tab1, [tab2, tab3]);
+      renderAll();
+    });
+    tab2?.addEventListener('click', () => {
+      state.mode = 'm2';
+      if (tab1 && tab2 && tab3) setActiveTab(tab2, [tab1, tab3]);
+      renderAll();
+    });
+    tab3?.addEventListener('click', () => {
+      state.mode = 'm3';
+      if (tab1 && tab2 && tab3) setActiveTab(tab3, [tab1, tab2]);
+      renderAll();
+    });
+
+    // Unit toggle
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = (btn as HTMLElement).dataset.unit as 'mm' | 'cm' | 'in';
+        // Sync Mode 2 inputs
+        const inM2W = document.getElementById('in-m2-w') as HTMLInputElement | null;
+        const inM2H = document.getElementById('in-m2-h') as HTMLInputElement | null;
+        if (inM2W) inM2W.value = fmtUnit(state.m2Wmm);
+        if (inM2H) inM2H.value = fmtUnit(state.m2Hmm);
+        // Sync Mode 3 inputs
+        const inM3W = document.getElementById('in-m3-pr-w') as HTMLInputElement | null;
+        const inM3H = document.getElementById('in-m3-pr-h') as HTMLInputElement | null;
+        if (inM3W) inM3W.value = fmtUnit(state.m3PrWmm);
+        if (inM3H) inM3H.value = fmtUnit(state.m3PrHmm);
+        renderAll();
+      });
+    });
+
+    // Local Image Reader
+    const fileIn = document.getElementById('in-file-img') as HTMLInputElement | null;
+    const btnRemove = document.getElementById('btn-remove-img');
+    const lblChoose = document.getElementById('lbl-choose-img');
+
+    fileIn?.addEventListener('change', () => {
+      const file = fileIn.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        state.m1W = img.naturalWidth;
+        state.m1H = img.naturalHeight;
+        state.m3PxW = img.naturalWidth;
+        state.m3PxH = img.naturalHeight;
+        state.m1Ratio = img.naturalWidth / img.naturalHeight;
+
+        const inM1W = document.getElementById('in-m1-w') as HTMLInputElement | null;
+        const inM1H = document.getElementById('in-m1-h') as HTMLInputElement | null;
+        const inM3W = document.getElementById('in-m3-px-w') as HTMLInputElement | null;
+        const inM3H = document.getElementById('in-m3-px-h') as HTMLInputElement | null;
+
+        if (inM1W) inM1W.value = String(state.m1W);
+        if (inM1H) inM1H.value = String(state.m1H);
+        if (inM3W) inM3W.value = String(state.m3PxW);
+        if (inM3H) inM3H.value = String(state.m3PxH);
+
+        if (lblChoose) lblChoose.textContent = file.name.length > 18 ? file.name.substring(0, 16) + '...' : file.name;
+        btnRemove?.classList.remove('hidden');
+        URL.revokeObjectURL(url);
+        renderAll();
+      };
+      img.src = url;
+    });
+
+    btnRemove?.addEventListener('click', () => {
+      if (fileIn) fileIn.value = '';
+      if (lblChoose) lblChoose.textContent = 'Choose Image';
+      btnRemove.classList.add('hidden');
+    });
+
+    // Mode 1 inputs
+    const inM1W = document.getElementById('in-m1-w') as HTMLInputElement | null;
+    const inM1H = document.getElementById('in-m1-h') as HTMLInputElement | null;
+    const chkLock = document.getElementById('chk-m1-lock') as HTMLInputElement | null;
+    const inM1Ppi = document.getElementById('in-m1-ppi') as HTMLInputElement | null;
+
+    inM1W?.addEventListener('input', () => {
+      state.m1W = Math.max(1, parseInt(inM1W.value, 10) || 1);
+      if (state.m1Lock && inM1H) {
+        state.m1H = Math.max(1, Math.round(state.m1W / state.m1Ratio));
+        inM1H.value = String(state.m1H);
+      } else {
+        state.m1Ratio = state.m1W / state.m1H;
+      }
+      renderAll();
+    });
+
+    inM1H?.addEventListener('input', () => {
+      state.m1H = Math.max(1, parseInt(inM1H.value, 10) || 1);
+      if (state.m1Lock && inM1W) {
+        state.m1W = Math.max(1, Math.round(state.m1H * state.m1Ratio));
+        inM1W.value = String(state.m1W);
+      } else {
+        state.m1Ratio = state.m1W / state.m1H;
+      }
+      renderAll();
+    });
+
+    chkLock?.addEventListener('change', () => {
+      state.m1Lock = chkLock.checked;
+      if (state.m1Lock) state.m1Ratio = state.m1W / state.m1H;
+    });
+
+    inM1Ppi?.addEventListener('input', () => {
+      state.m1Ppi = Math.max(1, parseInt(inM1Ppi.value, 10) || 300);
+      document.querySelectorAll('.m1-ppi-btn').forEach(btn => {
+        if ((btn as HTMLElement).dataset.ppi === String(state.m1Ppi)) {
+          btn.className = 'm1-ppi-btn px-xs py-1 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-mono font-semibold';
+        } else {
+          btn.className = 'm1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono';
+        }
+      });
+      renderAll();
+    });
+
+    document.querySelectorAll('.m1-ppi-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.m1Ppi = parseInt((btn as HTMLElement).dataset.ppi || '300', 10);
+        if (inM1Ppi) inM1Ppi.value = String(state.m1Ppi);
+        document.querySelectorAll('.m1-ppi-btn').forEach(b => {
+          b.className = 'm1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono';
+        });
+        btn.className = 'm1-ppi-btn px-xs py-1 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-mono font-semibold';
+        renderAll();
+      });
+    });
+
+    document.getElementById('btn-m1-swap')?.addEventListener('click', () => {
+      const tmp = state.m1W;
+      state.m1W = state.m1H;
+      state.m1H = tmp;
+      state.m1Ratio = state.m1W / state.m1H;
+      if (inM1W) inM1W.value = String(state.m1W);
+      if (inM1H) inM1H.value = String(state.m1H);
+      renderAll();
+    });
+
+    // Mode 2 Preset Search & Dropdown
+    const m2Search = document.getElementById('m2-preset-search') as HTMLInputElement | null;
+    const m2Dd = document.getElementById('m2-dropdown');
+    const m2DdToggle = document.getElementById('m2-dd-toggle');
+
+    m2Search?.addEventListener('focus', () => {
+      updatePresetDropdown();
+      m2Dd?.classList.remove('hidden');
+    });
+    m2Search?.addEventListener('input', () => updatePresetDropdown());
+    m2DdToggle?.addEventListener('click', () => {
+      updatePresetDropdown();
+      m2Dd?.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!m2Search?.contains(e.target as Node) && !m2Dd?.contains(e.target as Node) && !m2DdToggle?.contains(e.target as Node)) {
+        m2Dd?.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-m2-custom')?.addEventListener('click', () => {
+      if (m2Search) m2Search.value = 'Custom Dimensions';
+    });
+
+    document.getElementById('in-m2-w')?.addEventListener('change', (e) => {
+      state.m2Wmm = toMm((e.target as HTMLInputElement).value);
+      renderAll();
+    });
+    document.getElementById('in-m2-h')?.addEventListener('change', (e) => {
+      state.m2Hmm = toMm((e.target as HTMLInputElement).value);
+      renderAll();
+    });
+    document.getElementById('in-m2-bleed')?.addEventListener('change', (e) => {
+      state.m2BleedMm = parseFloat((e.target as HTMLSelectElement).value) || 0;
+      renderAll();
+    });
+    document.getElementById('in-m2-ppi')?.addEventListener('input', (e) => {
+      state.m2Ppi = Math.max(1, parseInt((e.target as HTMLInputElement).value, 10) || 300);
+      renderAll();
+    });
+
+    // Mode 3 Inputs
+    document.getElementById('in-m3-px-w')?.addEventListener('input', (e) => {
+      state.m3PxW = Math.max(1, parseInt((e.target as HTMLInputElement).value, 10) || 1);
+      renderAll();
+    });
+    document.getElementById('in-m3-px-h')?.addEventListener('input', (e) => {
+      state.m3PxH = Math.max(1, parseInt((e.target as HTMLInputElement).value, 10) || 1);
+      renderAll();
+    });
+    document.getElementById('in-m3-pr-w')?.addEventListener('change', (e) => {
+      state.m3PrWmm = toMm((e.target as HTMLInputElement).value);
+      renderAll();
+    });
+    document.getElementById('in-m3-pr-h')?.addEventListener('change', (e) => {
+      state.m3PrHmm = toMm((e.target as HTMLInputElement).value);
+      renderAll();
+    });
+
+    document.querySelectorAll('.m3-place-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.m3Place = (btn as HTMLElement).dataset.place as 'fit' | 'fill' | 'stretch';
+        document.querySelectorAll('.m3-place-btn').forEach(b => {
+          b.className = 'm3-place-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white  text-xs';
+        });
+        btn.className = 'm3-place-btn px-xs py-1 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400  text-xs font-semibold';
+        renderAll();
+      });
+    });
+
+    // Copy Results
+    document.getElementById('btn-copy-results')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(state.lastSummaryText);
+        const copyBtn = document.getElementById('btn-copy-results');
+        if (copyBtn) {
+          const original = copyBtn.innerHTML;
+          copyBtn.innerHTML = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span>Copied!</span>';
+          setTimeout(() => { copyBtn.innerHTML = original; }, 2000);
+        }
+      } catch (err) {
+        console.error('Failed to copy', err);
+      }
+    });
+
+    // Fullscreen for visualization
+    const fsBtn = document.getElementById('btn-calc-fullscreen');
+    const updateFsStatus = () => {
+      const isFs = !!document.fullscreenElement;
+      if (fsBtn) {
+        const enter = fsBtn.querySelector('.fullscreen-enter-icon');
+        const exit = fsBtn.querySelector('.fullscreen-exit-icon');
+        const text = fsBtn.querySelector('.fs-btn-text');
+        enter?.classList.toggle('hidden', isFs);
+        exit?.classList.toggle('hidden', !isFs);
+        if (text) text.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+        fsBtn.setAttribute('title', isFs ? 'Exit Fullscreen (Esc)' : 'Toggle Fullscreen (Esc)');
+        fsBtn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen');
+      }
+    };
+
+    fsBtn?.addEventListener('click', () => {
+      const el = document.getElementById('calc-workspace-stage') || document.getElementById('calc-canvas-box');
+      if (!document.fullscreenElement && el) el.requestFullscreen().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsStatus();
+      setTimeout(renderAll, 50);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Reset button
+    document.getElementById('btn-reset')?.addEventListener('click', () => {
+      state.mode = 'm1';
+      state.unit = 'cm';
+      state.m1W = 3000;
+      state.m1H = 2000;
+      state.m1Ppi = 300;
+      state.m1Lock = false;
+      state.m1Ratio = 1.5;
+      state.m2Wmm = 210;
+      state.m2Hmm = 297;
+      state.m2BleedMm = 0;
+      state.m2Ppi = 300;
+      state.m3PxW = 3000;
+      state.m3PxH = 2000;
+      state.m3PrWmm = 300;
+      state.m3PrHmm = 200;
+      state.m3Place = 'fit';
+
+      if (inM1W) inM1W.value = '3000';
+      if (inM1H) inM1H.value = '2000';
+      if (inM1Ppi) inM1Ppi.value = '300';
+      if (chkLock) chkLock.checked = false;
+      if (tab1 && tab2 && tab3) setActiveTab(tab1, [tab2, tab3]);
+      renderAll();
+    });
+
+    renderAll();
+  }
+
+  // Initialize
+  initApp();
+  document.addEventListener('astro:page-load', initApp);
+</script>
+
+<style is:global>
+  #calc-workspace-stage:fullscreen {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    background-color: #ffffff;
+    overflow-y: auto;
+    padding: 1.5rem;
+    box-sizing: border-box;
+  }
+  :global(.dark) #calc-workspace-stage:fullscreen {
+    background-color: #0f172a;
+  }
+  #calc-workspace-stage:fullscreen svg:not(#calc-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    flex-shrink: 0 !important;
+  }
+  #calc-workspace-stage:fullscreen #calc-canvas-box {
+    flex: 1 1 auto;
+    min-height: 340px;
+  }
+</style>

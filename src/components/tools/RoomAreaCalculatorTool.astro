@@ -1,0 +1,805 @@
+---
+// SizeVera — Room Area Calculator Component (Tool 24)
+// Authoritative visual reference: sizevera_room_area_calculator.html
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Room Area Calculator Workspace"
+    id="room-area-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col shadow-xs"
+  >
+    <!-- Top Mode Tabs + Output Area Unit Bar -->
+    <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex flex-wrap items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1 gap-1" role="tablist" aria-label="Calculator modes">
+        <button id="tab-rect" type="button" role="tab" aria-selected="true" class="room-mode-tab px-3 py-1 rounded bg-blue-600 text-white text-xs font-semibold shadow-xs transition">Rectangle / Square</button>
+        <button id="tab-lshape" type="button" role="tab" aria-selected="false" class="room-mode-tab px-3 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">L-Shaped Room</button>
+        <button id="tab-combined" type="button" role="tab" aria-selected="false" class="room-mode-tab px-3 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">Combined Areas</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Area Unit</span>
+        <div class="inline-flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1 gap-1" role="group" aria-label="Output area units">
+          <button type="button" data-aunit="sq_m" class="room-aunit-btn px-2.5 py-0.5 rounded bg-blue-600 text-white text-xs font-semibold shadow-xs transition">m²</button>
+          <button type="button" data-aunit="sq_ft" class="room-aunit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">ft²</button>
+          <button type="button" data-aunit="sq_yd" class="room-aunit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">yd²</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace Columns -->
+    <div class="flex flex-col lg:flex-row">
+      <!-- Left Control Panel (336px wide on desktop) -->
+      <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+        <!-- Linear Measurement Units -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Input Units</span>
+          <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-1 gap-0.5" role="group">
+            <button type="button" data-lunit="cm" class="room-lunit-btn px-2 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white">cm</button>
+            <button type="button" data-lunit="m" class="room-lunit-btn px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-semibold shadow-xs">m</button>
+            <button type="button" data-lunit="in" class="room-lunit-btn px-2 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white">in</button>
+            <button type="button" data-lunit="ft" class="room-lunit-btn px-2 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white">ft</button>
+            <button type="button" data-lunit="yd" class="room-lunit-btn px-2 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white">yd</button>
+          </div>
+        </div>
+
+        <!-- MODE 1: RECTANGLE / SQUARE CONTROLS -->
+        <div id="controls-rect" class="flex flex-col gap-4">
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2.5">
+            <label class="flex flex-col gap-1">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Room Name</span>
+              <input id="in-rect-name" type="text" value="Living Room" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Width (<span class="lunit-lbl">m</span>)</span>
+                <input id="in-rect-w" type="number" min="0.1" step="0.1" value="4" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Length (<span class="lunit-lbl">m</span>)</span>
+                <input id="in-rect-l" type="number" min="0.1" step="0.1" value="5" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+              </label>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer pt-1">
+              <input id="chk-square" type="checkbox" class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+              <span>Square Mode (sync width &amp; length)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- MODE 2: L-SHAPED ROOM CONTROLS -->
+        <div id="controls-lshape" class="hidden flex-col gap-4">
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2.5">
+            <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Overall Rectangle (<span class="lunit-lbl">m</span>)</span>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Overall Width</span>
+                <input id="in-l-ow" type="number" min="0.2" step="0.5" value="6" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Overall Length</span>
+                <input id="in-l-ol" type="number" min="0.2" step="0.5" value="5" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+              </label>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2.5">
+            <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Cutout Corner (<span class="lunit-lbl">m</span>)</span>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Cutout Width</span>
+                <input id="in-l-cw" type="number" min="0.1" step="0.5" value="2" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Cutout Length</span>
+                <input id="in-l-cl" type="number" min="0.1" step="0.5" value="2" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-1 pt-1">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Cutout Corner Position</span>
+              <select id="in-l-corner" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+                <option value="top-right" selected>Top-Right Corner</option>
+                <option value="top-left">Top-Left Corner</option>
+                <option value="bottom-right">Bottom-Right Corner</option>
+                <option value="bottom-left">Bottom-Left Corner</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="l-error-msg" class="hidden text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900/50"></div>
+        </div>
+
+        <!-- MODE 3: COMBINED AREAS CONTROLS -->
+        <div id="controls-combined" class="hidden flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Room Sections</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-add-section" type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">+ Add</button>
+              <span>|</span>
+              <button id="btn-deduct-section" type="button" class="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline">- Deduct</button>
+            </div>
+          </div>
+
+          <div id="combined-sections-list" class="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1"></div>
+          <div id="comb-error-msg" class="hidden text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900/50"></div>
+        </div>
+
+        <!-- Flooring Estimator -->
+        <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Flooring &amp; Materials Estimator</span>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Waste Margin</span>
+              <select id="in-waste-pct" class="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                <option value="5">5% (Simple)</option>
+                <option value="10" selected>10% (Standard)</option>
+                <option value="15">15% (Diagonal/L-shape)</option>
+                <option value="20">20% (Complex)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Pack Coverage</span>
+              <div class="flex items-center gap-1">
+                <input id="in-pack-cov" type="number" step="0.1" value="1.8" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100">
+                <span class="text-[11px] text-slate-500 aunit-lbl">m²</span>
+              </div>
+            </label>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-200 dark:border-slate-700">
+            <span class="text-slate-600 dark:text-slate-400">Packs needed:</span>
+            <span id="stat-packs-needed" class="font-mono font-bold text-blue-600 dark:text-blue-400">13 packs</span>
+          </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+          <button id="btn-reset-calc" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:white text-xs font-medium transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset Calculator</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Visualization & Results Area -->
+      <div class="order-1 lg:order-2 flex-1 flex flex-col bg-white dark:bg-slate-900 min-w-0" id="room-workspace-stage">
+        <!-- Visualization Toolbar -->
+        <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-2.5 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <span id="panel-quick-summary" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+              Net Area: 20.00 m² (215.28 ft²)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input id="chk-grid" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+              <span>Grid</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input id="chk-dims" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+              <span>Dimensions</span>
+            </label>
+            <button id="room-btn-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shrink-0">
+              <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+              </svg>
+              <span class="fs-btn-text">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SVG Visualizer Canvas -->
+        <div class="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="canvas-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Dimensioned Floor Plan Diagram</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Scale drawing</span>
+          </div>
+
+          <div id="vis-canvas-container" class="w-full h-[270px] sm:h-[330px] lg:h-[380px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center justify-center overflow-hidden p-4 select-none relative">
+            <svg id="room-svg" viewBox="0 0 800 380" class="w-full h-full" aria-label="Dimensioned Room Plan"></svg>
+          </div>
+        </div>
+
+        <!-- Area Results Summary Cards -->
+        <div class="p-6 flex flex-col gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Net Floor Area</span>
+              <span id="res-net-area" class="font-mono text-base font-bold text-blue-600 dark:text-blue-400">20.00 m²</span>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Perimeter</span>
+              <span id="res-perimeter" class="font-mono text-base font-bold text-slate-900 dark:text-slate-100">18.00 m</span>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">With Waste (<span id="res-waste-label">10%</span>)</span>
+              <span id="res-area-waste" class="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400">22.00 m²</span>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Secondary Unit</span>
+              <span id="res-sec-area" class="font-mono text-base font-bold text-slate-900 dark:text-slate-100">215.28 ft²</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Usage Instructions -->
+  <section aria-label="How to use the Room Area Calculator" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Select room geometry</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Choose simple Rectangle/Square, L-Shaped with cutout corner, or Combined multi-section layout.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Enter measured dimensions</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Input dimensions in meters, centimeters, feet, inches, or yards with instant unit conversion.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Calculate materials &amp; packs</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Apply a 5–20% wastage allowance to determine the exact number of flooring boxes or paint cans needed.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import {
+    calculateRectangleRoom,
+    calculateLShapedRoom,
+    calculateCombinedRoom,
+    calculateMaterialEstimate,
+    convertArea,
+    convertLength,
+    type RoomUnit,
+    type AreaUnit,
+    type RoomSection,
+    type CornerPosition
+  } from '../../core/geometry/roomAreaGeometry';
+
+  function initRoomCalculator() {
+    const rootEl = document.getElementById('room-area-root') as HTMLElement | null;
+    if (!rootEl) return;
+    const root: HTMLElement = rootEl;
+
+    const state = {
+      mode: 'rect' as 'rect' | 'lshape' | 'combined',
+      lunit: 'm' as RoomUnit,
+      aunit: 'sq_m' as AreaUnit,
+      rect: { name: 'Living Room', w: 4, l: 5, square: false },
+      lshape: { ow: 6, ol: 5, cw: 2, cl: 2, corner: 'top-right' as CornerPosition },
+      combined: [
+        { id: 'sec-1', name: 'Main Area', type: 'add', shape: 'rectangle', dim1: 5, dim2: 4, unit: 'm' },
+        { id: 'sec-2', name: 'Alcove', type: 'add', shape: 'rectangle', dim1: 2, dim2: 1.5, unit: 'm' },
+        { id: 'sec-3', name: 'Chimney / Column', type: 'subtract', shape: 'rectangle', dim1: 1, dim2: 0.5, unit: 'm' }
+      ] as RoomSection[],
+      nextSecId: 4,
+      wastePct: 10,
+      packCov: 1.8,
+      showGrid: true,
+      showDims: true
+    };
+
+    function updateUnitLabels() {
+      root.querySelectorAll('.lunit-lbl').forEach(el => {
+        el.textContent = state.lunit;
+      });
+      root.querySelectorAll('.aunit-lbl').forEach(el => {
+        el.textContent = state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²');
+      });
+    }
+
+    function renderCombinedSections() {
+      const container = root.querySelector('#combined-sections-list');
+      if (!container) return;
+
+      container.innerHTML = state.combined.map(s => {
+        const isAdd = s.type === 'add';
+        return `
+          <div data-sec-id="${s.id}" class="border rounded-lg p-2.5 flex flex-col gap-1.5 ${isAdd ? 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40' : 'border-amber-200 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20'}">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="text-xs font-bold ${isAdd ? 'text-blue-600' : 'text-amber-600'}">${isAdd ? '+ ADD' : '- DEDUCT'}</span>
+                <input type="text" data-sec-name="${s.id}" value="${s.name}" class="w-full text-xs font-semibold bg-transparent border-0 text-slate-800 dark:text-slate-200 p-0 outline-hidden">
+              </div>
+              <button type="button" data-sec-del="${s.id}" class="text-slate-400 hover:text-rose-600 text-xs px-1">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+              <label class="flex items-center gap-1">
+                <span class="text-[11px] text-slate-500">${s.shape === 'circle' ? 'Dia:' : 'W:'}</span>
+                <input type="number" step="0.5" data-sec-d1="${s.id}" value="${s.dim1}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs">
+                <span class="text-[11px] text-slate-500">${state.lunit}</span>
+              </label>
+              ${s.shape !== 'circle' ? `
+                <label class="flex items-center gap-1">
+                  <span class="text-[11px] text-slate-500">L:</span>
+                  <input type="number" step="0.5" data-sec-d2="${s.id}" value="${s.dim2 || 0}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs">
+                  <span class="text-[11px] text-slate-500">${state.lunit}</span>
+                </label>
+              ` : `<span></span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll<HTMLInputElement>('[data-sec-name]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const s = state.combined.find(x => x.id === inp.dataset.secName);
+          if (s) { s.name = inp.value; renderSvg(); }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-sec-d1]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const s = state.combined.find(x => x.id === inp.dataset.secD1);
+          if (s) { s.dim1 = Math.max(0.1, parseFloat(inp.value) || 0); render(); }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-sec-d2]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const s = state.combined.find(x => x.id === inp.dataset.secD2);
+          if (s) { s.dim2 = Math.max(0.1, parseFloat(inp.value) || 0); render(); }
+        });
+      });
+
+      container.querySelectorAll<HTMLButtonElement>('[data-sec-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.combined.length <= 1) return;
+          state.combined = state.combined.filter(x => x.id !== btn.dataset.secDel);
+          render();
+        });
+      });
+    }
+
+    function renderSvg() {
+      const svg = root.querySelector('#room-svg') as SVGSVGElement | null;
+      const lErr = root.querySelector('#l-error-msg');
+      const combErr = root.querySelector('#comb-error-msg');
+      const quickSummary = root.querySelector('#panel-quick-summary');
+      const resNet = root.querySelector('#res-net-area');
+      const resPerim = root.querySelector('#res-perimeter');
+      const resWaste = root.querySelector('#res-area-waste');
+      const resSec = root.querySelector('#res-sec-area');
+      const packsEl = root.querySelector('#stat-packs-needed');
+      const wasteLbl = root.querySelector('#res-waste-label');
+      if (!svg || !quickSummary || !resNet || !resPerim || !resWaste || !resSec || !packsEl) return;
+
+      if (wasteLbl) wasteLbl.textContent = `${state.wastePct}%`;
+
+      const svgW = 800;
+      const svgH = 380;
+      let markup = '';
+      let netM2 = 0;
+      let perimM = 0;
+      let isValid = true;
+
+      if (state.mode === 'rect') {
+        lErr?.classList.add('hidden');
+        combErr?.classList.add('hidden');
+
+        const safeW = Math.max(0.1, state.rect.w);
+        const safeL = Math.max(0.1, state.rect.l);
+        const res = calculateRectangleRoom(safeW, safeL, state.lunit);
+        netM2 = res.areaM2;
+        perimM = res.perimeterM;
+
+        const pad = 44;
+        const scale = Math.min((svgW - 2 * pad) / res.widthM, (svgH - 2 * pad) / res.lengthM);
+        const pixW = res.widthM * scale;
+        const pixH = res.lengthM * scale;
+        const rx = (svgW - pixW) / 2;
+        const ry = (svgH - pixH) / 2;
+
+        if (state.showGrid) {
+          markup += `<defs>
+            <pattern id="room-grid-pat" width="${scale * 0.5}" height="${scale * 0.5}" patternUnits="userSpaceOnUse">
+              <path d="M ${scale * 0.5} 0 L 0 0 0 ${scale * 0.5}" fill="none" stroke="rgba(226, 232, 240, 0.6)" stroke-width="0.8"/>
+            </pattern>
+          </defs>
+          <rect x="${rx}" y="${ry}" width="${pixW}" height="${pixH}" fill="url(#room-grid-pat)" />`;
+        }
+
+        markup += `
+          <rect x="${rx}" y="${ry}" width="${pixW}" height="${pixH}" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="2.5" rx="3"/>
+          <text x="${rx + pixW / 2}" y="${ry + pixH / 2 - 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">${state.rect.name || 'Room'}</text>
+          <text x="${rx + pixW / 2}" y="${ry + pixH / 2 + 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#2563EB" font-weight="600">${convertArea(netM2, state.aunit).toFixed(2)} ${state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²')}</text>
+        `;
+
+        if (state.showDims) {
+          markup += `
+            <text x="${rx + pixW / 2}" y="${ry - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${safeW} ${state.lunit}</text>
+            <text x="${rx - 12}" y="${ry + pixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${safeL} ${state.lunit}</text>
+          `;
+        }
+      } else if (state.mode === 'lshape') {
+        combErr?.classList.add('hidden');
+        const res = calculateLShapedRoom(state.lshape.ow, state.lshape.ol, state.lshape.cw, state.lshape.cl, state.lshape.corner, state.lunit);
+
+        if (!res.isValid) {
+          isValid = false;
+          if (lErr) {
+            lErr.textContent = res.validationError || 'Cutout must be strictly smaller than outer room dimensions.';
+            lErr.classList.remove('hidden');
+          }
+          svg.innerHTML = `
+            <text x="${svgW / 2}" y="${svgH / 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#EF4444">
+              Invalid cutout dimensions: Cutout (${state.lshape.cw}×${state.lshape.cl} ${state.lunit}) must be smaller than outer room (${state.lshape.ow}×${state.lshape.ol} ${state.lunit}).
+            </text>
+          `;
+          return;
+        } else {
+          lErr?.classList.add('hidden');
+          netM2 = res.netAreaM2;
+          perimM = res.perimeterM;
+
+          const pad = 44;
+          const scale = Math.min((svgW - 2 * pad) / res.outerWidthM, (svgH - 2 * pad) / res.outerLengthM);
+          const pixOW = res.outerWidthM * scale;
+          const pixOL = res.outerLengthM * scale;
+          const pixCW = res.cutoutWidthM * scale;
+          const pixCL = res.cutoutLengthM * scale;
+          const rx = (svgW - pixOW) / 2;
+          const ry = (svgH - pixOL) / 2;
+
+          let pathD = '';
+          let cutoutX = 0;
+          let cutoutY = 0;
+          if (state.lshape.corner === 'top-right') {
+            pathD = `M ${rx} ${ry} L ${rx + pixOW - pixCW} ${ry} L ${rx + pixOW - pixCW} ${ry + pixCL} L ${rx + pixOW} ${ry + pixCL} L ${rx + pixOW} ${ry + pixOL} L ${rx} ${ry + pixOL} Z`;
+            cutoutX = rx + pixOW - pixCW;
+            cutoutY = ry;
+          } else if (state.lshape.corner === 'top-left') {
+            pathD = `M ${rx + pixCW} ${ry} L ${rx + pixOW} ${ry} L ${rx + pixOW} ${ry + pixOL} L ${rx} ${ry + pixOL} L ${rx} ${ry + pixCL} L ${rx + pixCW} ${ry + pixCL} Z`;
+            cutoutX = rx;
+            cutoutY = ry;
+          } else if (state.lshape.corner === 'bottom-right') {
+            pathD = `M ${rx} ${ry} L ${rx + pixOW} ${ry} L ${rx + pixOW} ${ry + pixOL - pixCL} L ${rx + pixOW - pixCW} ${ry + pixOL - pixCL} L ${rx + pixOW - pixCW} ${ry + pixOL} L ${rx} ${ry + pixOL} Z`;
+            cutoutX = rx + pixOW - pixCW;
+            cutoutY = ry + pixOL - pixCL;
+          } else {
+            pathD = `M ${rx} ${ry} L ${rx + pixOW} ${ry} L ${rx + pixOW} ${ry + pixOL} L ${rx + pixCW} ${ry + pixOL} L ${rx + pixCW} ${ry + pixOL - pixCL} L ${rx} ${ry + pixOL - pixCL} Z`;
+            cutoutX = rx;
+            cutoutY = ry + pixOL - pixCL;
+          }
+
+          if (state.showGrid) {
+            markup += `<defs>
+              <pattern id="l-grid-pat" width="${scale * 0.5}" height="${scale * 0.5}" patternUnits="userSpaceOnUse">
+                <path d="M ${scale * 0.5} 0 L 0 0 0 ${scale * 0.5}" fill="none" stroke="rgba(226, 232, 240, 0.6)" stroke-width="0.8"/>
+              </pattern>
+            </defs>
+            <path d="${pathD}" fill="url(#l-grid-pat)" />`;
+          }
+
+          markup += `
+            <path d="${pathD}" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Cutout indicator -->
+            <rect x="${cutoutX}" y="${cutoutY}" width="${pixCW}" height="${pixCL}" fill="rgba(239, 68, 68, 0.06)" stroke="#EF4444" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <text x="${cutoutX + pixCW / 2}" y="${cutoutY + pixCL / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#EF4444">Cutout (${state.lshape.cw}×${state.lshape.cl})</text>
+            <!-- Center Room Label -->
+            <text x="${rx + pixOW * 0.4}" y="${ry + pixOL * 0.55}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0F172A">L-Shaped Room</text>
+            <text x="${rx + pixOW * 0.4}" y="${ry + pixOL * 0.55 + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#2563EB" font-weight="600">${convertArea(netM2, state.aunit).toFixed(2)} ${state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²')}</text>
+          `;
+
+          if (state.showDims) {
+            markup += `
+              <text x="${rx + pixOW / 2}" y="${ry - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${state.lshape.ow} ${state.lunit}</text>
+              <text x="${rx - 10}" y="${ry + pixOL / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${state.lshape.ol} ${state.lunit}</text>
+            `;
+          }
+        }
+      } else {
+        // Combined mode
+        lErr?.classList.add('hidden');
+        state.combined.forEach(s => s.unit = state.lunit);
+        const res = calculateCombinedRoom(state.combined);
+
+        if (!res.isValid) {
+          isValid = false;
+          if (combErr) {
+            combErr.textContent = res.validationError || 'Total deductions exceed added room area.';
+            combErr.classList.remove('hidden');
+          }
+          svg.innerHTML = `
+            <text x="${svgW / 2}" y="${svgH / 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#EF4444">
+              Deductions exceed added area! Add more room sections.
+            </text>
+          `;
+          return;
+        } else {
+          combErr?.classList.add('hidden');
+          netM2 = res.netAreaM2;
+          perimM = 0; // approximate in multi-section
+
+          // Render composite layout blocks
+          const pad = 40;
+          markup += `
+            <rect x="180" y="60" width="440" height="260" fill="rgba(37, 99, 235, 0.06)" stroke="#2563EB" stroke-width="2" rx="4"/>
+            <text x="400" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Combined Room Area</text>
+            <text x="400" y="186" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="bold" fill="#2563EB">${convertArea(netM2, state.aunit).toFixed(2)} ${state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²')}</text>
+            <text x="400" y="215" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748B">${state.combined.length} section(s): ${res.grossAddedAreaM2.toFixed(2)} m² gross - ${res.totalDeductionsM2.toFixed(2)} m² deductions</text>
+          `;
+        }
+      }
+
+      svg.innerHTML = markup;
+
+      // Update statistics
+      const areaUnitLabel = state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²');
+      const dispNetArea = convertArea(netM2, state.aunit);
+      const dispSecArea = convertArea(netM2, state.aunit === 'sq_ft' ? 'sq_m' : 'sq_ft');
+      const secLabel = state.aunit === 'sq_ft' ? 'm²' : 'ft²';
+
+      const safePackCov = Math.max(0.01, state.packCov);
+      const mat = calculateMaterialEstimate(netM2, state.wastePct, safePackCov);
+      const dispWasteArea = convertArea(mat.totalAreaWithWasteM2, state.aunit);
+
+      quickSummary.textContent = `Net Area: ${dispNetArea.toFixed(2)} ${areaUnitLabel} (${dispSecArea.toFixed(2)} ${secLabel})`;
+      resNet.textContent = `${dispNetArea.toFixed(2)} ${areaUnitLabel}`;
+      resPerim.textContent = perimM > 0 ? `${perimM.toFixed(2)} m` : 'N/A';
+      resWaste.textContent = `${dispWasteArea.toFixed(2)} ${areaUnitLabel}`;
+      resSec.textContent = `${dispSecArea.toFixed(2)} ${secLabel}`;
+      packsEl.textContent = `${mat.packsNeeded} packs`;
+    }
+
+    function render() {
+      if (state.mode === 'combined') {
+        renderCombinedSections();
+      }
+      renderSvg();
+    }
+
+    // Mode switching
+    root.querySelectorAll('.room-mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const id = tab.id;
+        if (id === 'tab-rect') state.mode = 'rect';
+        else if (id === 'tab-lshape') state.mode = 'lshape';
+        else if (id === 'tab-combined') state.mode = 'combined';
+
+        root.querySelectorAll('.room-mode-tab').forEach(t => {
+          t.classList.remove('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+          t.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        tab.classList.add('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+        tab.classList.remove('text-slate-600', 'dark:text-slate-300');
+
+        root.querySelector('#controls-rect')?.classList.toggle('hidden', state.mode !== 'rect');
+        root.querySelector('#controls-lshape')?.classList.toggle('hidden', state.mode !== 'lshape');
+        root.querySelector('#controls-combined')?.classList.toggle('hidden', state.mode !== 'combined');
+
+        render();
+      });
+    });
+
+    // Area units
+    root.querySelectorAll('.room-aunit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const au = (btn as HTMLElement).dataset.aunit as AreaUnit;
+        if (!au || au === state.aunit) return;
+        state.aunit = au;
+        root.querySelectorAll('.room-aunit-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        updateUnitLabels();
+        renderSvg();
+      });
+    });
+
+    // Linear units
+    root.querySelectorAll('.room-lunit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lu = (btn as HTMLElement).dataset.lunit as RoomUnit;
+        if (!lu || lu === state.lunit) return;
+        state.lunit = lu;
+        root.querySelectorAll('.room-lunit-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        updateUnitLabels();
+        render();
+      });
+    });
+
+    // Rectangle inputs
+    root.querySelector('#in-rect-w')?.addEventListener('input', (e) => {
+      state.rect.w = Math.max(0.01, parseFloat((e.target as HTMLInputElement).value) || 0);
+      if (state.rect.square) {
+        state.rect.l = state.rect.w;
+        const lInp = root.querySelector('#in-rect-l') as HTMLInputElement | null;
+        if (lInp) lInp.value = String(state.rect.l);
+      }
+      renderSvg();
+    });
+    root.querySelector('#in-rect-l')?.addEventListener('input', (e) => {
+      state.rect.l = Math.max(0.01, parseFloat((e.target as HTMLInputElement).value) || 0);
+      if (state.rect.square) {
+        state.rect.w = state.rect.l;
+        const wInp = root.querySelector('#in-rect-w') as HTMLInputElement | null;
+        if (wInp) wInp.value = String(state.rect.w);
+      }
+      renderSvg();
+    });
+    root.querySelector('#in-rect-name')?.addEventListener('input', (e) => {
+      state.rect.name = (e.target as HTMLInputElement).value || 'Room';
+      renderSvg();
+    });
+    root.querySelector('#chk-square')?.addEventListener('change', (e) => {
+      state.rect.square = (e.target as HTMLInputElement).checked;
+      if (state.rect.square) {
+        state.rect.l = state.rect.w;
+        const lInp = root.querySelector('#in-rect-l') as HTMLInputElement | null;
+        if (lInp) lInp.value = String(state.rect.l);
+        renderSvg();
+      }
+    });
+
+    // L-shaped inputs
+    root.querySelector('#in-l-ow')?.addEventListener('input', (e) => {
+      state.lshape.ow = Math.max(0.01, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-l-ol')?.addEventListener('input', (e) => {
+      state.lshape.ol = Math.max(0.01, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-l-cw')?.addEventListener('input', (e) => {
+      state.lshape.cw = Math.max(0.01, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-l-cl')?.addEventListener('input', (e) => {
+      state.lshape.cl = Math.max(0.01, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-l-corner')?.addEventListener('change', (e) => {
+      state.lshape.corner = (e.target as HTMLSelectElement).value as CornerPosition;
+      renderSvg();
+    });
+
+    // Add/deduct sections
+    root.querySelector('#btn-add-section')?.addEventListener('click', () => {
+      state.combined.push({
+        id: `sec-${state.nextSecId++}`,
+        name: `Section ${state.combined.length + 1}`,
+        type: 'add',
+        shape: 'rectangle',
+        dim1: 3,
+        dim2: 2.5,
+        unit: state.lunit
+      });
+      render();
+    });
+    root.querySelector('#btn-deduct-section')?.addEventListener('click', () => {
+      state.combined.push({
+        id: `sec-${state.nextSecId++}`,
+        name: `Cutout ${state.combined.length + 1}`,
+        type: 'subtract',
+        shape: 'rectangle',
+        dim1: 1,
+        dim2: 1,
+        unit: state.lunit
+      });
+      render();
+    });
+
+    // Waste & pack
+    root.querySelector('#in-waste-pct')?.addEventListener('change', (e) => {
+      state.wastePct = parseFloat((e.target as HTMLSelectElement).value) || 10;
+      renderSvg();
+    });
+    root.querySelector('#in-pack-cov')?.addEventListener('input', (e) => {
+      state.packCov = Math.max(0.01, parseFloat((e.target as HTMLInputElement).value) || 1.8);
+      renderSvg();
+    });
+
+    // Fullscreen Handling
+    const fsBtn = root.querySelector('#room-btn-fullscreen');
+    const stage = root.querySelector('#room-workspace-stage') as HTMLElement | null;
+
+    function updateFsBtn() {
+      const isFs = !!document.fullscreenElement;
+      const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+      const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+      const text = fsBtn?.querySelector('.fs-btn-text');
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (text) text.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      renderSvg();
+    }
+
+    fsBtn?.addEventListener('click', () => {
+      if (!stage) return;
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsBtn();
+    });
+
+    // Reset
+    root.querySelector('#btn-reset-calc')?.addEventListener('click', () => {
+      state.mode = 'rect';
+      state.lunit = 'm';
+      state.aunit = 'sq_m';
+      state.rect = { name: 'Living Room', w: 4, l: 5, square: false };
+      state.lshape = { ow: 6, ol: 5, cw: 2, cl: 2, corner: 'top-right' };
+      state.wastePct = 10;
+      state.packCov = 1.8;
+      updateUnitLabels();
+      render();
+    });
+
+    // Checkboxes
+    root.querySelector('#chk-grid')?.addEventListener('change', (e) => {
+      state.showGrid = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+    root.querySelector('#chk-dims')?.addEventListener('change', (e) => {
+      state.showDims = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+
+    // Init
+    updateUnitLabels();
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRoomCalculator);
+  } else {
+    initRoomCalculator();
+  }
+  document.addEventListener('astro:page-load', initRoomCalculator);
+</script>
+
+<style is:global>
+  #room-workspace-stage:fullscreen {
+    background-color: #ffffff !important;
+    padding: 1.5rem !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+  .dark #room-workspace-stage:fullscreen {
+    background-color: #0f172a !important;
+  }
+  :fullscreen #room-workspace-stage svg:not(#room-svg) {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+  }
+  #room-workspace-stage:fullscreen #vis-canvas-container {
+    height: calc(100vh - 240px) !important;
+    min-height: 480px !important;
+  }
+</style>

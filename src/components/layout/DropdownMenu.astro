@@ -1,0 +1,59 @@
+---
+import NavItemTool from './NavItemTool.astro';
+import type { DropdownSection } from '../../data/navigation';
+
+interface Props {
+  id: string;
+  sections: DropdownSection[];
+  columns?: 2 | 3;
+  pointerLeftPercent?: string;
+}
+
+const {
+  id,
+  sections,
+  columns = 2,
+  pointerLeftPercent = "50%"
+} = Astro.props;
+
+const colWidthClass = columns === 3
+  ? "w-[680px]"
+  : "w-[480px]";
+
+const gridColsClass = columns === 3
+  ? "grid-cols-3"
+  : "grid-cols-2";
+---
+
+<div
+  id={id}
+  class="dropdown-panel hidden absolute top-full pt-2 z-50 transition-all"
+  role="region"
+>
+  <!-- Card Container -->
+  <div class={`relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl p-6 ${colWidthClass}`}>
+
+    <!-- Triangular Pointer -->
+    <div
+      class="absolute -top-2 w-4 h-4 bg-white dark:bg-slate-900 border-t border-l border-slate-200/90 dark:border-slate-800 transform rotate-45 pointer-events-none"
+      style={`left: ${pointerLeftPercent}; transform: translateX(-50%) rotate(45deg);`}
+    ></div>
+
+    <!-- Multi-Column Tool Groups -->
+    <div class={`grid ${gridColsClass} gap-6`}>
+      {sections.map((sec) => (
+        <div class="space-y-1.5">
+          <h4 class="text-[11px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase px-2.5 pb-1">
+            {sec.title}
+          </h4>
+          <div class="flex flex-col space-y-0.5">
+            {sec.tools.map((tool) => (
+              <NavItemTool tool={tool} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</div>

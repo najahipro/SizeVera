@@ -1,0 +1,1219 @@
+---
+// Dedicated Online Ruler component matching exact visual layout and controls
+---
+
+<div id="ruler-tool-root" class="w-full min-w-0 max-w-6xl mx-auto space-y-6">
+
+  <!-- DEDICATED WORKSPACE CONTAINER FOR FULLSCREEN (BUG-001, BUG-008) -->
+  <div id="ruler-workspace-stage" class="ruler-workspace-stage w-full min-w-0 space-y-4">
+
+    <!-- TOP CONTROLS BAR -->
+    <div id="ruler-toolbar" class="ruler-toolbar flex flex-wrap items-center justify-between gap-3 text-xs">
+
+      <!-- Left: Units Segmented Button (Centimeters & mm | Inches (1/16") | Dual scale) -->
+      <div class="inline-flex max-w-full overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5 shadow-2xs gap-0.5">
+        <button
+          type="button"
+          id="btn-unit-cm"
+          class="unit-btn h-7 px-3 rounded-md font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs"
+          data-unit="cm"
+        >
+          Centimeters & mm
+        </button>
+        <button
+          type="button"
+          id="btn-unit-in"
+          class="unit-btn h-7 px-3 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+          data-unit="in"
+        >
+          Inches (1/16")
+        </button>
+        <button
+          type="button"
+          id="btn-unit-dual"
+          class="unit-btn h-7 px-3 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+          data-unit="dual"
+        >
+          Dual scale
+        </button>
+      </div>
+
+      <!-- Center: Calibration Status & Calibration Trigger -->
+      <div class="flex items-center gap-2">
+        <span
+          id="calibration-status-badge"
+          class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-medium text-xs whitespace-nowrap"
+        >
+          <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+          <span id="calibration-status-label">96.0 PPI</span>
+        </span>
+        <button
+          type="button"
+          id="btn-open-calibration"
+          class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium shadow-2xs transition text-xs whitespace-nowrap"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M2.628 1.601C5.028 1.206 7.49 1 10 1s4.973.206 7.372.601a.75.75 0 01.628.74v2.288a2.25 2.25 0 01-.659 1.59l-4.682 4.683a2.25 2.25 0 00-.659 1.59v3.037c0 .684-.31 1.33-.844 1.757l-1.937 1.55A.75.75 0 018 18.25v-5.757a2.25 2.25 0 00-.659-1.591L2.659 6.22A2.25 2.25 0 012 4.629V2.34a.75.75 0 01.628-.74z" clip-rule="evenodd" />
+          </svg>
+          <span>Calibrate</span>
+        </button>
+      </div>
+
+      <!-- Right: Orientation & Utility Controls -->
+      <div class="flex max-w-full flex-wrap items-center gap-2">
+
+        <!-- Orientation Toggle (Horizontal / Vertical) -->
+        <div class="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5 shadow-2xs gap-0.5">
+          <button
+            type="button"
+            id="btn-orient-horizontal"
+            class="orient-btn h-7 px-2.5 rounded-md font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs inline-flex items-center gap-1 text-xs"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M2 10a.75.75 0 01.75-.75h12.59l-2.1-1.95a.75.75 0 111.02-1.1l3.5 3.25a.75.75 0 010 1.1l-3.5 3.25a.75.75 0 11-1.02-1.1l2.1-1.95H2.75A.75.75 0 012 10z" clip-rule="evenodd" />
+            </svg>
+            <span>Horizontal</span>
+          </button>
+          <button
+            type="button"
+            id="btn-orient-vertical"
+            class="orient-btn h-7 px-2.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1 text-xs"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 2a.75.75 0 01.75.75v12.59l1.95-2.1a.75.75 0 111.1 1.02l-3.25 3.5a.75.75 0 01-1.1 0l-3.25-3.5a.75.75 0 111.1-1.02l1.95 2.1V2.75A.75.75 0 0110 2z" clip-rule="evenodd" />
+            </svg>
+            <span>Vertical</span>
+          </button>
+        </div>
+
+        <!-- Reset Button (BUG-003) -->
+        <button
+          type="button"
+          id="btn-reset-ruler"
+          title="Reset measurement markers to default span"
+          aria-label="Reset measurement markers"
+          class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-xs"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.75a.75.75 0 00-.75.75v4.482a.75.75 0 001.5 0v-2.146l.462.461a7 7 0 1011.83-3.666.75.75 0 00-1.48.243zM4.688 8.576a5.5 5.5 0 019.201-2.466l.312.311H11.77a.75.75 0 000 1.5h4.48a.75.75 0 00.75-.75V2.689a.75.75 0 00-1.5 0v2.146l-.462-.461A7 7 0 103.208 8.04a.75.75 0 001.48-.243z" clip-rule="evenodd" />
+          </svg>
+          <span>Reset</span>
+        </button>
+
+        <!-- Fullscreen Toggle (BUG-001, BUG-008) -->
+        <button
+          type="button"
+          id="btn-fullscreen"
+          title="Toggle Fullscreen"
+          aria-label="Toggle Fullscreen"
+          class="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition inline-flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
+        >
+          <svg class="w-4 h-4 fullscreen-enter-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          <span class="fullscreen-exit-icon whitespace-nowrap">Exit Fullscreen</span>
+        </button>
+
+        <!-- Lock/Unlock Markers -->
+        <button
+          type="button"
+          id="btn-lock-markers"
+          title="Lock measurement markers"
+          aria-label="Lock or unlock measurement markers"
+          class="h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
+        >
+          <svg id="icon-unlocked" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke-width="2" />
+            <path d="M8 11V7a4 4 0 018 0" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <svg id="icon-locked" class="w-4 h-4 hidden text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke-width="2" />
+            <path d="M8 11V7a4 4 0 018 0v4" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- FULLSCREEN CONTENT WRAPPER -->
+    <div id="ruler-content-wrapper" class="ruler-content-wrapper w-full">
+      <!-- MAIN MEASUREMENT DISPLAY CARD & RULER WORKSPACE -->
+      <div id="ruler-measurement-card" class="ruler-measurement-card w-full min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-8 shadow-xs">
+
+        <!-- Measured Distance Readout & Copy Button -->
+        <div class="ruler-readout-row flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- Caliper icon -->
+            <div class="text-slate-400 shrink-0">
+              <svg class="w-5 h-5 shrink-0 icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="7" width="18" height="10" rx="2" stroke-width="2" />
+                <line x1="7" y1="7" x2="7" y2="11" stroke-width="2" />
+                <line x1="12" y1="7" x2="12" y2="10" stroke-width="1.5" />
+                <line x1="17" y1="7" x2="17" y2="11" stroke-width="2" />
+              </svg>
+            </div>
+
+            <!-- Real-time formatted measurement values -->
+            <div class="flex flex-wrap sm:flex-nowrap items-baseline gap-x-2 gap-y-1 font-mono text-xs sm:text-lg">
+              <span id="readout-mm" class="font-bold text-slate-900 dark:text-white">85.60 mm</span>
+              <span class="text-slate-300 dark:text-slate-600">|</span>
+              <span id="readout-cm" class="font-medium text-slate-600 dark:text-slate-300">8.56 cm</span>
+              <span class="text-slate-300 dark:text-slate-600">|</span>
+              <span id="readout-in" class="font-semibold text-blue-600 dark:text-blue-400">3.37 in (3 6/16")</span>
+            </div>
+          </div>
+
+          <!-- Exact Measurement Input -->
+          <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Exact measurement">
+            <label for="exact-measurement-value" class="sr-only">Exact measurement value</label>
+            <input
+              id="exact-measurement-value"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              value=""
+              placeholder="Exact"
+              class="h-8 w-[72px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-right font-mono text-xs text-slate-900 dark:text-white focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40"
+            />
+            <label for="exact-measurement-unit" class="sr-only">Exact measurement unit</label>
+            <select id="exact-measurement-unit" class="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 text-xs text-slate-700 dark:text-slate-200 focus:border-blue-600 focus:outline-none">
+              <option value="mm">mm</option>
+              <option value="cm">cm</option>
+              <option value="in">in</option>
+            </select>
+            <button id="btn-apply-exact-measurement" type="button" class="h-8 rounded-lg bg-blue-600 px-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition">Apply</button>
+          </div>
+
+          <!-- Copy Measurement Button -->
+          <button
+            type="button"
+            id="btn-copy-measurement"
+            class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs transition"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="9" y="9" width="13" height="13" rx="2" stroke-width="2" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke-width="2" />
+            </svg>
+            <span id="copy-btn-text">Copy</span>
+          </button>
+        </div>
+        <p id="exact-measurement-message" class="hidden -mt-6 mb-6 text-xs text-amber-700 dark:text-amber-300" role="status"></p>
+
+    <!-- RULER CANVAS VIEWPORT -->
+    <div id="ruler-viewport" class="relative w-full max-w-full overflow-hidden select-none touch-none min-h-[190px] flex items-center justify-center">
+
+      <!-- Ruler Graphic Container (SVG generated mathematically) -->
+      <div
+        id="ruler-container"
+        class="relative w-full max-w-full min-w-0 border border-slate-300 dark:border-slate-700 rounded-xl bg-gradient-to-b from-white to-slate-50/50 dark:from-slate-900 dark:to-slate-950 shadow-inner overflow-hidden"
+      >
+        <!-- Ruler SVG Scale -->
+        <svg id="ruler-svg" class="block w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Dynamically populated graduation lines and numbers -->
+        </svg>
+
+        <!-- Measurement Active Span Box -->
+        <div
+          id="marker-span-area"
+          class="absolute inset-y-0 bg-blue-500/10 dark:bg-blue-500/15 pointer-events-none transition-none"
+        >
+          <!-- Reference Card Outline (Visible only during calibration) -->
+          <div
+            id="calibration-ref-box"
+            class="hidden absolute inset-0 border-2 border-dashed border-blue-500 flex items-center justify-center"
+          >
+            <span class="text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-white/90 dark:bg-slate-900/90 px-2.5 py-1 rounded-md shadow-xs">
+              Standard ID Card (85.60 mm)
+            </span>
+          </div>
+        </div>
+
+        <!-- Left Draggable Marker -->
+        <div
+          id="marker-left"
+          class="ruler-marker absolute top-0 bottom-0 w-8 -translate-x-1/2 cursor-ew-resize z-20 flex flex-col items-center justify-between py-1 group focus:outline-none"
+          tabindex="0"
+          role="slider"
+          aria-label="Left measurement marker"
+        >
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
+          <div class="w-0.5 h-full bg-blue-600 group-hover:bg-blue-700"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
+        </div>
+
+        <!-- Right Draggable Marker -->
+        <div
+          id="marker-right"
+          class="ruler-marker absolute top-0 bottom-0 w-8 -translate-x-1/2 cursor-ew-resize z-20 flex flex-col items-center justify-between py-1 group focus:outline-none"
+          tabindex="0"
+          role="slider"
+          aria-label="Right measurement marker"
+        >
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
+          <div class="w-0.5 h-full bg-blue-600 group-hover:bg-blue-700"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+      <!-- LOWER MANUAL PPI BAR -->
+      <div class="ruler-ppi-bar mt-8 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <p class="fullscreen-hide text-center sm:text-left">
+          Place a standard credit card or ID against the screen markers to verify scale, or adjust screen PPI manually:
+        </p>
+
+        <div class="flex items-center gap-2 flex-shrink-0 sm:ml-auto">
+          <label for="input-ppi-value" class="font-medium text-slate-700 dark:text-slate-300">Screen PPI:</label>
+          <div class="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+            <button type="button" id="btn-ppi-minus" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">-</button>
+            <input
+              type="number"
+              id="input-ppi-value"
+              value="96"
+              min="30"
+              max="800"
+              step="0.5"
+              class="w-16 py-1 text-center font-bold text-slate-900 dark:text-white bg-transparent focus:outline-none"
+            />
+            <button type="button" id="btn-ppi-plus" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">+</button>
+          </div>
+          <button
+            type="button"
+            id="btn-apply-manual-ppi"
+            class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 shadow-2xs transition"
+          >
+            Apply
+          </button>
+        </div>
+      </div>
+      <p id="ppi-validation-message" class="hidden mt-2 text-xs text-amber-700 dark:text-amber-300" role="status"></p>
+
+    </div> <!-- end #ruler-measurement-card -->
+    </div> <!-- end #ruler-content-wrapper -->
+
+  </div> <!-- end #ruler-workspace-stage -->
+
+  <!-- 3 STEP INSTRUCTIONS CARD -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex items-start gap-3.5">
+      <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-blue-100 dark:border-blue-900/60">
+        1
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-slate-900 dark:text-white">Calibrate Screen</h4>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Match any standard bank card or ID to the on-screen card box to calibrate your monitor's pixel density for everyday reference and measurement.
+        </p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex items-start gap-3.5">
+      <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-blue-100 dark:border-blue-900/60">
+        2
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-slate-900 dark:text-white">Position Object</h4>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Hold coins, rings, bolts, or ID cards directly against your display glass along the millimeter or inch ruler graduations.
+        </p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex items-start gap-3.5">
+      <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-blue-100 dark:border-blue-900/60">
+        3
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-slate-900 dark:text-white">Read Measurement</h4>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Drag the left and right caliper markers to frame your object and copy precise millimeters, centimeters, and fractional 1/16" values.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALIBRATION MODAL DIALOG -->
+  <div
+    id="calibration-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="calibration-modal-title"
+  >
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5">
+
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="calibration-modal-title" class="text-base font-bold text-slate-900 dark:text-white">
+          Screen Size Calibration
+        </h3>
+        <button type="button" id="btn-close-modal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Screen density varies and browser zoom or display scaling may change it. Match a physical reference at 100% browser zoom. This calibration improves everyday reference scale; it cannot be guaranteed as laboratory-accurate.
+      </p>
+
+      <!-- Reference Selector -->
+      <div class="space-y-3">
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Select Calibration Method:</label>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button
+            type="button"
+            id="cal-method-card"
+            class="cal-method-btn p-3 rounded-xl border border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 text-left"
+          >
+            <div class="font-bold text-blue-700 dark:text-blue-300">Bank Card (ID-1)</div>
+            <div class="text-[11px] text-slate-500">85.60 mm width</div>
+          </button>
+
+          <button
+            type="button"
+            id="cal-method-ruler"
+            class="cal-method-btn p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left"
+          >
+            <div class="font-bold text-slate-800 dark:text-slate-200">Physical Ruler</div>
+            <div class="text-[11px] text-slate-500">Match 100 mm exactly</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Calibration Reference -->
+      <div class="space-y-2">
+        <div id="cal-card-reference" class="h-[230px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 overflow-hidden flex items-center justify-center p-3">
+          <div id="cal-bank-card-outline" class="relative flex shrink-0 items-center justify-center border-2 border-dashed border-[#394638] dark:border-[#D5A84B] bg-white/40 dark:bg-slate-900/40">
+            <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 bg-white/90 dark:bg-slate-900/90 px-2 py-1 rounded">85.60 × 53.98 mm</span>
+          </div>
+          <div id="cal-ruler-reference" class="hidden relative h-20 w-full max-w-[460px] border-y-2 border-[#394638] dark:border-[#D5A84B] flex items-center justify-end">
+            <span id="cal-ruler-line" class="absolute left-0 top-1/2 h-0 border-t-2 border-[#394638] dark:border-[#D5A84B]"></span>
+            <span class="absolute left-0 -translate-x-1/2 top-1/2 h-5 w-0.5 bg-[#394638] dark:bg-[#D5A84B]"></span>
+            <span class="absolute left-full -translate-x-1/2 top-1/2 h-5 w-0.5 bg-[#394638] dark:bg-[#D5A84B]"></span>
+            <span class="absolute left-1/2 -translate-x-1/2 -top-7 rounded bg-white px-2 py-0.5 text-xs font-bold text-slate-800 dark:bg-slate-900 dark:text-slate-100">100 mm</span>
+          </div>
+        </div>
+        <p id="cal-reference-fit-message" class="hidden text-xs text-amber-700 dark:text-amber-300">The reference may not fit this dialog. Use Physical Ruler calibration or increase the dialog viewport space without using browser zoom.</p>
+        <p id="cal-reference-instructions" class="text-xs text-slate-600 dark:text-slate-300">Hold a physical bank card behind or against the outline and adjust the slider until the edges match.</p>
+      </div>
+
+      <!-- Fine Adjustment Slider in Modal -->
+      <div class="space-y-2 pt-2">
+        <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400">
+          <span id="modal-reference-label">Reference Length on Screen:</span>
+          <span id="modal-card-px-readout" class="font-mono font-bold text-slate-900 dark:text-white">323.5 px (85.60 mm)</span>
+        </div>
+        <input
+          id="modal-cal-slider"
+          type="range"
+          min="200"
+          max="500"
+          value="324"
+          class="w-full accent-blue-600 cursor-pointer"
+        />
+        <div class="flex justify-between text-[11px] text-slate-400">
+          <span>Smaller</span>
+          <span id="modal-computed-ppi" class="font-mono text-blue-600 font-bold">~96.0 PPI</span>
+          <span>Larger</span>
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <button
+          type="button"
+          id="btn-reset-calibration-modal"
+          class="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium"
+        >
+          Reset to default (96 PPI)
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-cancel-modal"
+            class="px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="btn-save-calibration"
+            class="px-4 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 shadow-sm"
+          >
+            Save Calibration
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Client-side Interactive Engine -->
+<script>
+  import {
+    STANDARD_ID_CARD_WIDTH_MM,
+    STANDARD_PHYSICAL_RULER_REF_MM,
+    getPixelsPerMm,
+    calculatePpiFromMm,
+    pixelsToMm,
+    mmToPixels,
+    mmToFractionalInches,
+    loadCalibration,
+    saveCalibration,
+    resetCalibration,
+    type CalibrationData
+  } from '../../core/calibration/rulerEngine';
+
+  // State Management
+  let calibrationState: CalibrationData = loadCalibration();
+  let currentUnit: 'cm' | 'in' | 'dual' = 'cm';
+  let isVertical = false;
+  let isLocked = false;
+  let activeMarkerDrag: 'left' | 'right' | null = null;
+  let leftMarkerPx = 30;
+  let rightMarkerPx = 30 + mmToPixels(STANDARD_ID_CARD_WIDTH_MM, calibrationState.ppi);
+
+  // DOM Elements
+  const rulerContainer = document.getElementById('ruler-container');
+  const rulerSvg = document.getElementById('ruler-svg') as SVGElement | null;
+  const markerSpanArea = document.getElementById('marker-span-area');
+  const calibrationRefBox = document.getElementById('calibration-ref-box');
+  const markerLeft = document.getElementById('marker-left');
+  const markerRight = document.getElementById('marker-right');
+  const readoutMm = document.getElementById('readout-mm');
+  const readoutCm = document.getElementById('readout-cm');
+  const readoutIn = document.getElementById('readout-in');
+  const calibrationStatusBadge = document.getElementById('calibration-status-badge');
+  const inputPpiValue = document.getElementById('input-ppi-value') as HTMLInputElement | null;
+  const btnPpiMinus = document.getElementById('btn-ppi-minus');
+  const btnPpiPlus = document.getElementById('btn-ppi-plus');
+  const btnApplyManualPpi = document.getElementById('btn-apply-manual-ppi');
+  const btnCopyMeasurement = document.getElementById('btn-copy-measurement');
+  const copyBtnText = document.getElementById('copy-btn-text');
+  const btnResetRuler = document.getElementById('btn-reset-ruler');
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const btnLockMarkers = document.getElementById('btn-lock-markers');
+  const iconUnlocked = document.getElementById('icon-unlocked');
+  const iconLocked = document.getElementById('icon-locked');
+  const unitButtons = document.querySelectorAll('.unit-btn');
+  const btnOrientHorizontal = document.getElementById('btn-orient-horizontal');
+  const btnOrientVertical = document.getElementById('btn-orient-vertical');
+  const exactMeasurementValue = document.getElementById('exact-measurement-value') as HTMLInputElement | null;
+  const exactMeasurementUnit = document.getElementById('exact-measurement-unit') as HTMLSelectElement | null;
+  const btnApplyExactMeasurement = document.getElementById('btn-apply-exact-measurement');
+  const exactMeasurementMessage = document.getElementById('exact-measurement-message');
+  const ppiValidationMessage = document.getElementById('ppi-validation-message');
+
+  // Modal Elements
+  const calibrationModal = document.getElementById('calibration-modal');
+  const btnOpenCalibration = document.getElementById('btn-open-calibration');
+  const btnCloseModal = document.getElementById('btn-close-modal');
+  const btnCancelModal = document.getElementById('btn-cancel-modal');
+  const btnSaveCalibration = document.getElementById('btn-save-calibration');
+  const btnResetCalibrationModal = document.getElementById('btn-reset-calibration-modal');
+  const modalCalSlider = document.getElementById('modal-cal-slider') as HTMLInputElement | null;
+  const modalCardPxReadout = document.getElementById('modal-card-px-readout');
+  const modalComputedPpi = document.getElementById('modal-computed-ppi');
+  const calMethodCard = document.getElementById('cal-method-card');
+  const calMethodRuler = document.getElementById('cal-method-ruler');
+  const modalReferenceLabel = document.getElementById('modal-reference-label');
+  const calBankCardOutline = document.getElementById('cal-bank-card-outline');
+  const calRulerReference = document.getElementById('cal-ruler-reference');
+  const calRulerLine = document.getElementById('cal-ruler-line');
+  const calReferenceFitMessage = document.getElementById('cal-reference-fit-message');
+  const calReferenceInstructions = document.getElementById('cal-reference-instructions');
+
+  let modalActivePpi = calibrationState.ppi;
+  let activeCalMethod: 'card' | 'ruler' = 'card';
+  let activeRefDimensionMm = STANDARD_ID_CARD_WIDTH_MM;
+  let modalPreviousPpi = calibrationState.ppi;
+  let modalPreviousLeftPx = leftMarkerPx;
+  let modalPreviousRightPx = rightMarkerPx;
+
+  function updateStatusBadge() {
+    if (!calibrationStatusBadge) return;
+    const ppiText = `${calibrationState.ppi.toFixed(1)} PPI`;
+    const label = document.getElementById('calibration-status-label');
+    if (label) {
+      label.textContent = calibrationState.isCalibrated ? `${ppiText} ✓` : ppiText;
+    }
+    if (calibrationState.isCalibrated) {
+      calibrationStatusBadge.className = 'h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold text-xs whitespace-nowrap';
+    } else {
+      calibrationStatusBadge.className = 'h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-medium text-xs whitespace-nowrap';
+    }
+    if (inputPpiValue) {
+      inputPpiValue.value = calibrationState.ppi.toFixed(1);
+    }
+  }
+
+  /**
+   * Renders SVG graduations mathematically according to active scale and calibration.
+   */
+  function renderRulerGraduations() {
+    if (!rulerContainer || !rulerSvg) return;
+
+    const rect = rulerContainer.getBoundingClientRect();
+    const length = isVertical ? rect.height : rect.width;
+    const pxPerMm = getPixelsPerMm(calibrationState.ppi);
+    const pxPerInch = calibrationState.ppi;
+
+    rulerSvg.innerHTML = '';
+    const totalMm = Math.floor(length / pxPerMm);
+
+    // Dynamic SVG elements string
+    let svgContent = '';
+
+    // Show Metric (Top / Primary)
+    if (currentUnit === 'cm' || currentUnit === 'dual') {
+      const topOffset = 0;
+      for (let mm = 0; mm <= totalMm; mm++) {
+        const pos = mm * pxPerMm;
+        let lineLen = 12; // 1mm mark
+        let strokeWidth = 1.0;
+        let strokeColor = '#94A3B8';
+
+        if (mm % 10 === 0) {
+          lineLen = 28; // 1cm mark
+          strokeWidth = 2.0;
+          strokeColor = '#0F172A';
+        } else if (mm % 5 === 0) {
+          lineLen = 20; // 5mm mark
+          strokeWidth = 1.5;
+          strokeColor = '#64748B';
+        }
+
+        if (isVertical) {
+          svgContent += `<line x1="${topOffset}" y1="${pos}" x2="${topOffset + lineLen}" y2="${pos}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+          if (mm % 10 === 0 && mm > 0) {
+            svgContent += `<text x="${topOffset + lineLen + 5}" y="${pos + 4}" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${mm / 10}</text>`;
+          }
+        } else {
+          svgContent += `<line x1="${pos}" y1="${topOffset}" x2="${pos}" y2="${topOffset + lineLen}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+          if (mm % 10 === 0 && mm > 0) {
+            svgContent += `<text x="${pos}" y="${topOffset + lineLen + 14}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${mm / 10}</text>`;
+          }
+        }
+      }
+
+      // Unit Legend
+      if (!isVertical) {
+        svgContent += `<text x="14" y="22" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#2563EB">CM / MM</text>`;
+      }
+    }
+
+    // Show Imperial (Bottom / Secondary)
+    if (currentUnit === 'in' || currentUnit === 'dual') {
+      const totalSixteenths = Math.floor(length / (pxPerInch / 16));
+      const baseline = isVertical ? rect.width : rect.height;
+
+      for (let s = 0; s <= totalSixteenths; s++) {
+        const pos = s * (pxPerInch / 16);
+        let lineLen = 10;
+        let strokeWidth = 1.0;
+        let strokeColor = '#94A3B8';
+
+        if (s % 16 === 0) {
+          lineLen = 28; // 1 inch
+          strokeWidth = 2.0;
+          strokeColor = '#0F172A';
+        } else if (s % 8 === 0) {
+          lineLen = 22; // 1/2 inch
+          strokeWidth = 1.5;
+          strokeColor = '#475569';
+        } else if (s % 4 === 0) {
+          lineLen = 16; // 1/4 inch
+          strokeWidth = 1.2;
+        }
+
+        if (isVertical) {
+          svgContent += `<line x1="${baseline - lineLen}" y1="${pos}" x2="${baseline}" y2="${pos}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+          if (s % 16 === 0 && s > 0) {
+            svgContent += `<text x="${baseline - lineLen - 6}" y="${pos + 4}" text-anchor="end" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${s / 16}</text>`;
+          }
+        } else {
+          svgContent += `<line x1="${pos}" y1="${baseline - lineLen}" x2="${pos}" y2="${baseline}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+          if (s % 16 === 0 && s > 0) {
+            svgContent += `<text x="${pos}" y="${baseline - lineLen - 8}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${s / 16}</text>`;
+          }
+        }
+      }
+
+      if (!isVertical) {
+        svgContent += `<text x="14" y="${baseline - 14}" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#2563EB">INCH (1/16)</text>`;
+      }
+    }
+
+    rulerSvg.innerHTML = svgContent;
+  }
+
+  /**
+   * Updates marker positions and readout displays.
+   */
+  function updateMarkers() {
+    if (!markerLeft || !markerRight || !markerSpanArea || !rulerContainer) return;
+
+    const rect = rulerContainer.getBoundingClientRect();
+    const maxBound = isVertical ? rect.height : rect.width;
+    if (Number.isFinite(maxBound) && maxBound > 0) {
+      const handleInset = 16;
+      leftMarkerPx = Math.max(handleInset, Math.min(maxBound - handleInset, leftMarkerPx));
+      rightMarkerPx = Math.max(handleInset, Math.min(maxBound - handleInset, rightMarkerPx));
+    }
+
+    const spanWidth = Math.abs(rightMarkerPx - leftMarkerPx);
+    const startPx = Math.min(leftMarkerPx, rightMarkerPx);
+
+    if (isVertical) {
+      markerLeft.style.top = `${leftMarkerPx}px`;
+      markerLeft.style.left = '50%';
+      markerRight.style.top = `${rightMarkerPx}px`;
+      markerRight.style.left = '50%';
+      markerSpanArea.style.top = `${startPx}px`;
+      markerSpanArea.style.height = `${spanWidth}px`;
+      markerSpanArea.style.left = '0';
+      markerSpanArea.style.width = '100%';
+    } else {
+      markerLeft.style.left = `${leftMarkerPx}px`;
+      markerLeft.style.top = '0';
+      markerRight.style.left = `${rightMarkerPx}px`;
+      markerRight.style.top = '0';
+      markerSpanArea.style.left = `${startPx}px`;
+      markerSpanArea.style.width = `${spanWidth}px`;
+      markerSpanArea.style.top = '0';
+      markerSpanArea.style.height = '100%';
+    }
+
+    // Calculate real-world dimensions
+    const distanceMm = pixelsToMm(spanWidth, calibrationState.ppi);
+    const distanceCm = distanceMm / 10;
+    const fraction = mmToFractionalInches(distanceMm);
+
+    if (readoutMm) readoutMm.textContent = `${distanceMm.toFixed(2)} mm`;
+    if (readoutCm) readoutCm.textContent = `${distanceCm.toFixed(2)} cm`;
+    if (readoutIn) readoutIn.textContent = `${fraction.decimalInches.toFixed(2)} in (${fraction.formattedString})`;
+
+    if (exactMeasurementValue && exactMeasurementUnit && document.activeElement !== exactMeasurementValue) {
+      const unit = exactMeasurementUnit.value;
+      exactMeasurementValue.value = unit === 'cm' ? distanceCm.toFixed(2) : unit === 'in' ? fraction.decimalInches.toFixed(2) : distanceMm.toFixed(2);
+    }
+  }
+
+  // Pointer & Dragging Events
+  function handleMarkerDrag(e: MouseEvent | TouchEvent) {
+    if (!activeMarkerDrag || isLocked || !rulerContainer) return;
+
+    const rect = rulerContainer.getBoundingClientRect();
+    const clientX = 'touches' in e ? e.touches[0].clientX : (e as MouseEvent).clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : (e as MouseEvent).clientY;
+
+    const pos = isVertical ? (clientY - rect.top) : (clientX - rect.left);
+    const maxBound = isVertical ? rect.height : rect.width;
+    const handleInset = 16;
+    const clamped = Math.max(handleInset, Math.min(maxBound - handleInset, pos));
+
+    if (activeMarkerDrag === 'left') {
+      leftMarkerPx = clamped;
+    } else {
+      rightMarkerPx = clamped;
+    }
+
+    updateMarkers();
+  }
+
+  markerLeft?.addEventListener('mousedown', () => { if (!isLocked) activeMarkerDrag = 'left'; });
+  markerRight?.addEventListener('mousedown', () => { if (!isLocked) activeMarkerDrag = 'right'; });
+  markerLeft?.addEventListener('touchstart', () => { if (!isLocked) activeMarkerDrag = 'left'; }, { passive: true });
+  markerRight?.addEventListener('touchstart', () => { if (!isLocked) activeMarkerDrag = 'right'; }, { passive: true });
+
+  window.addEventListener('mousemove', handleMarkerDrag);
+  window.addEventListener('touchmove', handleMarkerDrag, { passive: true });
+  window.addEventListener('mouseup', () => { activeMarkerDrag = null; });
+  window.addEventListener('touchend', () => { activeMarkerDrag = null; });
+
+  // Keyboard navigation for markers
+  function handleMarkerKeyboard(e: KeyboardEvent, isLeft: boolean) {
+    if (isLocked) return;
+    const step = e.shiftKey ? 10 : 1;
+    let target = isLeft ? leftMarkerPx : rightMarkerPx;
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      target -= step;
+      e.preventDefault();
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      target += step;
+      e.preventDefault();
+    }
+
+    const rect = rulerContainer?.getBoundingClientRect();
+    const maxBound = rect ? (isVertical ? rect.height : rect.width) : 0;
+    const handleInset = 16;
+    if (isLeft) leftMarkerPx = maxBound > 0 ? Math.max(handleInset, Math.min(maxBound - handleInset, target)) : Math.max(0, target);
+    else rightMarkerPx = maxBound > 0 ? Math.max(handleInset, Math.min(maxBound - handleInset, target)) : Math.max(0, target);
+    updateMarkers();
+  }
+
+  markerLeft?.addEventListener('keydown', (e) => handleMarkerKeyboard(e, true));
+  markerRight?.addEventListener('keydown', (e) => handleMarkerKeyboard(e, false));
+
+  function applyExactMeasurement() {
+    if (!rulerContainer || isLocked) {
+      if (exactMeasurementMessage) { exactMeasurementMessage.textContent = 'Unlock the measurement markers before applying an exact measurement.'; exactMeasurementMessage.classList.remove('hidden'); }
+      return;
+    }
+    const raw = exactMeasurementValue?.value ?? '';
+    const value = Number(raw);
+    if (raw.trim() === '' || !Number.isFinite(value) || value <= 0) {
+      if (exactMeasurementMessage) { exactMeasurementMessage.textContent = 'Enter a finite measurement greater than zero.'; exactMeasurementMessage.classList.remove('hidden'); }
+      return;
+    }
+    const unit = exactMeasurementUnit?.value || 'mm';
+    const requestedMm = unit === 'cm' ? value * 10 : unit === 'in' ? value * 25.4 : value;
+    const rect = rulerContainer.getBoundingClientRect();
+    const maxPx = isVertical ? rect.height : rect.width;
+    const availableMm = pixelsToMm(Math.max(0, maxPx - 32), calibrationState.ppi);
+    if (requestedMm > availableMm + 1e-7) {
+      if (exactMeasurementMessage) { exactMeasurementMessage.textContent = `${requestedMm.toFixed(2)} mm exceeds the available ruler length (${availableMm.toFixed(2)} mm). The measurement was not changed.`; exactMeasurementMessage.classList.remove('hidden'); }
+      return;
+    }
+    const spanPx = mmToPixels(requestedMm, calibrationState.ppi);
+    leftMarkerPx = 16;
+    rightMarkerPx = 16 + spanPx;
+    if (exactMeasurementMessage) exactMeasurementMessage.classList.add('hidden');
+    updateMarkers();
+  }
+
+  btnApplyExactMeasurement?.addEventListener('click', applyExactMeasurement);
+  exactMeasurementValue?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyExactMeasurement(); } });
+  exactMeasurementUnit?.addEventListener('change', () => updateMarkers());
+
+  // Unit Toggle
+  unitButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      unitButtons.forEach(b => {
+        b.className = 'unit-btn h-7 px-3 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+      btn.className = 'unit-btn h-7 px-3 rounded-md font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs';
+      currentUnit = (btn.getAttribute('data-unit') as 'cm' | 'in' | 'dual') || 'cm';
+      renderRulerGraduations();
+    });
+  });
+
+  // Orientation Toggle
+  function setOrientation(vertical: boolean) {
+    isVertical = vertical;
+    if (!rulerContainer) return;
+
+    const isFs = document.fullscreenElement === document.getElementById('ruler-workspace-stage');
+
+    if (isVertical) {
+      rulerContainer.style.height = isFs ? 'min(60vh, 520px)' : '500px';
+      rulerContainer.style.width = '160px';
+      btnOrientVertical?.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
+      btnOrientVertical?.classList.remove('text-slate-600', 'dark:text-slate-400');
+      btnOrientHorizontal?.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
+      btnOrientHorizontal?.classList.add('text-slate-600', 'dark:text-slate-400');
+    } else {
+      rulerContainer.style.height = isFs ? '160px' : '140px';
+      rulerContainer.style.width = '100%';
+      btnOrientHorizontal?.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
+      btnOrientHorizontal?.classList.remove('text-slate-600', 'dark:text-slate-400');
+      btnOrientVertical?.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
+      btnOrientVertical?.classList.add('text-slate-600', 'dark:text-slate-400');
+    }
+
+    renderRulerGraduations();
+    updateMarkers();
+  }
+
+  btnOrientHorizontal?.addEventListener('click', () => setOrientation(false));
+  btnOrientVertical?.addEventListener('click', () => setOrientation(true));
+
+  // Lock/Unlock Toggle
+  btnLockMarkers?.addEventListener('click', () => {
+    isLocked = !isLocked;
+    if (isLocked) {
+      iconUnlocked?.classList.add('hidden');
+      iconLocked?.classList.remove('hidden');
+      markerLeft?.classList.add('cursor-not-allowed', 'opacity-80');
+      markerRight?.classList.add('cursor-not-allowed', 'opacity-80');
+    } else {
+      iconUnlocked?.classList.remove('hidden');
+      iconLocked?.classList.add('hidden');
+      markerLeft?.classList.remove('cursor-not-allowed', 'opacity-80');
+      markerRight?.classList.remove('cursor-not-allowed', 'opacity-80');
+    }
+  });
+
+  // Reset Button (BUG-003)
+  btnResetRuler?.addEventListener('click', () => {
+    // Unlock markers if locked
+    if (isLocked) {
+      isLocked = false;
+      iconUnlocked?.classList.remove('hidden');
+      iconLocked?.classList.add('hidden');
+      markerLeft?.classList.remove('cursor-not-allowed', 'opacity-80');
+      markerRight?.classList.remove('cursor-not-allowed', 'opacity-80');
+    }
+    // Reset unit to centimeters & mm
+    const btnUnitCm = document.getElementById('btn-unit-cm');
+    btnUnitCm?.click();
+    // Default marker span: 100 mm (10 cm)
+    leftMarkerPx = 30;
+    rightMarkerPx = 30 + mmToPixels(100, calibrationState.ppi);
+    setOrientation(false);
+    updateMarkers();
+    // Visual feedback rotation
+    const icon = btnResetRuler?.querySelector('svg');
+    if (icon) {
+      icon.classList.add('rotate-180', 'transition-transform', 'duration-300');
+      setTimeout(() => icon.classList.remove('rotate-180'), 300);
+    }
+  });
+
+  // Fullscreen Mode (BUG-001, BUG-008)
+  btnFullscreen?.addEventListener('click', () => {
+    const stage = document.getElementById('ruler-workspace-stage');
+    if (!document.fullscreenElement) {
+      stage?.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFs = document.fullscreenElement === document.getElementById('ruler-workspace-stage');
+    if (btnFullscreen) {
+      btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Enter fullscreen');
+      btnFullscreen.title = isFs ? 'Exit fullscreen' : 'Fullscreen workspace';
+    }
+    if (rulerContainer) {
+      if (isVertical) {
+        rulerContainer.style.height = isFs ? 'min(60vh, 520px)' : '500px';
+        rulerContainer.style.width = '160px';
+      } else {
+        rulerContainer.style.height = isFs ? '160px' : '140px';
+        rulerContainer.style.width = '100%';
+      }
+    }
+    renderRulerGraduations();
+    updateMarkers();
+    setTimeout(() => {
+      renderRulerGraduations();
+      updateMarkers();
+    }, 60);
+  });
+
+  // Copy Measurement
+  btnCopyMeasurement?.addEventListener('click', () => {
+    const text = `${readoutMm?.textContent} | ${readoutCm?.textContent} | ${readoutIn?.textContent}`;
+    navigator.clipboard.writeText(text).then(() => {
+      if (copyBtnText) copyBtnText.textContent = 'Copied!';
+      setTimeout(() => { if (copyBtnText) copyBtnText.textContent = 'Copy'; }, 2000);
+    });
+  });
+
+  // Manual PPI adjustments
+  function applyManualPpi(val: number) {
+    if (val >= 30 && val <= 800) {
+      calibrationState = {
+        ppi: val,
+        isCalibrated: true,
+        method: 'manual',
+        calibratedAt: new Date().toISOString()
+      };
+      saveCalibration(calibrationState);
+      updateStatusBadge();
+      renderRulerGraduations();
+      updateMarkers();
+    }
+  }
+
+  function validateDraftPpi(showMessage = true): number | null {
+    const raw = inputPpiValue?.value ?? '';
+    const val = Number(raw);
+    if (raw.trim() === '' || !Number.isFinite(val) || val < 30 || val > 800) {
+      if (showMessage && ppiValidationMessage) { ppiValidationMessage.textContent = 'Enter a supported PPI value from 30.0 to 800.0.'; ppiValidationMessage.classList.remove('hidden'); }
+      return null;
+    }
+    if (ppiValidationMessage) ppiValidationMessage.classList.add('hidden');
+    return val;
+  }
+
+  inputPpiValue?.addEventListener('input', () => validateDraftPpi(false));
+  btnApplyManualPpi?.addEventListener('click', () => {
+    const val = validateDraftPpi(true);
+    if (val !== null) applyManualPpi(val);
+  });
+
+  btnPpiMinus?.addEventListener('click', () => {
+    const val = (validateDraftPpi(false) ?? calibrationState.ppi) - 0.5;
+    if (inputPpiValue) inputPpiValue.value = Math.max(30, val).toFixed(1);
+  });
+
+  btnPpiPlus?.addEventListener('click', () => {
+    const val = (validateDraftPpi(false) ?? calibrationState.ppi) + 0.5;
+    if (inputPpiValue) inputPpiValue.value = Math.min(800, val).toFixed(1);
+  });
+
+  // Calibration Modal Interactions
+  function syncModalMethodUI() {
+    if (activeCalMethod === 'card') {
+      calMethodCard?.classList.add('border-blue-600', 'bg-blue-50/50', 'dark:bg-blue-950/40');
+      calMethodCard?.classList.remove('border-slate-200', 'dark:border-slate-700');
+      calMethodRuler?.classList.remove('border-blue-600', 'bg-blue-50/50', 'dark:bg-blue-950/40');
+      calMethodRuler?.classList.add('border-slate-200', 'dark:border-slate-700');
+    } else {
+      calMethodRuler?.classList.add('border-blue-600', 'bg-blue-50/50', 'dark:bg-blue-950/40');
+      calMethodRuler?.classList.remove('border-slate-200', 'dark:border-slate-700');
+      calMethodCard?.classList.remove('border-blue-600', 'bg-blue-50/50', 'dark:bg-blue-950/40');
+      calMethodCard?.classList.add('border-slate-200', 'dark:border-slate-700');
+    }
+
+    const refPx = mmToPixels(activeRefDimensionMm, modalActivePpi);
+    if (modalCalSlider) {
+      modalCalSlider.min = String(Math.round(mmToPixels(activeRefDimensionMm, 50)));
+      modalCalSlider.max = String(Math.round(mmToPixels(activeRefDimensionMm, 220)));
+      modalCalSlider.value = String(Math.round(refPx));
+    }
+    if (modalCardPxReadout) {
+      modalCardPxReadout.textContent = `${refPx.toFixed(1)} px (${activeRefDimensionMm.toFixed(2)} mm)`;
+    }
+    if (modalComputedPpi) {
+      modalComputedPpi.textContent = `~${modalActivePpi.toFixed(1)} PPI`;
+    }
+
+    leftMarkerPx = 30;
+    rightMarkerPx = 30 + refPx;
+    updateMarkers();
+  }
+
+  calMethodCard?.addEventListener('click', () => {
+    activeCalMethod = 'card';
+    activeRefDimensionMm = STANDARD_ID_CARD_WIDTH_MM;
+    syncModalMethodUI();
+  });
+
+  calMethodRuler?.addEventListener('click', () => {
+    activeCalMethod = 'ruler';
+    activeRefDimensionMm = STANDARD_PHYSICAL_RULER_REF_MM;
+    syncModalMethodUI();
+  });
+
+  function openModal() {
+    modalActivePpi = calibrationState.ppi;
+    activeCalMethod = (calibrationState.method === 'ruler') ? 'ruler' : 'card';
+    activeRefDimensionMm = activeCalMethod === 'ruler' ? STANDARD_PHYSICAL_RULER_REF_MM : STANDARD_ID_CARD_WIDTH_MM;
+    syncModalMethodUI();
+    calibrationRefBox?.classList.remove('hidden');
+    calibrationModal?.classList.remove('hidden');
+  }
+
+  function closeModal() {
+    calibrationRefBox?.classList.add('hidden');
+    calibrationModal?.classList.add('hidden');
+  }
+
+  btnOpenCalibration?.addEventListener('click', openModal);
+  btnCloseModal?.addEventListener('click', closeModal);
+  btnCancelModal?.addEventListener('click', closeModal);
+
+  modalCalSlider?.addEventListener('input', (e) => {
+    const px = parseFloat((e.target as HTMLInputElement).value);
+    modalActivePpi = calculatePpiFromMm(px, activeRefDimensionMm);
+    if (modalCardPxReadout) modalCardPxReadout.textContent = `${px.toFixed(1)} px (${activeRefDimensionMm.toFixed(2)} mm)`;
+    if (modalComputedPpi) modalComputedPpi.textContent = `~${modalActivePpi.toFixed(1)} PPI`;
+
+    // Live preview on ruler
+    leftMarkerPx = 30;
+    rightMarkerPx = 30 + px;
+    updateMarkers();
+  });
+
+  btnSaveCalibration?.addEventListener('click', () => {
+    calibrationState = {
+      ppi: modalActivePpi,
+      isCalibrated: true,
+      method: activeCalMethod,
+      referenceDimensionMm: activeRefDimensionMm,
+      calibratedAt: new Date().toISOString()
+    };
+    saveCalibration(calibrationState);
+    updateStatusBadge();
+    renderRulerGraduations();
+    updateMarkers();
+    closeModal();
+  });
+
+  btnResetCalibrationModal?.addEventListener('click', () => {
+    calibrationState = resetCalibration();
+    activeCalMethod = 'card';
+    activeRefDimensionMm = STANDARD_ID_CARD_WIDTH_MM;
+    updateStatusBadge();
+    renderRulerGraduations();
+    updateMarkers();
+    closeModal();
+  });
+
+  // Responsive resize
+  window.addEventListener('resize', () => {
+    renderRulerGraduations();
+    updateMarkers();
+  });
+
+  // Initial Initialization
+  setOrientation(false);
+  updateStatusBadge();
+  renderRulerGraduations();
+  updateMarkers();
+</script>
+
+<style is:global>
+  /* Fullscreen styles strictly scoped to Online Ruler Stage (BUG-001) */
+  #ruler-workspace-stage:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    background-color: #FFFFFF !important;
+    color: #20251F !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    z-index: 99999 !important;
+  }
+
+  html.dark #ruler-workspace-stage:fullscreen,
+  .dark #ruler-workspace-stage:fullscreen {
+    background-color: #181E18 !important;
+    color: #F8FAFC !important;
+  }
+
+  /* Fullscreen Top Toolbar */
+  #ruler-workspace-stage:fullscreen #ruler-toolbar {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.625rem 1.5rem !important;
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    z-index: 50 !important;
+  }
+
+  html.dark #ruler-workspace-stage:fullscreen #ruler-toolbar,
+  .dark #ruler-workspace-stage:fullscreen #ruler-toolbar {
+    background-color: #252E25 !important;
+    border-bottom-color: #2D392C !important;
+  }
+
+  /* Fullscreen Content Wrapper - centers card vertically */
+  #ruler-workspace-stage:fullscreen #ruler-content-wrapper {
+    flex: 1 1 0% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 1.5rem 2rem !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Fullscreen Measurement Card */
+  #ruler-workspace-stage:fullscreen #ruler-measurement-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: min(96vw, 1750px) !important;
+    margin: auto 0 !important;
+    padding: 1.5rem 2rem !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05) !important;
+    box-sizing: border-box !important;
+  }
+
+  html.dark #ruler-workspace-stage:fullscreen #ruler-measurement-card,
+  .dark #ruler-workspace-stage:fullscreen #ruler-measurement-card {
+    background-color: #1F271F !important;
+    border-color: #2D392C !important;
+  }
+
+  /* Fullscreen Readout Row */
+  #ruler-workspace-stage:fullscreen .ruler-readout-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    margin-bottom: 1.25rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  /* Fullscreen Ruler Viewport & SVG */
+  #ruler-workspace-stage:fullscreen #ruler-viewport {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #ruler-workspace-stage:fullscreen #ruler-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    display: block !important;
+  }
+
+  /* Fullscreen Manual PPI Bar */
+  #ruler-workspace-stage:fullscreen .ruler-ppi-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    margin-top: 1.25rem !important;
+    padding-top: 0.75rem !important;
+  }
+
+  #ruler-workspace-stage:fullscreen .fullscreen-hide {
+    display: none !important;
+  }
+
+  /* Strict Icon Isolation: Prevent any icon inside ruler stage from expanding */
+  #ruler-workspace-stage svg:not(#ruler-svg) {
+    max-width: 1.25rem !important;
+    max-height: 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  #ruler-workspace-stage svg.icon-lg {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+  }
+
+  #ruler-workspace-stage:fullscreen .fullscreen-exit-icon {
+    display: inline-flex !important;
+  }
+
+  #ruler-workspace-stage:fullscreen .fullscreen-enter-icon {
+    display: none !important;
+  }
+</style>

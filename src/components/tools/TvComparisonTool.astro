@@ -1,0 +1,812 @@
+---
+// SizeVera — Tool 06: TV Size Comparison
+// Faithfully reproducing sizevera_tv_size_comparison.html with production-grade math and interactions.
+---
+
+<div id="tv-tool-root" class="w-full space-y-8">
+
+  <!-- UNIFIED WHITE WORKSPACE (ONE CONNECTED CONTAINER) -->
+  <section aria-label="TV Size Comparison Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs">
+
+    <!-- LEFT CONTROL PANEL (320px WIDE ON DESKTOP) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[320px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col gap-4">
+
+      <!-- 1. MEASUREMENT UNITS -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Measurement Unit</span>
+        <div class="grid grid-cols-2 gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-lg border border-slate-200 dark:border-slate-700" role="radiogroup" aria-label="Measurement unit">
+          <button type="button" data-unit="cm" aria-pressed="true" class="unit-btn py-1 px-2.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors">Centimeters (cm)</button>
+          <button type="button" data-unit="in" aria-pressed="false" class="unit-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">Inches (in)</button>
+        </div>
+      </div>
+
+      <!-- 2. DYNAMIC TV CONFIGURATION PANELS (2 TO 4 TVS) -->
+      <div id="tv-panel" class="flex flex-col gap-3"></div>
+
+      <!-- 3. ADD TV BUTTON -->
+      <button id="btn-add-tv" type="button" class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 hover:border-blue-300 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>Add TV (Max 4)</span>
+      </button>
+
+      <!-- 4. COLLAPSIBLE WALL / CABINET REFERENCE -->
+      <details id="details-wall-ref" class="border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-800/30 overflow-hidden">
+        <summary class="px-3.5 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white list-none">
+          <span>Wall / Cabinet Reference</span>
+          <svg class="w-4 h-4 text-slate-400 transform transition-transform details-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-3.5 pb-3 pt-1 border-t border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-900 flex flex-col gap-2">
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+            <input id="chk-wall-ref" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-600">
+            <span>Show wall width bracket</span>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Available Width (<span class="wall-unit-label">cm</span>)</span>
+            <input id="input-wall-width" type="number" step="1" min="20" max="1000" value="180" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none">
+          </label>
+        </div>
+      </details>
+
+      <!-- 5. RESET COMPARISON BUTTON -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button id="btn-reset" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Reset Comparison</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT VISUALIZATION CANVAS & RESULTS -->
+    <div id="tv-interactive-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- TOOLBAR -->
+      <div class="tv-toolbar px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-slate-900 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 gap-0.5">
+            <button id="layout-side" type="button" aria-pressed="true" class="h-7 px-2.5 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs transition-colors whitespace-nowrap">
+              Side by Side
+            </button>
+            <button id="layout-overlay" type="button" aria-pressed="false" class="h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap">
+              Overlay
+            </button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block" aria-hidden="true"></span>
+
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>Dimensions</span>
+          </button>
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z M4 9h16M4 15h16M9 4v16M15 4v16"/></svg>
+            <span>Grid</span>
+          </button>
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h3m12 0h3M12 3v3m0 12v3"/></svg>
+            <span>Center</span>
+          </button>
+          <button
+            id="btn-fullscreen"
+            type="button"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen workspace"
+            class="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shadow-2xs inline-flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
+          >
+            <svg class="w-4 h-4 fullscreen-enter-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            <span class="fullscreen-exit-text hidden whitespace-nowrap font-medium">Exit Fullscreen</span>
+          </button>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-medium border border-slate-200 dark:border-slate-700 shrink-0">
+          <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" stroke-width="2"/></svg>
+          <span>Proportional scale</span>
+        </div>
+      </div>
+
+      <!-- CANVAS STAGE -->
+      <div id="canvas-stage" class="relative flex-1 min-h-[300px] sm:min-h-[380px] lg:min-h-[440px] bg-slate-50/50 dark:bg-slate-950/40 canvas-grid-bg overflow-hidden flex items-center justify-center p-3 sm:p-4 lg:p-6">
+        <svg id="tv-svg" class="w-full h-full max-w-[840px] max-h-[400px] overflow-visible select-none" viewBox="0 0 820 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Proportional television screen size comparison diagram">
+          <g id="tv-layer"></g>
+        </svg>
+      </div>
+
+      <!-- RESULTS & COMPARISON TABLE -->
+      <div id="tv-results-container" class="tv-results-container border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div class="px-4 sm:px-6 py-2.5 bg-blue-50/70 dark:bg-blue-950/30 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <p id="area-highlight" class="text-xs sm:text-sm text-slate-900 dark:text-slate-100">
+            The <strong>65-inch</strong> television has <strong class="text-blue-600 dark:text-blue-400 font-mono">39.67%</strong> more screen area than the <strong>55-inch</strong> television.
+          </p>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Calculated screen dimensions exclude bezels, stands, and external enclosure.</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 px-4 sm:px-6">Television</th>
+                <th class="py-2.5 px-4 sm:px-6">Diagonal</th>
+                <th class="py-2.5 px-4 sm:px-6">Width</th>
+                <th class="py-2.5 px-4 sm:px-6">Height</th>
+                <th class="py-2.5 px-4 sm:px-6">Screen Area</th>
+                <th class="py-2.5 px-4 sm:px-6 text-right">Diff vs TV A</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- OPTIONAL VIEWING DISTANCE GUIDANCE (COLLAPSED BY DEFAULT) -->
+  <section aria-label="Viewing Distance Guidance">
+    <details class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xs">
+      <summary class="px-5 py-3 cursor-pointer select-none flex items-center justify-between text-sm font-semibold text-slate-900 dark:text-white list-none">
+        <span>Optional Viewing-Distance Guidance (SMPTE / THX Standards)</span>
+        <svg class="w-4 h-4 text-slate-400 transform transition-transform details-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </summary>
+      <div id="viewing-distance-content" class="px-5 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+        <!-- Populated dynamically by script -->
+      </div>
+    </details>
+  </section>
+
+  <!-- 3 CONCISE USAGE INSTRUCTIONS -->
+  <section aria-label="How to compare TV sizes" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Select your TV sizes.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Pick from standard presets (32&#34; to 100&#34;) or enter any custom diagonal measurement.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Choose aspect ratios.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Compare standard 16:9 widescreen panels against ultrawide 21:9 or custom aspect ratios.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-2xs">
+      <span class="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Compare screen area.</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Inspect aligned outlines side by side or overlaid and review exact width, height, and area gains.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICAL EXAMPLE & MATHEMATICS -->
+  <section aria-label="Practical TV comparison example and math" class="text-center flex flex-col items-center gap-1.5 px-4">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-4xl text-pretty">
+      <strong class="font-semibold text-slate-900 dark:text-white">Practical example &amp; math:</strong>
+      Because screen area scales with the square of the diagonal (<span class="font-mono text-slate-900 dark:text-white">W = D·w/√(w²+h²)</span>), upgrading from a 55&#34; to a 65&#34; 16:9 TV increases diagonal length by 18.2% but expands usable viewing area by <span class="font-mono text-blue-600 dark:text-blue-400 font-bold">39.67%</span>.
+    </p>
+  </section>
+
+</div>
+
+<script>
+  import { calculateScreenFromDiagonalAndRatio, calculatePercentageDiff, calculateViewingDistance } from '../../core/geometry/screenGeometry';
+
+  function initTvTool() {
+    const root = document.getElementById('tv-tool-root');
+    if (!root) return;
+
+    const COLORS = [
+      { label: 'TV A', stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.05)', badgeBg: 'bg-blue-600' },
+      { label: 'TV B', stroke: '#14B8A6', fill: 'rgba(20, 184, 166, 0.06)', badgeBg: 'bg-teal-600' },
+      { label: 'TV C', stroke: '#D97706', fill: 'rgba(217, 119, 6, 0.06)', badgeBg: 'bg-amber-600' },
+      { label: 'TV D', stroke: '#4F46E5', fill: 'rgba(79, 70, 229, 0.06)', badgeBg: 'bg-indigo-600' }
+    ];
+
+    const PRESETS = [32, 43, 50, 55, 65, 75, 77, 83, 85, 98, 100];
+
+    interface TVItem {
+      id: number;
+      diagIn: number;
+      arW: number;
+      arH: number;
+      arType: string;
+    }
+
+    const DEFAULT_TVS: TVItem[] = [
+      { id: 1, diagIn: 55, arW: 16, arH: 9, arType: '16:9' },
+      { id: 2, diagIn: 65, arW: 16, arH: 9, arType: '16:9' }
+    ];
+
+    let state = {
+      unit: 'cm' as 'cm' | 'in',
+      layout: 'side' as 'side' | 'overlay',
+      showDimensions: true,
+      showGrid: true,
+      showWallRef: false,
+      wallWidthCm: 180,
+      tvs: DEFAULT_TVS.map(t => ({ ...t }))
+    };
+
+    const panelEl = root.querySelector('#tv-panel') as HTMLElement | null;
+    const btnAdd = root.querySelector('#btn-add-tv') as HTMLButtonElement | null;
+    const layerEl = root.querySelector('#tv-layer') as SVGGElement | null;
+    const stageEl = root.querySelector('#canvas-stage') as HTMLElement | null;
+    const tbodyEl = root.querySelector('#results-tbody') as HTMLElement | null;
+    const highlightEl = root.querySelector('#area-highlight') as HTMLElement | null;
+    const chkWall = root.querySelector('#chk-wall-ref') as HTMLInputElement | null;
+    const inWall = root.querySelector('#input-wall-width') as HTMLInputElement | null;
+    const viewingDistEl = root.querySelector('#viewing-distance-content') as HTMLElement | null;
+
+    function renderControls() {
+      if (!panelEl) return;
+      const canRemove = state.tvs.length > 2;
+
+      panelEl.innerHTML = state.tvs.map((tv, idx) => {
+        const c = COLORS[idx % COLORS.length];
+        return `
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2" data-tv-id="${tv.id}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.stroke}"></span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${c.label} (${tv.diagIn}")</span>
+              </div>
+              ${canRemove ? `
+                <button type="button" data-action="remove" aria-label="Remove ${c.label}" class="w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Diagonal (in)</span>
+                <input type="number" step="1" min="15" max="150" data-action="diag" value="${tv.diagIn}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Aspect Ratio</span>
+                <select data-action="ar" class="w-full px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-medium text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+                  <option value="16:9" ${tv.arType === '16:9' ? 'selected' : ''}>16:9 Widescreen</option>
+                  <option value="21:9" ${tv.arType === '21:9' ? 'selected' : ''}>21:9 Ultrawide</option>
+                  <option value="4:3" ${tv.arType === '4:3' ? 'selected' : ''}>4:3 Classic</option>
+                  <option value="custom" ${tv.arType === 'custom' ? 'selected' : ''}>Custom Ratio</option>
+                </select>
+              </label>
+            </div>
+
+            ${tv.arType === 'custom' ? `
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" step="0.1" min="1" data-action="arW" value="${tv.arW}" aria-label="Custom aspect width" class="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs">
+                <input type="number" step="0.1" min="1" data-action="arH" value="${tv.arH}" aria-label="Custom aspect height" class="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs">
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap gap-1 pt-0.5">
+              ${PRESETS.map(p => `
+                <button type="button" data-action="preset" data-val="${p}" class="px-1.5 py-0.5 rounded border font-mono text-[10px] ${tv.diagIn === p ? 'border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'} transition-colors">${p}"</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (btnAdd) {
+        btnAdd.disabled = state.tvs.length >= 4;
+        btnAdd.classList.toggle('opacity-50', state.tvs.length >= 4);
+      }
+    }
+
+    function renderCanvas() {
+      if (!layerEl) return;
+
+      const items = state.tvs.map((tv, idx) => ({
+        ...tv,
+        idx,
+        color: COLORS[idx % COLORS.length],
+        dims: calculateScreenFromDiagonalAndRatio(tv.diagIn, tv.arW, tv.arH)
+      }));
+
+      // Calculate bounding box for SVG projection
+      let maxH = Math.max(...items.map(i => i.dims.heightCm), 1);
+      let totalW = state.layout === 'side'
+        ? items.reduce((s, i) => s + i.dims.widthCm, 0)
+        : Math.max(...items.map(i => i.dims.widthCm), 1);
+
+      if (state.showWallRef) {
+        totalW = Math.max(totalW, state.wallWidthCm);
+      }
+
+      const gapPx = state.layout === 'side' ? (items.length > 2 ? 64 : 48) : 0;
+      const availW = 680 - gapPx * (items.length - 1);
+      const availH = 240;
+      const scale = Math.min(availW / Math.max(totalW, 1), availH / maxH);
+
+      const baselineY = 320;
+      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" />`;
+
+      // Wall reference visualization
+      if (state.showWallRef) {
+        const wallPx = state.wallWidthCm * scale;
+        const wx1 = 410 - wallPx / 2;
+        const wx2 = 410 + wallPx / 2;
+        const wallLabel = state.unit === 'cm'
+          ? `${state.wallWidthCm.toFixed(1)} cm`
+          : `${(state.wallWidthCm / 2.54).toFixed(1)} in`;
+
+        svgHtml += `
+          <line x1="${wx1}" y1="${baselineY + 34}" x2="${wx2}" y2="${baselineY + 34}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 3" />
+          <line x1="${wx1}" y1="${baselineY + 28}" x2="${wx1}" y2="${baselineY + 40}" stroke="#64748B" stroke-width="1.5" />
+          <line x1="${wx2}" y1="${baselineY + 28}" x2="${wx2}" y2="${baselineY + 40}" stroke="#64748B" stroke-width="1.5" />
+          <text x="410" y="${baselineY + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">Wall / Cabinet Width: ${wallLabel}</text>
+        `;
+      }
+
+      if (state.layout === 'side') {
+        const renderedW = items.reduce((s, i) => s + i.dims.widthCm * scale, 0) + gapPx * (items.length - 1);
+        let curX = (820 - renderedW) / 2;
+
+        items.forEach((item, idx) => {
+          const wPx = item.dims.widthCm * scale;
+          const hPx = item.dims.heightCm * scale;
+          const y = baselineY - hPx;
+
+          // Screen outline
+          svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+
+          // Clean bottom labels
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0F172A">${item.color.label} — ${item.diagIn}"</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 32}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">${item.dims.simplifiedRatio}</text>`;
+
+          if (state.showDimensions) {
+            const wLabel = state.unit === 'cm' ? `${item.dims.widthCm.toFixed(1)} cm` : `${item.dims.widthIn.toFixed(1)} in`;
+            const hLabel = state.unit === 'cm' ? `${item.dims.heightCm.toFixed(1)} cm` : `${item.dims.heightIn.toFixed(1)} in`;
+
+            // Top width leader
+            svgHtml += `
+              <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX}" y1="${y - 14}" x2="${curX}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX + wPx}" y1="${y - 14}" x2="${curX + wPx}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${curX + wPx / 2 - 38}" y="${y - 20}" width="76" height="17" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${wLabel}</text>
+            `;
+
+            // Height leader (left of first, right of subsequent)
+            const onLeft = idx === 0;
+            const hx = onLeft ? curX - 10 : curX + wPx + 10;
+            const badgeX = onLeft ? hx - 70 : hx + 4;
+            svgHtml += `
+              <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="66" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${badgeX + 33}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${hLabel}</text>
+            `;
+          }
+
+          curX += wPx + gapPx;
+        });
+      } else {
+        // Overlay view: all screens centered horizontally along the bottom baseline
+        const cx = 410;
+        // Draw in reverse order (largest first) so outlines remain distinct
+        const sortedItems = [...items].sort((a, b) => b.dims.areaCm2 - a.dims.areaCm2);
+
+        sortedItems.forEach(item => {
+          const wPx = item.dims.widthCm * scale;
+          const hPx = item.dims.heightCm * scale;
+          const x = cx - wPx / 2;
+          const y = baselineY - hPx;
+
+          svgHtml += `<rect x="${x}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+
+          if (state.showDimensions) {
+            const wLabel = state.unit === 'cm'
+              ? `${item.dims.widthCm.toFixed(1)} × ${item.dims.heightCm.toFixed(1)} cm`
+              : `${item.dims.widthIn.toFixed(1)} × ${item.dims.heightIn.toFixed(1)} in`;
+            svgHtml += `<text x="${cx}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${item.color.stroke}">${item.color.label} (${item.diagIn}"): ${wLabel}</text>`;
+          }
+        });
+      }
+
+      layerEl.innerHTML = svgHtml;
+      renderTableAndHighlights(items);
+      renderViewingDistances(items);
+    }
+
+    function renderTableAndHighlights(items: Array<any>) {
+      if (!tbodyEl || items.length === 0) return;
+      const base = items[0].dims;
+
+      if (items.length >= 2 && highlightEl) {
+        const second = items[1];
+        const pct = calculatePercentageDiff(base.areaCm2, second.dims.areaCm2);
+        const sign = pct >= 0 ? 'more' : 'less';
+        highlightEl.innerHTML = `The <strong>${second.diagIn}-inch</strong> television has <strong class="text-blue-600 dark:text-blue-400 font-mono font-bold">${Math.abs(pct).toFixed(2)}%</strong> ${sign} screen area than the <strong>${items[0].diagIn}-inch</strong> television.`;
+      }
+
+      tbodyEl.innerHTML = items.map((item, idx) => {
+        const d = item.dims;
+        const wStr = state.unit === 'cm' ? `${d.widthCm.toFixed(2)} cm` : `${d.widthIn.toFixed(2)} in`;
+        const hStr = state.unit === 'cm' ? `${d.heightCm.toFixed(2)} cm` : `${d.heightIn.toFixed(2)} in`;
+        const aStr = state.unit === 'cm' ? `${Math.round(d.areaCm2).toLocaleString()} cm²` : `${Math.round(d.areaIn2).toLocaleString()} in²`;
+
+        let diffStr = '<span class="text-slate-400">Baseline</span>';
+        if (idx > 0) {
+          const pct = calculatePercentageDiff(base.areaCm2, d.areaCm2);
+          const dw = state.unit === 'cm' ? (d.widthCm - base.widthCm).toFixed(2) : (d.widthIn - base.widthIn).toFixed(2);
+          const dh = state.unit === 'cm' ? (d.heightCm - base.heightCm).toFixed(2) : (d.heightIn - base.heightIn).toFixed(2);
+          const u = state.unit;
+          diffStr = `<span class="text-blue-600 dark:text-blue-400 font-semibold">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span> <span class="text-slate-400 text-xs">(${Number(dw) >= 0 ? '+' : ''}${dw} / ${Number(dh) >= 0 ? '+' : ''}${dh} ${u})</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-4 sm:px-6">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color.stroke}"></span>
+                <span class="font-bold text-slate-900 dark:text-white">${item.color.label}</span>
+                <span class="text-xs text-slate-400">(${d.simplifiedRatio})</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-4 sm:px-6 font-mono font-medium tabular-nums">${item.diagIn}"</td>
+            <td class="py-2.5 px-4 sm:px-6 font-mono tabular-nums">${wStr}</td>
+            <td class="py-2.5 px-4 sm:px-6 font-mono tabular-nums">${hStr}</td>
+            <td class="py-2.5 px-4 sm:px-6 font-mono tabular-nums">${aStr}</td>
+            <td class="py-2.5 px-4 sm:px-6 font-mono text-right tabular-nums">${diffStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderViewingDistances(items: Array<any>) {
+      if (!viewingDistEl) return;
+      viewingDistEl.innerHTML = items.slice(0, 2).map(item => {
+        const vd = calculateViewingDistance(item.diagIn);
+        const smpteFt = `${(vd.smpteMeters.min * 3.28084).toFixed(1)} – ${(vd.smpteMeters.max * 3.28084).toFixed(1)} ft`;
+        const thxFt = `${(vd.thxMeters.min * 3.28084).toFixed(1)} – ${(vd.thxMeters.max * 3.28084).toFixed(1)} ft`;
+        return `
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 flex flex-col gap-1">
+            <strong class="text-slate-900 dark:text-white">${item.diagIn}-inch 4K TV:</strong>
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              Mixed Usage (SMPTE): <span class="font-mono text-slate-900 dark:text-white">${vd.smpteMeters.min} – ${vd.smpteMeters.max} m</span> (${smpteFt})
+            </p>
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              Cinema Immersion (THX): <span class="font-mono text-slate-900 dark:text-white">${vd.thxMeters.min} – ${vd.thxMeters.max} m</span> (${thxFt})
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Event delegation
+    panelEl?.addEventListener('input', e => {
+      const target = e.target as HTMLInputElement;
+      const card = target.closest('[data-tv-id]') as HTMLElement | null;
+      if (!card) return;
+      const tv = state.tvs.find(t => t.id === Number(card.dataset.tvId));
+      if (!tv) return;
+
+      const action = target.dataset.action;
+      const val = parseFloat(target.value);
+      if (isNaN(val) || val <= 0) return;
+
+      if (action === 'diag') tv.diagIn = Math.min(150, Math.max(15, val));
+      if (action === 'arW') tv.arW = val;
+      if (action === 'arH') tv.arH = val;
+      renderCanvas();
+    });
+
+    panelEl?.addEventListener('change', e => {
+      const target = e.target as HTMLSelectElement;
+      const card = target.closest('[data-tv-id]') as HTMLElement | null;
+      if (!card) return;
+      const tv = state.tvs.find(t => t.id === Number(card.dataset.tvId));
+      if (!tv) return;
+
+      if (target.dataset.action === 'ar') {
+        tv.arType = target.value;
+        if (tv.arType === '16:9') { tv.arW = 16; tv.arH = 9; }
+        else if (tv.arType === '21:9') { tv.arW = 21; tv.arH = 9; }
+        else if (tv.arType === '4:3') { tv.arW = 4; tv.arH = 3; }
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    panelEl?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement | null;
+      if (!btn) return;
+      const card = btn.closest('[data-tv-id]') as HTMLElement | null;
+      if (!card) return;
+      const tv = state.tvs.find(t => t.id === Number(card.dataset.tvId));
+      if (!tv) return;
+
+      if (btn.dataset.action === 'preset') {
+        tv.diagIn = Number(btn.dataset.val);
+        renderControls();
+        renderCanvas();
+      } else if (btn.dataset.action === 'remove' && state.tvs.length > 2) {
+        state.tvs = state.tvs.filter(t => t.id !== tv.id);
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    // Unit toggle with unit conversion for wall reference
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newUnit = (btn as HTMLElement).dataset.unit as 'cm' | 'in';
+        if (newUnit === state.unit) return;
+
+        // Convert wall reference input if changed
+        if (inWall && state.wallWidthCm > 0) {
+          if (newUnit === 'in') {
+            inWall.value = (state.wallWidthCm / 2.54).toFixed(1);
+          } else {
+            inWall.value = state.wallWidthCm.toFixed(1);
+          }
+        }
+
+        state.unit = newUnit;
+        root.querySelectorAll('.unit-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.unit === state.unit;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'unit-btn py-1 px-2.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors'
+            : 'unit-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
+        });
+
+        root.querySelectorAll('.wall-unit-label').forEach(el => {
+          el.textContent = state.unit;
+        });
+
+        renderCanvas();
+      });
+    });
+
+    // Add TV button
+    btnAdd?.addEventListener('click', () => {
+      if (state.tvs.length >= 4) return;
+      const presetsLeft = [75, 85, 43, 98];
+      const nextPreset = presetsLeft.find(p => !state.tvs.some(t => t.diagIn === p)) || 75;
+      state.tvs.push({ id: Date.now(), diagIn: nextPreset, arW: 16, arH: 9, arType: '16:9' });
+      renderControls();
+      renderCanvas();
+    });
+
+    // Reset button
+    root.querySelector('#btn-reset')?.addEventListener('click', () => {
+      state.unit = 'cm';
+      state.layout = 'side';
+      state.showDimensions = true;
+      state.showGrid = true;
+      state.showWallRef = false;
+      state.wallWidthCm = 180;
+      state.tvs = DEFAULT_TVS.map(t => ({ ...t }));
+
+      if (chkWall) chkWall.checked = false;
+      if (inWall) inWall.value = '180';
+      const cmBtn = root.querySelector('.unit-btn[data-unit="cm"]') as HTMLElement | null;
+      cmBtn?.click();
+
+      setLayout('side');
+      setDimensions(true);
+      setGrid(true);
+
+      renderControls();
+      renderCanvas();
+    });
+
+    // Wall reference listeners
+    chkWall?.addEventListener('change', () => {
+      state.showWallRef = chkWall.checked;
+      renderCanvas();
+    });
+
+    inWall?.addEventListener('input', () => {
+      const v = parseFloat(inWall.value);
+      if (!isNaN(v) && v > 0) {
+        state.wallWidthCm = state.unit === 'in' ? v * 2.54 : v;
+        renderCanvas();
+      }
+    });
+
+    // Toolbar actions
+    const btnSide = root.querySelector('#layout-side') as HTMLElement | null;
+    const btnOverlay = root.querySelector('#layout-overlay') as HTMLElement | null;
+    function setLayout(m: 'side' | 'overlay') {
+      state.layout = m;
+      btnSide?.setAttribute('aria-pressed', String(m === 'side'));
+      btnOverlay?.setAttribute('aria-pressed', String(m === 'overlay'));
+      if (btnSide) {
+        btnSide.className = m === 'side'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      if (btnOverlay) {
+        btnOverlay.className = m === 'overlay'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      renderCanvas();
+    }
+    btnSide?.addEventListener('click', () => setLayout('side'));
+    btnOverlay?.addEventListener('click', () => setLayout('overlay'));
+
+    const btnDims = root.querySelector('#toggle-dims') as HTMLElement | null;
+    function setDimensions(show: boolean) {
+      state.showDimensions = show;
+      btnDims?.setAttribute('aria-pressed', String(show));
+      if (btnDims) {
+        btnDims.className = show
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      renderCanvas();
+    }
+    btnDims?.addEventListener('click', () => setDimensions(!state.showDimensions));
+
+    const btnGrid = root.querySelector('#toggle-grid') as HTMLElement | null;
+    function setGrid(show: boolean) {
+      state.showGrid = show;
+      btnGrid?.setAttribute('aria-pressed', String(show));
+      stageEl?.classList.toggle('canvas-grid-bg', show);
+      if (btnGrid) {
+        btnGrid.className = show
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+    }
+    btnGrid?.addEventListener('click', () => setGrid(!state.showGrid));
+
+    root.querySelector('#btn-center')?.addEventListener('click', () => {
+      renderCanvas();
+    });
+
+    const btnFullscreen = root.querySelector('#btn-fullscreen') as HTMLElement | null;
+    const tvWorkspace = root.querySelector('#tv-interactive-workspace') as HTMLElement | null;
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === tvWorkspace;
+      const enterIcon = btnFullscreen?.querySelector('.fullscreen-enter-icon');
+      const exitIcon = btnFullscreen?.querySelector('.fullscreen-exit-icon');
+      const exitText = btnFullscreen?.querySelector('.fullscreen-exit-text');
+
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (exitText) exitText.classList.toggle('hidden', !isFs);
+
+      if (btnFullscreen) {
+        btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Toggle fullscreen');
+        btnFullscreen.title = isFs ? 'Exit fullscreen' : 'Fullscreen workspace';
+        if (isFs) {
+          btnFullscreen.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400');
+        } else {
+          btnFullscreen.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400');
+        }
+      }
+
+      setTimeout(renderCanvas, 60);
+    }
+
+    btnFullscreen?.addEventListener('click', () => {
+      if (!tvWorkspace) return;
+      if (!document.fullscreenElement) {
+        tvWorkspace.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    window.addEventListener('resize', () => {
+      renderCanvas();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.fullscreenElement === tvWorkspace) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    renderControls();
+    renderCanvas();
+  }
+
+  // Execute on load and page swaps
+  initTvTool();
+  document.addEventListener('astro:page-load', initTvTool);
+</script>
+
+<style is:global>
+  /* Isolated Fullscreen Styles for TV Size Comparison */
+  #tv-interactive-workspace:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: #FFFFFF !important;
+    color: #20251F !important;
+    overflow: hidden !important;
+    z-index: 99999 !important;
+  }
+
+  html.dark #tv-interactive-workspace:fullscreen,
+  .dark #tv-interactive-workspace:fullscreen {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+  }
+
+  #tv-interactive-workspace:fullscreen .tv-toolbar {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.5rem 1.25rem !important;
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    z-index: 50 !important;
+  }
+
+  html.dark #tv-interactive-workspace:fullscreen .tv-toolbar,
+  .dark #tv-interactive-workspace:fullscreen .tv-toolbar {
+    background-color: #1E293B !important;
+    border-bottom-color: #334155 !important;
+  }
+
+  #tv-interactive-workspace:fullscreen #canvas-stage {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  #tv-interactive-workspace:fullscreen .tv-results-container {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    max-height: 180px !important;
+    overflow-y: auto !important;
+    background-color: #FFFFFF !important;
+    border-top: 1px solid #E2E8F0 !important;
+    z-index: 50 !important;
+  }
+
+  html.dark #tv-interactive-workspace:fullscreen .tv-results-container,
+  .dark #tv-interactive-workspace:fullscreen .tv-results-container {
+    background-color: #1E293B !important;
+    border-top-color: #334155 !important;
+  }
+
+  /* Strict Icon Isolation: Prevent any interface icon from expanding in fullscreen */
+  #tv-interactive-workspace svg:not(#tv-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1.25rem !important;
+    max-height: 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Diagram SVG fills canvas without distortion */
+  #tv-interactive-workspace #tv-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 860px !important;
+    max-height: 420px !important;
+    display: block !important;
+  }
+
+  #tv-interactive-workspace:fullscreen #tv-svg {
+    max-width: 1200px !important;
+    max-height: 62vh !important;
+    margin: auto !important;
+  }
+</style>

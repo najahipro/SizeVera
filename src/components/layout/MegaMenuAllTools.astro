@@ -1,0 +1,35 @@
+---
+import NavItemTool from './NavItemTool.astro';
+import { ALL_TOOLS_MEGA_MENU } from '../../data/navigation';
+---
+
+<div
+  id="menu-panel-all"
+  class="dropdown-panel hidden absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50 w-screen max-w-7xl px-4 sm:px-6 lg:px-8 transition-all"
+  role="region"
+  aria-label="All Tools Mega Menu"
+>
+  <!-- Card Container with subtle shadow and border radius -->
+  <div class="relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl p-6 lg:p-7">
+
+    <!-- Triangular Pointer (Aligned precisely over the 'All Tools' trigger) -->
+    <div class="absolute -top-2 left-[58%] lg:left-[55%] -translate-x-1/2 w-4 h-4 bg-white dark:bg-slate-900 border-t border-l border-slate-200/90 dark:border-slate-800 transform rotate-45 pointer-events-none"></div>
+
+    <!-- 6 Columns, 5 Tools each (Preserving all 30 tools with colorful technical icons) -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 lg:gap-4 divide-y sm:divide-y-0 divide-slate-100 dark:divide-slate-800">
+      {ALL_TOOLS_MEGA_MENU.map((col) => (
+        <div class="space-y-1.5 pt-4 sm:pt-0">
+          <h4 class="text-[11px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase px-2.5 pb-1">
+            {col.title}
+          </h4>
+          <div class="flex flex-col space-y-0.5">
+            {col.tools.map((tool) => (
+              <NavItemTool tool={tool} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</div>

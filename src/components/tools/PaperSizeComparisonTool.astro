@@ -1,0 +1,730 @@
+---
+// SizeVera — Paper Size Comparison Component (Tool 16)
+// Authoritative visual reference: sizevera_paper_size_comparison.html
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Paper Size Comparison Workspace"
+    id="paper-comp-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+      <!-- Unit Selector -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Units</span>
+        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="mm" class="unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition">mm</button>
+          <button type="button" data-unit="cm" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">cm</button>
+          <button type="button" data-unit="in" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">inches</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Paper Panels (Up to 4 papers) -->
+      <div id="papers-panel" class="flex flex-col gap-2.5"></div>
+
+      <!-- Add Paper Button -->
+      <button
+        id="btn-add-paper"
+        type="button"
+        class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-blue-600 dark:text-blue-400 text-xs font-medium transition"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Add Paper (Max 4)</span>
+      </button>
+
+      <!-- Reset Comparison Button -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Comparison</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Visualization Canvas & Results Table -->
+    <div id="paper-comparison-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- Visualization Toolbar -->
+      <div class="px-4 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-0.5 shrink-0" role="group" aria-label="Layout mode">
+            <button id="layout-side" type="button" aria-pressed="true" class="layout-btn h-8 px-2.5 sm:px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold whitespace-nowrap transition">Side by Side</button>
+            <button id="layout-center" type="button" aria-pressed="false" class="layout-btn h-8 px-2.5 sm:px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap transition">Overlay Center</button>
+            <button id="layout-corner" type="button" aria-pressed="false" class="layout-btn h-8 px-2.5 sm:px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap transition">Overlay Corner</button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block shrink-0" aria-hidden="true"></span>
+
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+            <span>Dimensions</span>
+          </button>
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Grid</span>
+          </button>
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>Center View</span>
+          </button>
+          <button id="btn-fullscreen" type="button" aria-label="Enter fullscreen mode" title="Fullscreen workspace" class="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap shrink-0 shadow-2xs text-xs font-medium">
+            <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+            </svg>
+            <span id="fs-btn-text" class="fs-btn-text text-xs font-medium whitespace-nowrap">Fullscreen</span>
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+          Shared proportional scale
+        </div>
+      </div>
+
+      <!-- Proportional Visualization Canvas -->
+      <div id="canvas-container" class="relative w-full h-[280px] sm:h-[340px] lg:h-[400px] canvas-grid-bg bg-slate-50/50 dark:bg-slate-950/40 flex items-center justify-center overflow-hidden border-b border-slate-200 dark:border-slate-800">
+        <svg id="paper-svg" viewBox="0 0 820 380" class="w-full h-full max-w-[820px] select-none" aria-label="Proportional paper size comparison diagram">
+          <g id="papers-layer"></g>
+        </svg>
+      </div>
+
+      <!-- Proportional Scale Note & Copy -->
+      <div class="px-5 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <span>Proportional comparison only — sheets are scaled to fit the canvas, not actual physical size.</span>
+        <button id="btn-copy" type="button" class="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Copy Dimensions</span>
+        </button>
+      </div>
+
+      <!-- Compact Comparison Table -->
+      <div class="p-5">
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 font-semibold text-slate-700 dark:text-slate-300">
+                <th class="py-2.5 px-3">Paper Format</th>
+                <th class="py-2.5 px-3">Width</th>
+                <th class="py-2.5 px-3">Height</th>
+                <th id="th-surface-area" class="py-2.5 px-3">Surface Area (mm²)</th>
+                <th class="py-2.5 px-3">Relative Area</th>
+                <th class="py-2.5 px-3 text-right">Diff vs Paper A</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Concise Usage Instructions -->
+  <section aria-label="How to compare paper sizes" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Select up to four formats.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Filter by ISO A/B, JIS B, RA/SRA, North American, or ANSI families, or enter custom sheet dimensions.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Compare side by side or overlaid.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Align bottom edges side by side, or switch to Overlay Center or Overlay Corner to inspect margin differences.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Review area and proportions.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Check surface area in cm² and percentage differences relative to Paper A in the comparison table.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practical Example & Accuracy Note -->
+  <section aria-label="A3 vs A4 vs A5 example and ISO explanation" class="text-center flex flex-col items-center gap-1.5 py-1">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-4xl text-pretty">
+      <strong class="font-semibold text-slate-900 dark:text-white">A3 vs A4 vs A5:</strong>
+      An <span class="font-mono text-slate-900 dark:text-white font-medium">A3</span> sheet (<span class="font-mono">297 × 420 mm</span>, <span class="font-mono">1247.40 cm²</span>) has twice the area of
+      <span class="font-mono text-slate-900 dark:text-white font-medium">A4</span> (<span class="font-mono">210 × 297 mm</span>, <span class="font-mono">623.70 cm²</span>) and four times the area of
+      <span class="font-mono text-slate-900 dark:text-white font-medium">A5</span> (<span class="font-mono">148 × 210 mm</span>, <span class="font-mono">310.80 cm²</span>).
+    </p>
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-3xl text-pretty">
+      ISO A-series proportions follow a 1:√2 aspect ratio so halving the long side preserves the same ratio; ISO 216 rounds dimensions to whole millimeters (e.g. 210 ÷ 2 = 105, 297 ÷ 2 = 148 mm instead of 148.5 mm). Sources: ISO 216, JIS P 0138, ANSI/ASME Y14.1.
+    </p>
+  </section>
+</div>
+
+<!-- CLIENT SCRIPT -->
+<script>
+  import { PAPER_REGISTRY, filterPapers, type PaperFamily, type PaperSizeEntry } from '../../core/data/paperRegistry';
+
+  interface PaperSlot {
+    slotId: number;
+    paperId: string;
+    familyFilter: string;
+    search: string;
+    isOpen: boolean;
+    isCustom: boolean;
+    name: string;
+    w: number;
+    h: number;
+    colorId: string;
+  }
+
+  const COLOR_OPTIONS = [
+    { id: 'blue', name: 'Blue', stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.06)' },
+    { id: 'teal', name: 'Teal', stroke: '#14B8A6', fill: 'rgba(20, 184, 166, 0.06)' },
+    { id: 'amber', name: 'Amber', stroke: '#D97706', fill: 'rgba(217, 119, 6, 0.06)' },
+    { id: 'indigo', name: 'Indigo', stroke: '#4F46E5', fill: 'rgba(79, 70, 229, 0.06)' }
+  ];
+
+  function makeSlot(paperId: string, colorId: string, slotId: number): PaperSlot {
+    const p = PAPER_REGISTRY.find(x => x.id === paperId) || PAPER_REGISTRY[3]; // A3 default
+    return {
+      slotId,
+      paperId: p.id,
+      familyFilter: 'All',
+      search: '',
+      isOpen: false,
+      isCustom: false,
+      name: p.name,
+      w: p.w,
+      h: p.h,
+      colorId
+    };
+  }
+
+  const state = {
+    unit: 'mm' as 'mm' | 'cm' | 'in',
+    layout: 'side' as 'side' | 'center' | 'corner',
+    showDimensions: true,
+    showGrid: true,
+    papers: [
+      makeSlot('a3', 'blue', 1),
+      makeSlot('a4', 'teal', 2),
+      makeSlot('a5', 'amber', 3)
+    ]
+  };
+
+  function initPaperComparison() {
+    const root = document.getElementById('paper-comp-root');
+    if (!root) return;
+    const elPanel = root.querySelector('#papers-panel') as HTMLDivElement;
+    const elBtnAdd = root.querySelector('#btn-add-paper') as HTMLButtonElement;
+    const elBtnReset = root.querySelector('#btn-reset') as HTMLButtonElement;
+    const elLayer = root.querySelector('#papers-layer') as SVGGElement;
+    const elTbody = root.querySelector('#results-tbody') as HTMLTableSectionElement;
+    const elCanvas = root.querySelector('#canvas-container') as HTMLDivElement;
+
+    function getColor(colorId: string) {
+      return COLOR_OPTIONS.find(c => c.id === colorId) || COLOR_OPTIONS[0];
+    }
+
+    function fmtDim(mm: number): string {
+      if (state.unit === 'cm') return (mm / 10).toFixed(2) + ' cm';
+      if (state.unit === 'in') return (mm / 25.4).toFixed(2) + ' in';
+      return Number(mm).toFixed(mm % 1 === 0 ? 0 : 1) + ' mm';
+    }
+
+    function fmtArea(wMm: number, hMm: number): string {
+      if (state.unit === 'cm') {
+        return ((wMm * hMm) / 100).toFixed(2) + ' cm²';
+      }
+      if (state.unit === 'in') {
+        return ((wMm / 25.4) * (hMm / 25.4)).toFixed(2) + ' in²';
+      }
+      return (wMm * hMm).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' mm²';
+    }
+
+    function fromMm(mm: number): number {
+      if (state.unit === 'cm') return Number((mm / 10).toFixed(2));
+      if (state.unit === 'in') return Number((mm / 25.4).toFixed(2));
+      return Number(mm.toFixed(1));
+    }
+
+    function toMm(val: number): number {
+      if (state.unit === 'cm') return val * 10;
+      if (state.unit === 'in') return val * 25.4;
+      return val;
+    }
+
+    function renderControls() {
+      if (!elPanel) return;
+      elPanel.innerHTML = state.papers.map((p, idx) => {
+        const c = getColor(p.colorId);
+        const canRemove = state.papers.length > 2;
+        const filtered = filterPapers(p.familyFilter, p.search);
+
+        return `
+          <div data-slot-id="${p.slotId}" class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-white dark:bg-slate-900 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.stroke}"></span>
+                <span class="text-xs font-semibold text-slate-900 dark:text-white">Paper ${String.fromCharCode(65 + idx)}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="rotate" title="Rotate 90°" class="p-1 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                </button>
+                <button type="button" data-action="toggle-custom" class="text-[10px] px-1.5 py-0.5 rounded border ${p.isCustom ? 'border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+                  Custom
+                </button>
+                ${canRemove ? `
+                  <button type="button" data-action="remove" aria-label="Remove Paper" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${!p.isCustom ? `
+              <button type="button" data-action="toggle-dropdown" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-slate-300 dark:hover:border-slate-600 flex items-center justify-between gap-1.5 text-left text-xs outline-none">
+                <span class="font-medium text-slate-900 dark:text-white truncate">${p.name}</span>
+                <span class="font-mono text-[11px] text-slate-500 shrink-0">${fmtDim(p.w)} × ${fmtDim(p.h)}</span>
+              </button>
+
+              ${p.isOpen ? `
+                <div class="border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 p-1.5 flex flex-col gap-1.5 shadow-sm">
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" data-action="search" value="${p.search}" placeholder="Search format..." class="flex-1 min-w-0 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                    <select data-action="family" aria-label="Paper family" class="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                      ${['All', 'ISO A', 'ISO B', 'JIS B', 'RA/SRA', 'NA', 'ANSI'].map(f => `<option value="${f}" ${p.familyFilter === f ? 'selected' : ''}>${f}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map(item => `
+                      <button type="button" data-action="pick-paper" data-paper-id="${item.id}" class="w-full px-2 py-1.5 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 ${item.id === p.paperId ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'text-slate-800 dark:text-slate-200'}">
+                        <span class="text-xs">${item.name}</span>
+                        <span class="font-mono text-[10px] text-slate-400">${item.w}×${item.h} mm</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            ` : `
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500">W (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" data-action="custom-w" value="${fromMm(p.w)}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500">H (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" data-action="custom-h" value="${fromMm(p.h)}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                </label>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      if (elBtnAdd) {
+        elBtnAdd.disabled = state.papers.length >= 4;
+        elBtnAdd.classList.toggle('opacity-50', state.papers.length >= 4);
+      }
+    }
+
+    function renderCanvas() {
+      if (!elLayer) return;
+      const items = state.papers.map(p => ({ ...p, color: getColor(p.colorId) }));
+      const maxH = Math.max(...items.map(i => i.h), 1);
+      const totalW = state.layout === 'side'
+        ? items.reduce((s, i) => s + i.w, 0)
+        : Math.max(...items.map(i => i.w), 1);
+
+      const gapPx = state.layout === 'side' ? (items.length > 2 ? 40 : 54) : 0;
+      const availW = 720 - gapPx * (items.length - 1);
+      const availH = 230;
+      const scale = Math.min(availW / totalW, availH / maxH);
+
+      const baselineY = 320;
+      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" class="dark:stroke-slate-700" />`;
+
+      if (state.layout === 'side') {
+        const renderedW = items.reduce((s, i) => s + i.w * scale, 0) + gapPx * (items.length - 1);
+        let curX = (820 - renderedW) / 2;
+
+        items.forEach((item, idx) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const y = baselineY - hPx;
+
+          // Clean paper interior
+          svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+
+          // External labels below baseline
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0F172A" class="dark:fill-white">${item.name}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 34}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B" class="dark:fill-slate-400">${fmtDim(item.w)} × ${fmtDim(item.h)}</text>`;
+
+          if (state.showDimensions) {
+            // Top width arrow
+            svgHtml += `
+              <line x1="${curX}" y1="${y - 12}" x2="${curX + wPx}" y2="${y - 12}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX}" y1="${y - 16}" x2="${curX}" y2="${y - 8}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX + wPx}" y1="${y - 16}" x2="${curX + wPx}" y2="${y - 8}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${curX + wPx / 2 - 28}" y="${y - 21}" width="56" height="18" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#0F172A" class="dark:fill-white">${fmtDim(item.w)}</text>
+            `;
+
+            // Height indicator alongside vertical dimension line (rotated so it never collides with adjacent sheets)
+            const hx = curX - 8;
+            svgHtml += `
+              <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <text x="${hx - 4}" y="${y + hPx / 2}" transform="rotate(-90, ${hx - 4}, ${y + hPx / 2})" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#0F172A" class="dark:fill-white">${fmtDim(item.h)}</text>
+            `;
+          }
+
+          curX += wPx + gapPx;
+        });
+      } else if (state.layout === 'center') {
+        // Genuine horizontal & vertical center alignment
+        const maxW = Math.max(...items.map(i => i.w));
+        const maxH = Math.max(...items.map(i => i.h));
+        const centerY = 190;
+        const centerX = 340;
+        const maxRightX = centerX + (maxW * scale) / 2;
+        const calloutX = Math.min(650, maxRightX + 16);
+
+        items.forEach((item, i) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const x = centerX - wPx / 2;
+          const y = centerY - hPx / 2;
+          svgHtml += `<rect x="${x}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+          if (state.showDimensions) {
+            const textY = centerY - (items.length * 24) / 2 + i * 24 + 14;
+            svgHtml += `
+              <circle cx="${calloutX}" cy="${textY - 4}" r="3.5" fill="${item.color.stroke}" />
+              <text x="${calloutX + 10}" y="${textY}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="${item.color.stroke}">${item.name}: ${fmtDim(item.w)} × ${fmtDim(item.h)}</text>
+            `;
+          }
+        });
+      } else {
+        // Overlay Corner: shared bottom-left anchor
+        const maxW = Math.max(...items.map(i => i.w));
+        const maxH = Math.max(...items.map(i => i.h));
+        const cornerX = 140;
+        const calloutX = cornerX + maxW * scale + 20;
+
+        items.forEach((item, i) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const x = cornerX;
+          const y = baselineY - hPx;
+          svgHtml += `<rect x="${x}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+          if (state.showDimensions) {
+            const textY = baselineY - (items.length * 24) + i * 24 + 14;
+            svgHtml += `
+              <circle cx="${calloutX}" cy="${textY - 4}" r="3.5" fill="${item.color.stroke}" />
+              <text x="${calloutX + 10}" y="${textY}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="${item.color.stroke}">${item.name}: ${fmtDim(item.w)} × ${fmtDim(item.h)}</text>
+            `;
+          }
+        });
+      }
+
+      elLayer.innerHTML = svgHtml;
+      renderTable(items);
+    }
+
+    function renderTable(items: (PaperSlot & { color: typeof COLOR_OPTIONS[0] })[]) {
+      if (!elTbody) return;
+      const thArea = root?.querySelector('#th-surface-area');
+      if (thArea) {
+        thArea.textContent = `Surface Area (${state.unit === 'cm' ? 'cm²' : state.unit === 'in' ? 'in²' : 'mm²'})`;
+      }
+      const baseArea = (items[0].w * items[0].h) / 100;
+      elTbody.innerHTML = items.map((item, idx) => {
+        const areaCm2 = (item.w * item.h) / 100;
+        const rel = areaCm2 / baseArea;
+        const pct = (rel - 1) * 100;
+        const diffStr = idx === 0
+          ? '<span class="text-slate-400">Baseline</span>'
+          : `<span class="text-blue-600 dark:text-blue-400 font-semibold">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color.stroke}"></span>
+                <span class="font-medium font-sans text-slate-900 dark:text-white">${item.name}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${fmtDim(item.w)}</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${fmtDim(item.h)}</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300 font-mono">${fmtArea(item.w, item.h)}</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${rel.toFixed(2)}×</td>
+            <td class="py-2.5 px-3 tabular-nums text-right">${diffStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Unit toggle
+    const updateUnitButtons = () => {
+      root.querySelectorAll('.unit-btn').forEach(b => {
+        const active = (b as HTMLElement).dataset.unit === state.unit;
+        b.className = active
+          ? 'unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition'
+          : 'unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+    };
+
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = (btn as HTMLElement).dataset.unit as 'mm' | 'cm' | 'in';
+        updateUnitButtons();
+        renderControls();
+        renderCanvas();
+      });
+    });
+
+    // Panel delegated clicks
+    elPanel?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement | null;
+      if (!btn) return;
+      const card = btn.closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.papers.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+
+      const action = btn.dataset.action;
+      if (action === 'toggle-dropdown') {
+        state.papers.forEach(x => { if (x.slotId !== p.slotId) x.isOpen = false; });
+        p.isOpen = !p.isOpen;
+        renderControls();
+      } else if (action === 'pick-paper') {
+        const item = PAPER_REGISTRY.find(x => x.id === btn.dataset.paperId);
+        if (item) {
+          Object.assign(p, { paperId: item.id, name: item.name, w: item.w, h: item.h, isOpen: false, isCustom: false });
+          renderControls();
+          renderCanvas();
+        }
+      } else if (action === 'rotate') {
+        [p.w, p.h] = [p.h, p.w];
+        renderControls();
+        renderCanvas();
+      } else if (action === 'toggle-custom') {
+        p.isCustom = !p.isCustom;
+        p.isOpen = false;
+        if (p.isCustom) p.name = 'Custom Sheet';
+        renderControls();
+        renderCanvas();
+      } else if (action === 'remove' && state.papers.length > 2) {
+        state.papers = state.papers.filter(x => x.slotId !== p.slotId);
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    // Panel delegated inputs
+    elPanel?.addEventListener('input', e => {
+      const card = (e.target as HTMLElement).closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.papers.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+      const target = e.target as HTMLInputElement;
+      const action = target.dataset.action;
+
+      if (action === 'search') {
+        p.search = target.value;
+        renderControls();
+        const newInput = elPanel.querySelector(`[data-slot-id="${p.slotId}"] [data-action="search"]`) as HTMLInputElement | null;
+        if (newInput) { newInput.focus(); newInput.setSelectionRange(p.search.length, p.search.length); }
+      } else {
+        const val = parseFloat(target.value);
+        if (action === 'custom-w' && Number.isFinite(val) && val > 0) p.w = toMm(val);
+        if (action === 'custom-h' && Number.isFinite(val) && val > 0) p.h = toMm(val);
+        renderCanvas();
+      }
+    });
+
+    // Panel delegated select change
+    elPanel?.addEventListener('change', e => {
+      const card = (e.target as HTMLElement).closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.papers.find(x => x.slotId === Number(card.dataset.slotId));
+      const target = e.target as HTMLSelectElement;
+      if (p && target.dataset.action === 'family') {
+        p.familyFilter = target.value;
+        renderControls();
+      }
+    });
+
+    // Add paper
+    elBtnAdd?.addEventListener('click', () => {
+      if (state.papers.length >= 4) return;
+      state.papers.push(makeSlot('letter', 'indigo', Date.now()));
+      renderControls();
+      renderCanvas();
+    });
+
+    // Layout buttons
+    const setLayout = (mode: 'side' | 'center' | 'corner', btnId: string) => {
+      state.layout = mode;
+      root.querySelectorAll('.layout-btn').forEach(b => {
+        const active = b.id === btnId;
+        b.setAttribute('aria-pressed', String(active));
+        b.className = active
+          ? 'layout-btn h-7 px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition'
+          : 'layout-btn h-7 px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      });
+      renderCanvas();
+    };
+
+    root.querySelector('#layout-side')?.addEventListener('click', () => setLayout('side', 'layout-side'));
+    root.querySelector('#layout-center')?.addEventListener('click', () => setLayout('center', 'layout-center'));
+    root.querySelector('#layout-corner')?.addEventListener('click', () => setLayout('corner', 'layout-corner'));
+
+    // View toggles
+    root.querySelector('#toggle-dims')?.addEventListener('click', e => {
+      state.showDimensions = !state.showDimensions;
+      (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(state.showDimensions));
+      renderCanvas();
+    });
+
+    root.querySelector('#toggle-grid')?.addEventListener('click', () => {
+      state.showGrid = !state.showGrid;
+      elCanvas?.classList.toggle('canvas-grid-bg', state.showGrid);
+    });
+
+    root.querySelector('#btn-center')?.addEventListener('click', renderCanvas);
+
+    const workspaceStage = root.querySelector('#paper-comparison-workspace') as HTMLElement | null;
+    const fsBtn = root.querySelector('#btn-fullscreen');
+    const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+    const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+    const fsBtnText = root.querySelector('#fs-btn-text');
+
+    const updateFsUI = () => {
+      const isFs = document.fullscreenElement === workspaceStage;
+      enterIcon?.classList.toggle('hidden', isFs);
+      exitIcon?.classList.toggle('hidden', !isFs);
+      if (fsBtnText) fsBtnText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      if (fsBtn) {
+        fsBtn.setAttribute('aria-label', isFs ? 'Exit fullscreen mode' : 'Enter fullscreen mode');
+        fsBtn.setAttribute('title', isFs ? 'Exit fullscreen mode (Esc)' : 'Fullscreen workspace');
+      }
+      setTimeout(renderCanvas, 60);
+    };
+
+    fsBtn?.addEventListener('click', () => {
+      if (!workspaceStage) return;
+      if (!document.fullscreenElement) {
+        workspaceStage.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFsUI);
+
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && document.fullscreenElement === workspaceStage) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    document.addEventListener('keydown', onKeydown);
+
+    // Copy dimensions
+    root.querySelector('#btn-copy')?.addEventListener('click', e => {
+      const text = state.papers.map(p => `${p.name}: ${fmtDim(p.w)} × ${fmtDim(p.h)} (${fmtArea(p.w, p.h)})`).join(' | ');
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const span = (e.currentTarget as HTMLElement).querySelector('span:last-child');
+      if (span) {
+        span.textContent = 'Copied';
+        setTimeout(() => { span.textContent = 'Copy Dimensions'; }, 1500);
+      }
+    });
+
+    // Reset
+    elBtnReset?.addEventListener('click', () => {
+      state.unit = 'mm';
+      state.layout = 'side';
+      state.papers = [makeSlot('a3', 'blue', 1), makeSlot('a4', 'teal', 2), makeSlot('a5', 'amber', 3)];
+      updateUnitButtons();
+      setLayout('side', 'layout-side');
+      renderControls();
+      renderCanvas();
+    });
+
+    renderControls();
+    renderCanvas();
+  }
+
+  document.addEventListener('astro:page-load', initPaperComparison);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPaperComparison);
+  } else {
+    initPaperComparison();
+  }
+</script>
+
+<style is:global>
+  #paper-comparison-workspace:fullscreen {
+    background-color: #ffffff;
+    width: 100vw !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: auto !important;
+  }
+  .dark #paper-comparison-workspace:fullscreen {
+    background-color: #0f172a;
+  }
+  #paper-comparison-workspace:fullscreen svg:not(#paper-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+  }
+  #paper-comparison-workspace:fullscreen #paper-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 820px !important;
+    max-height: 75vh !important;
+  }
+  #paper-comparison-workspace:fullscreen #canvas-container {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 380px !important;
+  }
+</style>

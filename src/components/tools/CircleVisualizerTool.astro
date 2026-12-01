@@ -1,0 +1,946 @@
+---
+// SizeVera — Circle Size Visualizer Component
+// Faithfully reproducing sizevera_circle_size_visualizer.html
+---
+
+<div id="circle-visualizer-root" class="w-full space-y-6">
+
+  <!-- UNIFIED WORKSPACE (ONE CONNECTED CONTAINER) -->
+  <section aria-label="Circle Size Visualizer Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs">
+
+    <!-- LEFT CALCULATOR PANEL (320px WIDE ON DESKTOP) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[320px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col gap-4 sm:gap-5">
+
+      <!-- 1. MEASUREMENT UNIT SELECTOR -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Measurement Unit</span>
+        <div class="grid grid-cols-3 gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-lg border border-slate-200 dark:border-slate-700" role="radiogroup" aria-label="Measurement unit">
+          <button type="button" data-unit="mm" aria-pressed="false" class="unit-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">mm</button>
+          <button type="button" data-unit="cm" aria-pressed="true" class="unit-btn py-1 px-2.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors">cm</button>
+          <button type="button" data-unit="in" aria-pressed="false" class="unit-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">inches</button>
+        </div>
+      </div>
+
+      <!-- 2. FOUR SYNCHRONIZED NUMERIC INPUTS -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Diameter (<span class="unit-label">cm</span>)</span>
+          <input
+            id="input-diameter"
+            type="number"
+            step="0.01"
+            min="0.01"
+            value="5.00"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+          >
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Radius (<span class="unit-label">cm</span>)</span>
+          <input
+            id="input-radius"
+            type="number"
+            step="0.01"
+            min="0.01"
+            value="2.50"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+          >
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Circumference (<span class="unit-label">cm</span>)</span>
+          <input
+            id="input-circumference"
+            type="number"
+            step="0.01"
+            min="0.01"
+            value="15.71"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+          >
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Area (<span class="unit-sq-label">cm²</span>)</span>
+          <input
+            id="input-area"
+            type="number"
+            step="0.01"
+            min="0.01"
+            value="19.63"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+          >
+        </label>
+      </div>
+
+      <!-- 3. INTERACTIVE DIAMETER SLIDER -->
+      <label class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Adjust Diameter</span>
+          <span id="slider-readout" class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold tabular-nums">5.00 cm</span>
+        </div>
+        <input id="slider-diameter" type="range" min="0.5" max="35" step="0.1" value="5.0" class="w-full accent-blue-600 cursor-pointer">
+      </label>
+
+      <!-- 4. CIRCULAR OBJECT PRESETS -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Circular Object Presets</span>
+        <div class="grid grid-cols-1 gap-1">
+          <button type="button" data-preset="quarter" class="preset-btn flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-900 dark:text-white transition-colors">
+            <span>US Quarter</span>
+            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">24.26 mm</span>
+          </button>
+          <button type="button" data-preset="eur1" class="preset-btn flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-900 dark:text-white transition-colors">
+            <span>€1 Coin</span>
+            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">23.25 mm</span>
+          </button>
+          <button type="button" data-preset="watch42" class="preset-btn flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-900 dark:text-white transition-colors">
+            <span>42 mm Watch Case</span>
+            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">42.00 mm</span>
+          </button>
+          <button type="button" data-preset="cd" class="preset-btn flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-900 dark:text-white transition-colors">
+            <span>CD / DVD</span>
+            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">120.00 mm</span>
+          </button>
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" data-preset="pizza10" class="preset-btn flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-900 dark:text-white transition-colors">
+              <span>10" Pizza</span>
+            </button>
+            <button type="button" data-preset="pizza12" class="preset-btn flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs text-slate-900 dark:text-white transition-colors">
+              <span>12" Pizza</span>
+            </button>
+          </div>
+          <button type="button" data-preset="custom" class="preset-btn flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-xs text-blue-600 dark:text-blue-400 font-semibold transition-colors">
+            <span>Custom Circle</span>
+            <span class="font-mono text-xs">5.00 cm</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. EXPANDABLE MATHEMATICAL FORMULAS -->
+      <details class="border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50/70 dark:bg-slate-800/40">
+        <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white list-none">
+          <span>Mathematical Formulas</span>
+          <svg class="w-4 h-4 text-slate-400 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </summary>
+        <div class="px-3 pb-3 pt-1 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col gap-1 font-mono text-xs text-slate-600 dark:text-slate-400">
+          <div>d = 2r</div>
+          <div>C = π × d = 2πr</div>
+          <div>A = π × r²</div>
+        </div>
+      </details>
+
+      <!-- 6. RESET DIMENSIONS BUTTON -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors shadow-2xs"
+        >
+          <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          <span>Reset Dimensions</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT VISUALIZATION CANVAS -->
+    <div id="circle-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- TOOLBAR -->
+      <div class="circle-toolbar px-4 sm:px-5 py-2 border-b border-slate-200 dark:border-slate-800 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-slate-900 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- View Mode -->
+          <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 gap-0.5" role="radiogroup" aria-label="View mode">
+            <button id="mode-actual" type="button" aria-pressed="true" class="h-7 px-2.5 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs transition-colors whitespace-nowrap">
+              Actual Size (1:1)
+            </button>
+            <button id="mode-fit" type="button" aria-pressed="false" class="h-7 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap">
+              Fit to Screen
+            </button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true"></span>
+
+          <!-- Toggles -->
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            <span>Dimensions</span>
+          </button>
+
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="3" width="7" height="7" stroke-width="2"></rect>
+              <rect x="14" y="3" width="7" height="7" stroke-width="2"></rect>
+              <rect x="14" y="14" width="7" height="7" stroke-width="2"></rect>
+              <rect x="3" y="14" width="7" height="7" stroke-width="2"></rect>
+            </svg>
+            <span>Grid</span>
+          </button>
+
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="3" stroke-width="2"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v4m0 12v4M2 12h4m12 0h4"></path>
+            </svg>
+            <span>Center</span>
+          </button>
+
+          <button
+            id="btn-fullscreen"
+            type="button"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen workspace"
+            class="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shadow-2xs inline-flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
+          >
+            <svg class="w-4 h-4 fullscreen-enter-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            <span class="fullscreen-exit-text hidden whitespace-nowrap font-medium">Exit Fullscreen</span>
+          </button>
+        </div>
+
+        <!-- Calibration Status & Action -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div
+            id="calibration-status-badge"
+            class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300 font-medium whitespace-nowrap text-xs shadow-2xs"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" aria-hidden="true"></span>
+            <span id="calibration-status-text">Uncalibrated</span>
+          </div>
+
+          <button
+            id="btn-open-calibrate"
+            type="button"
+            class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold shadow-2xs whitespace-nowrap"
+          >
+            <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M2.628 1.601C5.028 1.206 7.49 1 10 1s4.973.206 7.372.601a.75.75 0 01.628.74v2.288a2.25 2.25 0 01-.659 1.59l-4.682 4.683a2.25 2.25 0 00-.659 1.59v3.037c0 .684-.31 1.33-.844 1.757l-1.937 1.55A.75.75 0 018 18.25v-5.757a2.25 2.25 0 00-.659-1.591L2.659 6.22A2.25 2.25 0 012 4.629V2.34a.75.75 0 01.628-.74z" clip-rule="evenodd" />
+            </svg>
+            <span>Calibrate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SCALE BANNER STRIP -->
+      <div id="scale-banner" class="px-4 sm:px-5 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <span id="scale-banner-text">Approximate preview — calibrate your screen before placing physical circular objects against the display.</span>
+        <span id="overflow-note" class="hidden text-amber-600 dark:text-amber-400 font-semibold">Exceeds canvas at 1:1 — switch to Fit to Screen</span>
+      </div>
+
+      <!-- SPATIOUS ENGINEERING CANVAS (CLEAN INTERIOR) -->
+      <div
+        id="canvas-stage"
+        class="circle-canvas relative flex-1 min-h-[300px] sm:min-h-[400px] lg:min-h-[500px] bg-slate-50/50 dark:bg-[#070B14] canvas-grid-bg overflow-hidden flex items-center justify-center p-0"
+      >
+        <svg
+          id="circle-svg"
+          class="w-full h-full overflow-visible select-none"
+          viewBox="0 0 760 420"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Circle size visualization with diameter dimension line"
+        >
+          <defs>
+            <marker id="circle-dim-arrow-start" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M7 1L1 4L7 7" fill="none" stroke="#2563EB" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </marker>
+            <marker id="circle-dim-arrow-end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1 1L7 4L1 7" fill="none" stroke="#2563EB" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </marker>
+          </defs>
+          <g id="circle-layer"></g>
+        </svg>
+      </div>
+
+      <!-- SUMMARY RESULTS BAR -->
+      <div id="circle-results-bar" class="circle-results-bar px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Diameter:</span>
+            <span id="stat-d" class="font-mono text-sm text-slate-900 dark:text-white font-semibold tabular-nums">5.00 cm</span>
+          </div>
+
+          <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Radius:</span>
+            <span id="stat-r" class="font-mono text-sm text-slate-900 dark:text-white font-semibold tabular-nums">2.50 cm</span>
+          </div>
+
+          <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Circumference:</span>
+            <span id="stat-c" class="font-mono text-sm text-slate-900 dark:text-white font-semibold tabular-nums">15.71 cm</span>
+          </div>
+
+          <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Area:</span>
+            <span id="stat-a" class="font-mono text-sm text-slate-900 dark:text-white font-semibold tabular-nums">19.63 cm²</span>
+          </div>
+        </div>
+
+        <div class="text-slate-500 dark:text-slate-400">
+          Scale: <span id="scale-readout" class="font-medium text-slate-700 dark:text-slate-300">Approximate (Uncalibrated)</span>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- 3 COMPACT USAGE INSTRUCTION CARDS + FORMULAS/EXAMPLE -->
+  <section aria-label="How to use Circle Size Visualizer" class="flex flex-col gap-3">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">1</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Enter any circle measurement.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Type a diameter, radius, circumference, or area, or select a circular object preset.</p>
+        </div>
+      </article>
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">2</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">View the calculated dimensions.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">All four geometric values synchronize automatically in millimeters, centimeters, or inches.</p>
+        </div>
+      </article>
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">3</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Calibrate to preview actual size.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Calibrate with a standard bank card to hold coins, lids, or watch cases directly against the outline.</p>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="text-center text-xs text-slate-500 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
+      Formulas: <span class="font-mono text-slate-700 dark:text-slate-300">d = 2r</span>, <span class="font-mono text-slate-700 dark:text-slate-300">C = πd</span>, <span class="font-mono text-slate-700 dark:text-slate-300">A = πr²</span>. Example: A <span class="font-mono text-slate-700 dark:text-slate-300">5.00 cm</span> diameter circle has a <span class="font-mono text-slate-700 dark:text-slate-300">2.50 cm</span> radius, <span class="font-mono text-slate-700 dark:text-slate-300">15.71 cm</span> circumference, and <span class="font-mono text-slate-700 dark:text-slate-300">19.63 cm²</span> area.
+    </p>
+  </section>
+
+  <!-- SHARED SCREEN CALIBRATION MODAL -->
+  <dialog
+    id="calibration-modal"
+    aria-labelledby="cal-modal-title"
+    class="w-full max-w-xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0 text-slate-900 dark:text-slate-100 shadow-2xl backdrop:bg-slate-900/50"
+  >
+    <header class="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex flex-col gap-0.5">
+        <h2 id="cal-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Calibrate Your Screen</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Match a standard bank card (85.60 × 53.98 mm) or a known physical ruler length.</p>
+      </div>
+      <button
+        id="btn-close-cal"
+        type="button"
+        aria-label="Close calibration dialog"
+        class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+      >
+        ✕
+      </button>
+    </header>
+
+    <div class="p-6 flex flex-col gap-4">
+      <div class="w-full py-6 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
+        <div id="cal-card-preview" class="border-2 border-dashed border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 rounded-lg flex flex-col items-center justify-center gap-1 transition-none" style="width: 323px; height: 204px;">
+          <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">85.60 × 53.98 mm</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">ISO/IEC 7810 ID-1</span>
+        </div>
+      </div>
+
+      <div class="w-full flex items-center gap-3">
+        <button id="cal-minus" type="button" aria-label="Decrease card size" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-base">−</button>
+        <input id="cal-slider" type="range" min="200" max="540" value="323" class="flex-1 accent-blue-600 cursor-pointer">
+        <button id="cal-plus" type="button" aria-label="Increase card size" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-base">+</button>
+      </div>
+
+      <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+        <span class="text-slate-600 dark:text-slate-400">Current Calibration Density:</span>
+        <span id="cal-ppi-readout" class="font-mono text-blue-600 dark:text-blue-400 font-semibold tabular-nums">96.0 PPI</span>
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+      <button id="btn-cancel-cal" type="button" class="px-4 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">Cancel</button>
+      <button id="btn-apply-cal" type="button" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">Apply Calibration</button>
+    </footer>
+  </dialog>
+
+</div>
+
+<script>
+  import {
+    computeFromDiameter,
+    computeFromRadius,
+    computeFromCircumference,
+    computeFromArea,
+    getDimensionsFromDiameterMm,
+    calculateCircleRender,
+    CIRCLE_PRESETS,
+    convertLengthToMm,
+    type CircleUnit
+  } from '../../core/geometry/circleVisualizerEngine';
+  import {
+    CALIBRATION_STORAGE_KEY,
+    DEFAULT_UNCHECKED_PPI,
+    STANDARD_ID_CARD_WIDTH_MM,
+    STANDARD_ID_CARD_HEIGHT_MM,
+    type CalibrationData
+  } from '../../core/calibration/rulerEngine';
+
+  function initCircleVisualizer() {
+    const root = document.getElementById('circle-visualizer-root');
+    if (!root) return;
+
+    let unit: CircleUnit = 'cm';
+    let diameterMm = 50.0; // Default 5.00 cm
+    let viewMode: 'actual' | 'fit' = 'actual';
+    let showDimensions = true;
+    let showGrid = true;
+    let ppi = DEFAULT_UNCHECKED_PPI;
+    let isCalibrated = false;
+
+    // Load shared calibration from LocalStorage
+    try {
+      const stored = localStorage.getItem(CALIBRATION_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as CalibrationData;
+        if (parsed && parsed.ppi > 0 && parsed.isCalibrated) {
+          ppi = parsed.ppi;
+          isCalibrated = true;
+        }
+      }
+    } catch {
+      // Ignore storage errors in private browsing
+    }
+
+    const elInD = document.getElementById('input-diameter') as HTMLInputElement | null;
+    const elInR = document.getElementById('input-radius') as HTMLInputElement | null;
+    const elInC = document.getElementById('input-circumference') as HTMLInputElement | null;
+    const elInA = document.getElementById('input-area') as HTMLInputElement | null;
+    const elSliderD = document.getElementById('slider-diameter') as HTMLInputElement | null;
+    const elSliderReadout = document.getElementById('slider-readout') as HTMLElement | null;
+    const elLayer = document.getElementById('circle-layer') as SVGGElement | null;
+    const elStage = document.getElementById('canvas-stage') as HTMLElement | null;
+    const elStatD = document.getElementById('stat-d') as HTMLElement | null;
+    const elStatR = document.getElementById('stat-r') as HTMLElement | null;
+    const elStatC = document.getElementById('stat-c') as HTMLElement | null;
+    const elStatA = document.getElementById('stat-a') as HTMLElement | null;
+    const svgEl = document.getElementById('circle-svg') as SVGSVGElement | null;
+    const elScaleReadout = document.getElementById('scale-readout') as HTMLElement | null;
+    const elScaleBanner = document.getElementById('scale-banner-text') as HTMLElement | null;
+    const elOverflowNote = document.getElementById('overflow-note') as HTMLElement | null;
+    const elCalBadge = document.getElementById('calibration-status-badge') as HTMLElement | null;
+    const elCalText = document.getElementById('calibration-status-text') as HTMLElement | null;
+    const elCalModal = document.getElementById('calibration-modal') as HTMLDialogElement | null;
+    const elCalSlider = document.getElementById('cal-slider') as HTMLInputElement | null;
+    const elCalCard = document.getElementById('cal-card-preview') as HTMLElement | null;
+    const elCalReadout = document.getElementById('cal-ppi-readout') as HTMLElement | null;
+
+    if (!elInD || !elInR || !elInC || !elInA || !elLayer) return;
+
+    function formatVal(v: number): string {
+      if (!Number.isFinite(v)) return '0.00';
+      if (unit === 'mm') return v.toFixed(1);
+      const s3 = v.toFixed(3);
+      return s3.endsWith('0') ? v.toFixed(2) : s3;
+    }
+
+    function updateCalibrationUI() {
+      if (!elCalBadge || !elCalText) return;
+      if (isCalibrated) {
+        elCalBadge.className = 'h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold whitespace-nowrap text-xs shadow-2xs';
+        elCalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span><span id="calibration-status-text">${ppi.toFixed(1)} PPI ✓</span>`;
+      } else {
+        elCalBadge.className = 'h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300 font-medium whitespace-nowrap text-xs shadow-2xs';
+        elCalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" aria-hidden="true"></span><span id="calibration-status-text">Uncalibrated</span>`;
+      }
+    }
+
+    function syncFields(skipId?: 'd' | 'r' | 'c' | 'a') {
+      const dims = getDimensionsFromDiameterMm(diameterMm, unit);
+
+      if (skipId !== 'd' && elInD) elInD.value = formatVal(dims.diameter);
+      if (skipId !== 'r' && elInR) elInR.value = formatVal(dims.radius);
+      if (skipId !== 'c' && elInC) elInC.value = formatVal(dims.circumference);
+      if (skipId !== 'a' && elInA) elInA.value = formatVal(dims.area);
+
+      // Slider sync in current unit
+      if (elSliderD && elSliderReadout) {
+        const sliderVal = dims.diameter;
+        elSliderD.value = String(Math.min(35, Math.max(0.5, sliderVal)));
+        elSliderReadout.textContent = `${formatVal(dims.diameter)} ${unit}`;
+      }
+
+      root?.querySelectorAll('.unit-label').forEach(n => { n.textContent = unit; });
+      root?.querySelectorAll('.unit-sq-label').forEach(n => { n.textContent = `${unit}²`; });
+
+      if (elStatD) elStatD.textContent = `${formatVal(dims.diameter)} ${unit}`;
+      if (elStatR) elStatR.textContent = `${formatVal(dims.radius)} ${unit}`;
+      if (elStatC) elStatC.textContent = `${formatVal(dims.circumference)} ${unit}`;
+      if (elStatA) elStatA.textContent = `${formatVal(dims.area)} ${unit}²`;
+    }
+
+    function renderCircle() {
+      if (!elLayer || !svgEl) return;
+
+      // Measure actual live pixel dimensions of SVG viewport directly
+      const svgRect = svgEl.getBoundingClientRect();
+      const svgW = Math.max(300, Math.round(svgRect.width)) || 760;
+      const svgH = Math.max(300, Math.round(svgRect.height)) || 420;
+
+      // Update SVG viewBox to match EXACT CSS pixels (1 unit = 1 CSS px)
+      svgEl.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+
+      const render = calculateCircleRender(diameterMm, ppi, viewMode, svgW, svgH);
+      const dims = getDimensionsFromDiameterMm(diameterMm, unit);
+
+      if (elOverflowNote) {
+        elOverflowNote.classList.toggle('hidden', !render.isOverflow || viewMode !== 'actual');
+      }
+
+      if (elScaleReadout && elScaleBanner) {
+        if (viewMode === 'fit') {
+          elScaleReadout.textContent = `Fit to Screen (${Math.round(render.scaleFactor * 100)}%)`;
+          elScaleBanner.textContent = 'Proportional preview — scaled to fit workspace, not physically 1:1.';
+        } else if (!isCalibrated) {
+          elScaleReadout.textContent = 'Approximate (Uncalibrated)';
+          elScaleBanner.textContent = 'Approximate preview — calibrate your screen before placing physical circular objects against the display.';
+        } else {
+          elScaleReadout.textContent = `1:1 True Scale (${ppi.toFixed(1)} PPI)`;
+          elScaleBanner.textContent = `Calibrated 1:1 true scale (${ppi.toFixed(1)} PPI) — place circular objects directly on the outline.`;
+        }
+      }
+
+      const cx = svgW / 2;
+      const cy = svgH / 2;
+      const rPx = render.radiusPx;
+
+      let html = '';
+
+      // Main Circle Geometry
+      html += `<circle cx="${cx}" cy="${cy}" r="${rPx}" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="1.75" />`;
+
+      // Center Crosshair
+      html += `<path d="M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}" stroke="#2563EB" stroke-width="1.2" opacity="0.6" />`;
+
+      if (showDimensions) {
+        // Outside Diameter Dimension Line (Above Circle)
+        const dimY = cy - rPx - 28;
+        html += `
+          <line x1="${cx - rPx}" y1="${cy}" x2="${cx - rPx}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="${cx + rPx}" y1="${cy}" x2="${cx + rPx}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="${cx - rPx + 2}" y1="${dimY}" x2="${cx + rPx - 2}" y2="${dimY}" stroke="#2563EB" stroke-width="1.25" marker-start="url(#circle-dim-arrow-start)" marker-end="url(#circle-dim-arrow-end)" />
+          <rect x="${cx - 44}" y="${dimY - 10}" width="88" height="20" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" stroke-width="1" />
+          <text x="${cx}" y="${dimY + 4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="currentColor" class="text-slate-900 dark:text-white">Ø ${formatVal(dims.diameter)} ${unit}</text>
+        `;
+
+        // Outside Radius Dimension Line (To the Right)
+        const rxEnd = cx + rPx + 76;
+        html += `
+          <line x1="${cx}" y1="${cy}" x2="${cx + rPx}" y2="${cy}" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.6" />
+          <line x1="${cx + rPx}" y1="${cy}" x2="${rxEnd}" y2="${cy}" stroke="#94A3B8" stroke-width="1" />
+          <rect x="${cx + rPx + 10}" y="${cy - 10}" width="76" height="20" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" stroke-width="1" />
+          <text x="${cx + rPx + 48}" y="${cy + 4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" fill="currentColor" class="text-slate-700 dark:text-slate-300">r = ${formatVal(dims.radius)} ${unit}</text>
+        `;
+      }
+
+      elLayer.innerHTML = html;
+    }
+
+    // Bidirectionally Synchronized Input Handlers
+    elInD.addEventListener('input', () => {
+      const v = parseFloat(elInD.value);
+      if (Number.isFinite(v) && v > 0) {
+        const computed = computeFromDiameter(v, unit);
+        diameterMm = computed.diameterMm;
+        syncFields('d');
+        renderCircle();
+      }
+    });
+
+    elInR.addEventListener('input', () => {
+      const v = parseFloat(elInR.value);
+      if (Number.isFinite(v) && v > 0) {
+        const computed = computeFromRadius(v, unit);
+        diameterMm = computed.diameterMm;
+        syncFields('r');
+        renderCircle();
+      }
+    });
+
+    elInC.addEventListener('input', () => {
+      const v = parseFloat(elInC.value);
+      if (Number.isFinite(v) && v > 0) {
+        const computed = computeFromCircumference(v, unit);
+        diameterMm = computed.diameterMm;
+        syncFields('c');
+        renderCircle();
+      }
+    });
+
+    elInA.addEventListener('input', () => {
+      const v = parseFloat(elInA.value);
+      if (Number.isFinite(v) && v > 0) {
+        const computed = computeFromArea(v, unit);
+        diameterMm = computed.diameterMm;
+        syncFields('a');
+        renderCircle();
+      }
+    });
+
+    if (elSliderD) {
+      elSliderD.addEventListener('input', () => {
+        const v = parseFloat(elSliderD.value);
+        if (Number.isFinite(v) && v > 0) {
+          diameterMm = convertLengthToMm(v, unit);
+          syncFields();
+          renderCircle();
+        }
+      });
+    }
+
+    // Unit Selector
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = (btn as HTMLElement).dataset.unit as CircleUnit;
+        if (!u) return;
+        unit = u;
+        root.querySelectorAll('.unit-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.unit === unit;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'unit-btn py-1 px-2.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors'
+            : 'unit-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
+        });
+        syncFields();
+        renderCircle();
+      });
+    });
+
+    // Presets
+    root.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pKey = (btn as HTMLElement).dataset.preset;
+        if (!pKey) return;
+        const preset = CIRCLE_PRESETS[pKey];
+        if (preset) {
+          diameterMm = preset.diameterMm;
+          syncFields();
+          renderCircle();
+        }
+      });
+    });
+
+    // View Mode (Actual Size vs Fit to Screen)
+    const btnActual = document.getElementById('mode-actual');
+    const btnFit = document.getElementById('mode-fit');
+
+    function setViewMode(m: 'actual' | 'fit') {
+      viewMode = m;
+      if (btnActual && btnFit) {
+        btnActual.setAttribute('aria-pressed', String(m === 'actual'));
+        btnFit.setAttribute('aria-pressed', String(m === 'fit'));
+        btnActual.className = m === 'actual'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+        btnFit.className = m === 'fit'
+          ? 'px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      renderCircle();
+    }
+
+    if (btnActual) btnActual.addEventListener('click', () => setViewMode('actual'));
+    if (btnFit) btnFit.addEventListener('click', () => setViewMode('fit'));
+
+    // Toggle Dimensions
+    const btnDims = document.getElementById('toggle-dims');
+    if (btnDims) {
+      btnDims.addEventListener('click', () => {
+        showDimensions = !showDimensions;
+        btnDims.setAttribute('aria-pressed', String(showDimensions));
+        btnDims.className = showDimensions
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+        renderCircle();
+      });
+    }
+
+    // Toggle Grid
+    const btnGrid = document.getElementById('toggle-grid');
+    if (btnGrid && elStage) {
+      btnGrid.addEventListener('click', () => {
+        showGrid = !showGrid;
+        btnGrid.setAttribute('aria-pressed', String(showGrid));
+        elStage.classList.toggle('canvas-grid-bg', showGrid);
+        btnGrid.className = showGrid
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      });
+    }
+
+    // Center View
+    const btnCenter = document.getElementById('btn-center');
+    if (btnCenter) {
+      btnCenter.addEventListener('click', () => {
+        renderCircle();
+      });
+    }
+
+    // Fullscreen (BUG-001, BUG-008)
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const circleWorkspace = document.getElementById('circle-workspace');
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === circleWorkspace;
+      const enterIcon = btnFullscreen?.querySelector('.fullscreen-enter-icon');
+      const exitIcon = btnFullscreen?.querySelector('.fullscreen-exit-icon');
+      const exitText = btnFullscreen?.querySelector('.fullscreen-exit-text');
+
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (exitText) exitText.classList.toggle('hidden', !isFs);
+
+      if (btnFullscreen) {
+        btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Toggle fullscreen');
+        btnFullscreen.title = isFs ? 'Exit fullscreen' : 'Fullscreen workspace';
+        if (isFs) {
+          btnFullscreen.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400');
+        } else {
+          btnFullscreen.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400');
+        }
+      }
+
+      setTimeout(renderCircle, 60);
+    }
+
+    if (btnFullscreen && circleWorkspace) {
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          circleWorkspace.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+      window.addEventListener('resize', () => {
+        renderCircle();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.fullscreenElement === circleWorkspace) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+    }
+
+    // Reset Dimensions
+    const btnReset = document.getElementById('btn-reset');
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        unit = 'cm';
+        diameterMm = 50.0;
+        const cmBtn = root.querySelector('.unit-btn[data-unit="cm"]') as HTMLElement | null;
+        if (cmBtn) cmBtn.click();
+        setViewMode('actual');
+      });
+    }
+
+    // Calibration Dialog Controls
+    let pendingPpi = ppi;
+
+    function updateCalCard(wPx: number) {
+      if (!elCalCard || !elCalReadout) return;
+      const w = Math.max(200, Math.min(540, wPx));
+      const h = Math.round(w * (STANDARD_ID_CARD_HEIGHT_MM / STANDARD_ID_CARD_WIDTH_MM));
+      elCalCard.style.width = `${w}px`;
+      elCalCard.style.height = `${h}px`;
+      pendingPpi = (w / STANDARD_ID_CARD_WIDTH_MM) * 25.4;
+      elCalReadout.textContent = `${pendingPpi.toFixed(1)} PPI`;
+    }
+
+    const btnOpenCal = document.getElementById('btn-open-calibrate');
+    const btnCloseCal = document.getElementById('btn-close-cal');
+    const btnCancelCal = document.getElementById('btn-cancel-cal');
+    const btnApplyCal = document.getElementById('btn-apply-cal');
+    const calMinus = document.getElementById('cal-minus');
+    const calPlus = document.getElementById('cal-plus');
+
+    if (btnOpenCal && elCalModal) {
+      btnOpenCal.addEventListener('click', () => {
+        const initialW = Math.round((ppi / 25.4) * STANDARD_ID_CARD_WIDTH_MM);
+        if (elCalSlider) elCalSlider.value = String(initialW);
+        updateCalCard(initialW);
+        elCalModal.showModal();
+      });
+    }
+
+    if (btnCloseCal && elCalModal) btnCloseCal.addEventListener('click', () => elCalModal.close());
+    if (btnCancelCal && elCalModal) btnCancelCal.addEventListener('click', () => elCalModal.close());
+
+    if (elCalSlider) {
+      elCalSlider.addEventListener('input', e => {
+        updateCalCard(Number((e.target as HTMLInputElement).value));
+      });
+    }
+
+    if (calMinus && elCalSlider) {
+      calMinus.addEventListener('click', () => {
+        elCalSlider.value = String(Math.max(200, Number(elCalSlider.value) - 2));
+        updateCalCard(Number(elCalSlider.value));
+      });
+    }
+
+    if (calPlus && elCalSlider) {
+      calPlus.addEventListener('click', () => {
+        elCalSlider.value = String(Math.min(540, Number(elCalSlider.value) + 2));
+        updateCalCard(Number(elCalSlider.value));
+      });
+    }
+
+    if (btnApplyCal && elCalModal) {
+      btnApplyCal.addEventListener('click', () => {
+        ppi = Math.round(pendingPpi * 100) / 100;
+        isCalibrated = true;
+
+        // Persist to shared calibration storage key
+        try {
+          const calData: CalibrationData = {
+            ppi,
+            isCalibrated: true,
+            calibratedAt: new Date().toISOString(),
+            method: 'card',
+            referenceDimensionMm: STANDARD_ID_CARD_WIDTH_MM
+          };
+          localStorage.setItem(CALIBRATION_STORAGE_KEY, JSON.stringify(calData));
+        } catch {
+          // Ignore
+        }
+
+        updateCalibrationUI();
+        elCalModal.close();
+        renderCircle();
+      });
+    }
+
+    updateCalibrationUI();
+    syncFields();
+    renderCircle();
+  }
+
+  // Initialize on load and view transitions
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCircleVisualizer);
+  } else {
+    initCircleVisualizer();
+  }
+  document.addEventListener('astro:page-load', initCircleVisualizer);
+</script>
+
+<style is:global>
+  /* Isolated Fullscreen Styles for Circle Size Visualizer */
+  #circle-workspace:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: #FFFFFF !important;
+    color: #20251F !important;
+    overflow: hidden !important;
+    z-index: 99999 !important;
+  }
+
+  html.dark #circle-workspace:fullscreen,
+  .dark #circle-workspace:fullscreen {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+  }
+
+  #circle-workspace:fullscreen .circle-toolbar {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.5rem 1.25rem !important;
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    z-index: 50 !important;
+  }
+
+  html.dark #circle-workspace:fullscreen .circle-toolbar,
+  .dark #circle-workspace:fullscreen .circle-toolbar {
+    background-color: #1E293B !important;
+    border-bottom-color: #334155 !important;
+  }
+
+  #circle-workspace:fullscreen #scale-banner {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    z-index: 40 !important;
+  }
+
+  #circle-workspace:fullscreen #canvas-stage {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  #circle-workspace:fullscreen .circle-results-bar {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.625rem 1.25rem !important;
+    background-color: #FFFFFF !important;
+    border-top: 1px solid #E2E8F0 !important;
+    z-index: 50 !important;
+  }
+
+  html.dark #circle-workspace:fullscreen .circle-results-bar,
+  .dark #circle-workspace:fullscreen .circle-results-bar {
+    background-color: #1E293B !important;
+    border-top-color: #334155 !important;
+  }
+
+  /* Strict Icon Isolation: Prevent any interface icon from expanding in fullscreen */
+  #circle-workspace svg:not(#circle-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1.25rem !important;
+    max-height: 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Measurement SVG fills the canvas without distortion */
+  #circle-workspace #circle-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    display: block !important;
+  }
+</style>

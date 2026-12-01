@@ -1,0 +1,131 @@
+<div id="custom-grid-root" data-grid-tool="custom" class="w-full flex flex-col gap-6">
+  <section aria-label="Custom Grid Paper Generator workspace" class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-col lg:flex-row">
+    <aside class="order-2 lg:order-1 w-full shrink-0 border-t border-slate-200 p-4 dark:border-slate-800 lg:w-[336px] lg:border-t-0 lg:border-r">
+      <div class="mb-3 font-semibold text-sm">Custom Grid Settings</div>
+      <div class="grid gap-3">
+        <label class="text-xs text-slate-500">Grid mode
+          <select id="custom-mode" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="spacing">Fixed Cell Size</option><option value="count">Fixed Rows &amp; Columns</option><option value="exact">Exact Grid Dimensions</option></select>
+        </label>
+        <label class="text-xs text-slate-500">Paper size
+          <select id="custom-paper-size" class="mt-1 w-full rounded border px-2 py-1.5 text-sm">
+            <option value="a0">A0</option><option value="a1">A1</option><option value="a2">A2</option><option value="a3">A3</option><option value="a4" selected>A4</option><option value="a5">A5</option><option value="a6">A6</option><option value="letter">US Letter</option><option value="legal">US Legal</option><option value="arch-c">Architectural C</option><option value="arch-d">Architectural D</option><option value="arch-e">Architectural E</option><option value="custom">Custom</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Orientation<select id="custom-orientation" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+          <label class="text-xs text-slate-500">Unit<select id="custom-unit" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="mm">Millimeters</option><option value="cm">Centimeters</option><option value="in">Inches</option></select></label>
+        </div>
+        <div id="custom-paper-fields" class="hidden grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Width<input id="custom-page-width" type="number" min="20" max="1500" step="0.1" value="210" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Height<input id="custom-page-height" type="number" min="20" max="1500" step="0.1" value="297" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        </div>
+        <div id="custom-spacing-fields" class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Cell width<input id="custom-spacing-x" type="number" min="0.25" max="200" step="0.25" value="20" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Cell height<input id="custom-spacing-y" type="number" min="0.25" max="200" step="0.25" value="10" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        </div>
+        <div id="custom-count-fields" class="hidden grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Columns<input id="custom-columns" type="number" min="1" max="100" value="9" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Rows<input id="custom-rows" type="number" min="1" max="150" value="27" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        </div>
+        <div id="custom-exact-fields" class="hidden grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Grid width (mm)<input id="custom-grid-width" type="number" min="1" max="1000" step="0.1" value="180" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Grid height (mm)<input id="custom-grid-height" type="number" min="1" max="1000" step="0.1" value="270" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Margin (mm)<input id="custom-margin" type="number" min="0" max="50" step="0.5" value="10" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Alignment<select id="custom-alignment" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="center">Centered</option><option value="start">Start at margin</option></select></label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs text-slate-500">Line weight (mm)<input id="custom-line-weight" type="number" min="0.1" max="2" step="0.05" value="0.25" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Grid color<input id="custom-grid-color" type="color" value="#64748b" class="mt-1 h-9 w-full rounded border p-1"></label>
+        </div>
+        <label class="text-xs text-slate-500">Background color<input id="custom-background-color" type="color" value="#ffffff" class="mt-1 h-9 w-full rounded border p-1"></label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 text-xs"><input id="custom-ink-saver" type="checkbox">Ink saver</label>
+          <label class="flex items-center gap-2 text-xs"><input id="custom-border" type="checkbox" checked>Outer border</label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 text-xs"><input id="custom-edge-rulers" type="checkbox">Edge rulers</label>
+          <label class="text-xs text-slate-500">Copies<input id="custom-copies" type="number" min="1" max="20" value="1" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+        </div>
+        <p id="custom-grid-error" class="min-h-4 text-xs text-red-600" role="alert"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="custom-reset" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Reset</button>
+          <button id="custom-fullscreen" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Fullscreen</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="custom-download" type="button" class="h-10 rounded-lg bg-blue-600 text-white text-sm font-semibold">Download PDF</button>
+          <button id="custom-print" type="button" class="h-10 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Print</button>
+        </div>
+        <button id="custom-calibration" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Download Calibration PDF</button>
+        <div class="rounded-lg border border-slate-200 p-2 dark:border-slate-800">
+          <div class="mb-2 text-xs font-semibold">Saved presets</div>
+          <div class="flex gap-2"><input id="custom-preset-name" type="text" maxlength="40" placeholder="Preset name" class="min-w-0 flex-1 rounded border px-2 py-1 text-xs"><button id="custom-preset-save" type="button" class="rounded border px-2 text-xs">Save</button></div>
+          <div id="custom-preset-list" class="mt-2 max-h-32 space-y-1 overflow-y-auto"></div>
+          <button id="custom-preset-batch" type="button" class="mt-2 h-8 w-full rounded border text-xs">Download Saved Batch</button>
+        </div>
+      </div>
+    </aside>
+    <div id="custom-grid-workspace" class="order-1 lg:order-2 flex min-w-0 flex-1 flex-col bg-slate-100 dark:bg-slate-950">
+      <div class="flex h-11 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900"><span id="custom-paper-label" class="text-xs font-mono text-slate-500">A4 · 210 × 297 mm</span><div class="flex items-center gap-2"><button id="custom-zoom-out" type="button" class="px-2 text-sm">−</button><span id="custom-zoom-label" class="text-xs">78%</span><button id="custom-zoom-in" type="button" class="px-2 text-sm">+</button></div></div>
+      <div class="flex min-h-[360px] sm:min-h-[480px] lg:min-h-[620px] items-start justify-center overflow-auto p-3 sm:p-4 lg:p-6"><svg id="custom-grid-preview" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Custom grid preview"></svg></div>
+      <div class="border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900"><strong>Print at 100% or Actual Size.</strong> Disable Fit to Page and verify with a calibration sheet.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { downloadVectorPdf, downloadBatchVectorPdf, printVectorPdf } from '../../core/printing/vectorPdf';
+  import { buildCalibrationDocument, buildCustomGridDocument, displayToMm, mmToDisplay, resolvePage, type CustomSettings } from '../../core/printing/gridGeometry';
+
+  const root = document.getElementById('custom-grid-root') as HTMLElement | null;
+  if (root) {
+    const $ = (id: string) => root.querySelector('#' + id) as HTMLElement | HTMLInputElement | HTMLSelectElement | null;
+    const ns='http://www.w3.org/2000/svg'; let zoom=78; let customColorBeforeInkSaver='#64748b';
+    const storageKey='sizevera_custom_grid_presets_v1';
+    const defaults: CustomSettings={paperId:'a4',orientation:'portrait',customWidth:210,customHeight:297,margin:10,mode:'spacing',spacingX:20,spacingY:10,unit:'mm',columns:9,rows:27,gridWidth:180,gridHeight:270,alignment:'center',lineWeight:.25,gridColor:'#64748b',backgroundColor:'#ffffff',inkSaver:false,showRulers:false,border:true,copies:1};
+    let settings: CustomSettings={...defaults};
+
+    function readNumber(id:string,fallback:number){const el=$(id) as HTMLInputElement|null;const n=Number(el?.value);return Number.isFinite(n)?n:fallback}
+    function syncFromControls(){settings.paperId=(($('custom-paper-size') as HTMLSelectElement)?.value||'a4');settings.orientation=(($('custom-orientation') as HTMLSelectElement)?.value||'portrait') as 'portrait'|'landscape';settings.customWidth=displayToMm(readNumber('custom-page-width',210),settings.unit);settings.customHeight=displayToMm(readNumber('custom-page-height',297),settings.unit);settings.margin=readNumber('custom-margin',10);settings.mode=(($('custom-mode') as HTMLSelectElement)?.value||'spacing') as CustomSettings['mode'];settings.unit=(($('custom-unit') as HTMLSelectElement)?.value||'mm') as CustomSettings['unit'];settings.columns=Math.round(readNumber('custom-columns',9));settings.rows=Math.round(readNumber('custom-rows',27));settings.gridWidth=displayToMm(readNumber('custom-grid-width',180),settings.unit);settings.gridHeight=displayToMm(readNumber('custom-grid-height',270),settings.unit);settings.alignment=(($('custom-alignment') as HTMLSelectElement)?.value||'center') as 'start'|'center';settings.lineWeight=readNumber('custom-line-weight',.25);settings.gridColor=(($('custom-grid-color') as HTMLInputElement)?.value||'#64748b');settings.backgroundColor=(($('custom-background-color') as HTMLInputElement)?.value||'#ffffff');settings.inkSaver=(($('custom-ink-saver') as HTMLInputElement)?.checked||false);settings.showRulers=(($('custom-edge-rulers') as HTMLInputElement)?.checked||false);settings.border=(($('custom-border') as HTMLInputElement)?.checked||false);settings.copies=Math.round(readNumber('custom-copies',1));settings.spacingX=displayToMm(readNumber('custom-spacing-x',20),settings.unit);settings.spacingY=displayToMm(readNumber('custom-spacing-y',10),settings.unit);}
+    function setError(text:string){const el=$('custom-grid-error');if(el)el.textContent=text}
+    function buildAndValidate(){try{syncFromControls();const doc=buildCustomGridDocument(settings);setError('');return doc}catch(error){setError(error instanceof Error?error.message:'Invalid grid settings.');return null}}
+
+    function renderPreview(){const doc=buildAndValidate();if(!doc)return;const page=doc.pages[0];const svg=$('custom-grid-preview') as unknown as SVGSVGElement|null;if(!svg)return;svg.setAttribute('viewBox',`0 0 ${page.widthMm} ${page.heightMm}`);svg.style.width=`${page.widthMm*zoom/100*3.7795}px`;svg.style.maxWidth='100%';svg.style.height='auto';svg.style.aspectRatio=`${page.widthMm} / ${page.heightMm}`;while(svg.firstChild)svg.removeChild(svg.firstChild);const bg=document.createElementNS(ns,'rect');bg.setAttribute('width',String(page.widthMm));bg.setAttribute('height',String(page.heightMm));bg.setAttribute('fill',settings.backgroundColor);svg.appendChild(bg);for(const item of page.items){let el:SVGElement|null=null;if(item.type==='line'){el=document.createElementNS(ns,'line');el.setAttribute('x1',String(item.x1));el.setAttribute('y1',String(item.y1));el.setAttribute('x2',String(item.x2));el.setAttribute('y2',String(item.y2));el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`);el.setAttribute('stroke-width',String(item.widthMm));}else if(item.type==='rect'){el=document.createElementNS(ns,'rect');el.setAttribute('x',String(item.x));el.setAttribute('y',String(item.y));el.setAttribute('width',String(item.width));el.setAttribute('height',String(item.height));if(item.fill)el.setAttribute('fill',`rgb(${item.fill.r*255},${item.fill.g*255},${item.fill.b*255})`);else el.setAttribute('fill','none');}else if(item.type==='text'){el=document.createElementNS(ns,'text');el.setAttribute('x',String(item.x));el.setAttribute('y',String(item.y));el.setAttribute('fill',`rgb(${item.color.r*255},${item.color.g*255},${item.color.b*255})`);el.setAttribute('font-size',String(item.sizeMm));el.textContent=item.text;}if(el)svg.appendChild(el)}const pageInfo=resolvePage(settings.paperId,settings.customWidth,settings.customHeight,settings.orientation);const label=$('custom-paper-label');if(label)label.textContent=`${settings.paperId==='custom'?'Custom':pageInfo.name} · ${pageInfo.widthMm} × ${pageInfo.heightMm} mm`;(($('custom-paper-fields') as HTMLElement|null)?.classList.toggle('hidden',settings.paperId!=='custom'));(($('custom-spacing-fields') as HTMLElement|null)?.classList.toggle('hidden',settings.mode!=='spacing'));(($('custom-count-fields') as HTMLElement|null)?.classList.toggle('hidden',settings.mode!=='count'));(($('custom-exact-fields') as HTMLElement|null)?.classList.toggle('hidden',settings.mode!=='exact'));}
+
+    function getPresets():Record<string,CustomSettings>{try{return JSON.parse(localStorage.getItem(storageKey)||'{}')}catch{return{}}}
+    function renderPresets(){const list=$('custom-preset-list');if(!list)return;const presets=getPresets();list.replaceChildren();Object.entries(presets).forEach(([name,preset])=>{const row=document.createElement('div');row.className='flex items-center justify-between gap-2';const load=document.createElement('button');load.type='button';load.className='min-w-0 flex-1 truncate text-left text-xs';load.textContent=name;load.addEventListener('click',()=>{settings={...preset};applySettings();});const del=document.createElement('button');del.type='button';del.textContent='×';del.className='px-1 text-xs';del.addEventListener('click',()=>{const all=getPresets();delete all[name];localStorage.setItem(storageKey,JSON.stringify(all));renderPresets();});row.append(load,del);list.append(row)})}
+
+    function applySettings(){const setSelect=(id:string,value:string)=>{const el=$(id) as HTMLSelectElement|null;if(el)el.value=value};const setInput=(id:string,value:string|number)=>{const el=$(id) as HTMLInputElement|null;if(el)el.value=String(value)};setSelect('custom-paper-size',settings.paperId);setSelect('custom-orientation',settings.orientation);setSelect('custom-mode',settings.mode);setSelect('custom-unit',settings.unit);setSelect('custom-alignment',settings.alignment);setInput('custom-page-width',mmToDisplay(settings.customWidth,settings.unit));setInput('custom-page-height',mmToDisplay(settings.customHeight,settings.unit));setInput('custom-margin',settings.margin);setInput('custom-spacing-x',mmToDisplay(settings.spacingX,settings.unit));setInput('custom-spacing-y',mmToDisplay(settings.spacingY,settings.unit));setInput('custom-columns',settings.columns);setInput('custom-rows',settings.rows);setInput('custom-grid-width',mmToDisplay(settings.gridWidth,settings.unit));setInput('custom-grid-height',mmToDisplay(settings.gridHeight,settings.unit));setInput('custom-line-weight',settings.lineWeight);setInput('custom-grid-color',settings.gridColor);setInput('custom-background-color',settings.backgroundColor);setInput('custom-copies',settings.copies);const ink=$('custom-ink-saver') as HTMLInputElement|null;if(ink)ink.checked=settings.inkSaver;const border=$('custom-border') as HTMLInputElement|null;if(border)border.checked=settings.border;const rulers=$('custom-edge-rulers') as HTMLInputElement|null;if(rulers)rulers.checked=settings.showRulers;renderPreview()}
+
+    root.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',renderPreview));
+    (($('custom-ink-saver') as HTMLInputElement|null)?.addEventListener('change',(event)=>{const checked=(event.target as HTMLInputElement).checked;if(checked)customColorBeforeInkSaver=(($('custom-grid-color') as HTMLInputElement)?.value||customColorBeforeInkSaver);else{const color=$('custom-grid-color') as HTMLInputElement|null;if(color)color.value=customColorBeforeInkSaver}renderPreview()}));
+    (($('custom-unit') as HTMLSelectElement|null)?.addEventListener('change',()=>{
+      const unit=(($('custom-unit') as HTMLSelectElement)?.value||'mm') as CustomSettings['unit'];
+      settings.unit=unit;
+      const sx=$('custom-spacing-x') as HTMLInputElement|null;
+      const sy=$('custom-spacing-y') as HTMLInputElement|null;
+      const gw=$('custom-grid-width') as HTMLInputElement|null;
+      const gh=$('custom-grid-height') as HTMLInputElement|null;
+      const pw=$('custom-page-width') as HTMLInputElement|null;
+      const ph=$('custom-page-height') as HTMLInputElement|null;
+      if(sx)sx.value=String(mmToDisplay(settings.spacingX,unit));
+      if(sy)sy.value=String(mmToDisplay(settings.spacingY,unit));
+      if(gw)gw.value=String(mmToDisplay(settings.gridWidth,unit));
+      if(gh)gh.value=String(mmToDisplay(settings.gridHeight,unit));
+      if(pw)pw.value=String(mmToDisplay(settings.customWidth,unit));
+      if(ph)ph.value=String(mmToDisplay(settings.customHeight,unit));
+      renderPreview();
+    }));
+    (($('custom-reset') as HTMLElement|null)?.addEventListener('click',()=>{settings={...defaults};applySettings()}));
+    (($('custom-fullscreen') as HTMLElement|null)?.addEventListener('click',()=>{const workspace=$('custom-grid-workspace') as HTMLElement|null;if(document.fullscreenElement)document.exitFullscreen();else workspace?.requestFullscreen()}));
+    (($('custom-zoom-in') as HTMLElement|null)?.addEventListener('click',()=>{zoom=Math.min(140,zoom+10);const label=$('custom-zoom-label');if(label)label.textContent=`${zoom}%`;renderPreview()}));
+    (($('custom-zoom-out') as HTMLElement|null)?.addEventListener('click',()=>{zoom=Math.max(40,zoom-10);const label=$('custom-zoom-label');if(label)label.textContent=`${zoom}%`;renderPreview()}));
+    (($('custom-preset-save') as HTMLElement|null)?.addEventListener('click',()=>{const name=(($('custom-preset-name') as HTMLInputElement)?.value||'').trim();if(!name)return;syncFromControls();const presets=getPresets();presets[name]={...settings};localStorage.setItem(storageKey,JSON.stringify(presets));const input=$('custom-preset-name') as HTMLInputElement|null;if(input)input.value='';renderPresets()}));
+    (($('custom-preset-batch') as HTMLElement|null)?.addEventListener('click',async()=>{const presets=getPresets();const docs=Object.values(presets).map(preset=>{try{return buildCustomGridDocument(preset)}catch{return null}}).filter((doc):doc is NonNullable<typeof doc>=>Boolean(doc));if(docs.length===0){setError('Save at least one valid preset before batch export.');return}await downloadBatchVectorPdf(docs,'sizevera-saved-custom-grids.pdf')}));
+    (($('custom-download') as HTMLElement|null)?.addEventListener('click',async()=>{const doc=buildAndValidate();if(doc)await downloadVectorPdf(doc,'sizevera-custom-grid.pdf')}));
+    (($('custom-print') as HTMLElement|null)?.addEventListener('click',async()=>{const doc=buildAndValidate();if(doc)await printVectorPdf(doc)}));
+    (($('custom-calibration') as HTMLElement|null)?.addEventListener('click',async()=>await downloadVectorPdf(buildCalibrationDocument(),'sizevera-grid-calibration.pdf')));
+    renderPresets();applySettings();
+  }
+</script>

@@ -1,0 +1,616 @@
+---
+interface Props { toolId: string }
+const { toolId } = Astro.props;
+import { RING_SIZE_TABLE } from '../../core/data/ringSizeRegistry';
+import { RULER_PAPER_SIZES } from '../../core/printing/printableRulerGeometry';
+const titles: Record<string,string> = {
+  'printable-ruler':'Printable Ruler',
+  'printable-ring-sizer':'Printable Ring Sizer',
+  'printable-protractor':'Printable Protractor',
+  'graph-paper-generator':'Graph Paper Generator',
+  'custom-grid-paper-generator':'Custom Grid Paper Generator'
+};
+---
+<div class="w-full flex flex-col gap-6" data-printable-tool={toolId}>
+  <section aria-label={`${titles[toolId]} workspace`} class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-sm">
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-3">
+      {toolId === 'printable-ruler' && (
+        <><div class="font-semibold text-sm">Ruler Settings</div>
+          <label class="text-xs text-slate-500">Ruler length (mm)<input id="length" type="number" min="10" max="1000" value="150" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Ruler width (mm)<input id="width" type="number" min="12" max="100" value="25" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Metric step<select id="step" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="1">1 mm</option><option value="0.5">0.5 mm</option><option value="5">5 mm</option></select></label>
+          <label class="text-xs text-slate-500">Scale<select id="scale" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="metric">Metric</option><option value="imperial">Imperial</option><option value="dual">Dual</option></select></label>
+          <label class="text-xs text-slate-500">Ruler orientation<select id="orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><button id="reset-ruler" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Reset</button><button id="fullscreen-preview" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Fullscreen preview</button></div>
+          <p id="ruler-validation-error" role="alert" aria-live="assertive" class="hidden rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"></p>
+        </>
+      )}
+      {toolId === 'printable-ring-sizer' && (
+        <><div class="font-semibold text-sm">Ring Sizer Settings</div>
+          <label class="text-xs text-slate-500">Mode<select id="mode" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="circles">Ring size circles</option><option value="strip">Measuring strip</option></select></label>
+          <label class="text-xs text-slate-500">Sizing system<select id="system" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="us">US / Canada</option><option value="uk">UK / Australia</option><option value="eu">Europe</option><option value="jp">Japan</option><option value="ch">Switzerland</option><option value="hk">Hong Kong</option></select></label>
+          <label class="text-xs text-slate-500">Minimum size<select id="min" class="mt-1 w-full border rounded px-2 py-1.5 text-sm">{RING_SIZE_TABLE.map(entry => <option value={entry.us} selected={entry.us === '4'}>{entry.us}</option>)}</select></label>
+          <label class="text-xs text-slate-500">Maximum size<select id="max" class="mt-1 w-full border rounded px-2 py-1.5 text-sm">{RING_SIZE_TABLE.map(entry => <option value={entry.us} selected={entry.us === '13'}>{entry.us}</option>)}</select></label>
+          <label class="text-xs text-slate-500">Increment<select id="increment" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="0.5">Half size</option><option value="1">Whole size</option></select></label>
+        </>
+      )}
+      {toolId === 'printable-protractor' && (
+        <><div class="font-semibold text-sm">Protractor Settings</div>
+          <label class="text-xs text-slate-500">Protractor type<select id="ptype" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="180">180° semicircle</option><option value="360">360° circle</option></select></label>
+          <div>
+            <label class="text-xs text-slate-500">Diameter (mm)<input id="diameter" type="number" min="50" max="280" value="150" step="0.5" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
+            <p id="protractor-max-hint" class="mt-1 text-xs text-slate-500">Max allowed diameter: <span id="protractor-max-val" class="font-mono font-medium text-slate-700 dark:text-slate-300">190.0</span> mm</p>
+            <p id="protractor-validation-error" role="alert" aria-live="assertive" class="hidden mt-1.5 rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"></p>
+          </div>
+          <label class="text-xs text-slate-500">Graduation step<select id="step" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="1">1°</option><option value="2">2°</option><option value="5">5°</option><option value="10">10°</option><option value="15">15°</option><option value="30">30°</option></select></label>
+          <label class="text-xs text-slate-500">Numbered scale<select id="scale" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="dual">Dual</option><option value="single">Single</option></select></label>
+          <label class="flex items-center gap-2 text-xs"><input id="crosshair" type="checkbox" checked>Center crosshair</label>
+          <label class="flex items-center gap-2 text-xs"><input id="cut" type="checkbox" checked>Cut outline</label>
+        </>
+      )}
+      {(toolId === 'graph-paper-generator' || toolId === 'custom-grid-paper-generator') && (
+        <><div class="font-semibold text-sm">Grid Settings</div>
+          {toolId === 'graph-paper-generator' ? <label class="text-xs text-slate-500">Graph type<select id="gtype" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="square">Square grid</option><option value="engineering">Engineering</option><option value="dot">Dot grid</option><option value="isometric">Isometric</option><option value="cartesian">Cartesian</option></select></label> : <label class="text-xs text-slate-500">Grid mode<select id="mode" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="spacing">Grid spacing</option><option value="count">Rows & columns</option><option value="exact">Exact dimensions</option></select></label>}
+          <label class="text-xs text-slate-500">Spacing (mm)<input id="spacing" type="number" min="0.25" max="50" step="0.25" value="5" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
+          {toolId === 'custom-grid-paper-generator' && <><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Cell width (mm)<input id="cell-width" type="number" min="1" max="200" step="0.25" value="20" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Cell height (mm)<input id="cell-height" type="number" min="1" max="200" step="0.25" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div><label class="text-xs text-slate-500">Grid width (mm)<input id="grid-width" type="number" min="1" max="1000" value="180" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Grid height (mm)<input id="grid-height" type="number" min="1" max="1000" value="270" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Alignment<select id="align" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="center">Centered</option><option value="start">Start at margin</option></select></label></>}
+          {toolId === 'custom-grid-paper-generator' && <><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Columns<input id="cols" type="number" min="1" max="100" value="9" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Rows<input id="rows" type="number" min="1" max="150" value="27" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Cell width (mm)<input id="cell-width" type="number" min="1" max="200" step="0.25" value="20" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Cell height (mm)<input id="cell-height" type="number" min="1" max="200" step="0.25" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div><label class="text-xs text-slate-500">Grid width (mm)<input id="grid-width" type="number" min="1" max="1000" value="160" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Grid height (mm)<input id="grid-height" type="number" min="1" max="1000" value="240" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Alignment<select id="align" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="center">Centered</option><option value="start">Start at margin</option></select></label></>}
+          <label class="text-xs text-slate-500">Paper size<select id="paper" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="a5">A5</option><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="custom">Custom</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Paper orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
+          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
+          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
+          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
+          <label class="text-xs text-slate-500">Copies<input id="copies" type="number" min="1" max="10" value="1" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
+          <label class="flex items-center gap-2 text-xs"><input id="verify" type="checkbox">Show verification marks</label>
+        </>
+      )}
+      {toolId === 'printable-protractor' && (
+        <><div class="font-semibold text-sm">Paper &amp; Print Settings</div>
+          <label class="text-xs text-slate-500">Paper size<select id="paper" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="a6">A6</option><option value="a5">A5</option><option value="a4" selected>A4</option><option value="a3">A3</option><option value="a2">A2</option><option value="letter">US Letter</option><option value="legal">US Legal</option><option value="tabloid">Tabloid</option><option value="custom">Custom</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" step="1" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
+          <div id="protractor-custom-group" class="hidden grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="20" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="20" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
+          <label class="text-xs text-slate-500">Copies<select id="copies" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="1">1 copy</option><option value="2">2 copies</option><option value="3">3 copies</option><option value="4">4 copies</option><option value="5">5 copies</option><option value="6">6 copies</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><button id="reset-protractor" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Reset</button><button id="fullscreen-preview" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Fullscreen preview</button></div>
+        </>
+      )}
+      {toolId !== 'graph-paper-generator' && toolId !== 'custom-grid-paper-generator' && toolId !== 'printable-protractor' && (
+        <>{toolId === 'printable-ruler' && <label class="text-xs text-slate-500">Copies<input id="copies" type="number" min="1" max="10" value="1" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>}        <label class="text-xs text-slate-500">Paper size<select id="paper" class="mt-1 w-full border rounded px-2 py-1.5 text-sm">{toolId === 'printable-ruler' ? RULER_PAPER_SIZES.map(page => <option value={page.id} selected={page.id === 'a4'}>{page.name}</option>) : <><option value="a5">A5</option><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="custom">Custom</option></>}</select></label>
+        <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Paper orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
+        {toolId === 'printable-ruler' ? <div id="ruler-custom-paper" class="hidden grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="20" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="20" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div> : <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>}</>
+      )}
+      {toolId === 'printable-ring-sizer' && (
+        <div class="grid grid-cols-2 gap-2">
+          <button id="reset-ring-sizer" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Reset</button>
+          <button id="fullscreen-preview" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Fullscreen preview</button>
+        </div>
+      )}
+      <div class="mt-2 flex flex-col gap-2">
+        <button id="download-pdf" type="button" class="h-10 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Download PDF</button>
+        <button id="print-pdf" type="button" class="h-10 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Print</button>
+      </div>
+      <div id="action-status" role="status" aria-live="polite" class="hidden rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-slate-700 dark:border-blue-900 dark:bg-slate-800 dark:text-slate-100"></div>
+    </aside>
+
+    <div class="order-1 lg:order-2 flex-1 min-w-0 bg-slate-100 dark:bg-slate-950 flex flex-col">
+      <div class="h-11 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between px-4">
+        <span id="paper-label" class="text-xs font-mono text-slate-500">A4 · 210 × 297 mm</span>
+        <div class="flex items-center gap-2"><button id="zoom-out" type="button" aria-label="Zoom out" class="text-sm px-2">−</button><span id="zoom-label" class="text-xs">78%</span><button id="zoom-in" type="button" aria-label="Zoom in" class="text-sm px-2">+</button>
+          {(toolId === 'printable-ring-sizer' || toolId === 'printable-ruler') && <><button id="previous-page" type="button" aria-label="Previous preview page" class="hidden text-xs px-2">Previous</button><span id="page-label" class="hidden text-xs" aria-live="polite"></span><button id="next-page" type="button" aria-label="Next preview page" class="hidden text-xs px-2">Next</button></>}
+        </div>
+      </div>
+      <div id="preview-stage" class="min-h-[360px] sm:min-h-[480px] lg:min-h-[620px] p-3 sm:p-4 lg:p-6 flex items-start justify-center overflow-auto"><svg id="preview-svg" xmlns="http://www.w3.org/2000/svg" class="bg-white shadow-lg" role="img" aria-label="Printable preview"></svg></div>
+      <div class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs text-slate-500"><strong id="output-summary" aria-live="polite">Ready</strong><div class="mt-1">Print at 100% or Actual Size. Disable “Fit to page” and verify against the printed calibration marks.</div></div>
+    </div>
+  </section>
+</div>
+<script>
+  import { downloadVectorPdf, printVectorPdf, hexToRgb, type PrintableDocument, type VectorItem } from '../../core/printing/vectorPdf';
+  import { RING_SIZE_TABLE, type RingSystemKey } from '../../core/data/ringSizeRegistry';
+  import { buildRingSizerDocument, RING_SIZER_PAGE_SIZES, type RingSizerConfig } from '../../core/printing/ringSizerGeometry';
+  import { getFixedCustomGridGeometry, getGraphGridGeometry } from '../../core/printing/printableGeometry';
+  import { buildPrintableRulerDocument, RULER_PAPER_SIZES, type PrintableRulerConfig } from '../../core/printing/printableRulerGeometry';
+  import { buildProtractorDocument, buildProtractorPreviewDocument, calculateMaxProtractorDiameter, PROTRACTOR_PAGE_SIZES, resolveProtractorPage, type ProtractorConfig } from '../../core/printing/protractorGeometry';
+
+  const root = (document.querySelector('[data-printable-tool]') as HTMLElement | null) || document.createElement('div');
+  const toolId = root.dataset.printableTool || '';
+  const $ = (id: string) => root.querySelector('#' + id) as HTMLElement | HTMLInputElement | HTMLSelectElement | null;
+  const ns = 'http://www.w3.org/2000/svg';
+  let zoom = 78;
+  let activePage = 0;
+  let rulerExportBusy = false;
+
+  function requiredInputValue(id: string, label: string): number {
+    const input = $(id) as HTMLInputElement | null;
+    if (!input || input.value.trim() === '') throw new Error(`${label} is required.`);
+    const value = Number(input.value);
+    if (!Number.isFinite(value)) throw new Error(`${label} must be a valid number.`);
+    return value;
+  }
+
+  function requiredSelectValue(id: string, label: string): string {
+    const select = $(id) as HTMLSelectElement | null;
+    if (!select?.value) throw new Error(`Choose ${label}.`);
+    return select.value;
+  }
+
+  function readRulerConfig(): PrintableRulerConfig {
+    return {
+      lengthMm: requiredInputValue('length', 'Ruler length'),
+      widthMm: requiredInputValue('width', 'Ruler width'),
+      metricStepMm: requiredInputValue('step', 'Metric graduation step'),
+      scale: requiredSelectValue('scale', 'a ruler scale') as PrintableRulerConfig['scale'],
+      rulerOrientation: requiredSelectValue('orientation', 'a ruler orientation') as PrintableRulerConfig['rulerOrientation'],
+      paperId: requiredSelectValue('paper', 'a paper size'),
+      pageOrientation: requiredSelectValue('paper-orientation', 'a paper orientation') as PrintableRulerConfig['pageOrientation'],
+      customWidthMm: Number(($('custom-width') as HTMLInputElement | null)?.value),
+      customHeightMm: Number(($('custom-height') as HTMLInputElement | null)?.value),
+      marginMm: requiredInputValue('margin', 'Page margin'),
+      copies: requiredInputValue('copies', 'Copies')
+    };
+  }
+
+  function ringConfig(): RingSizerConfig {
+    const mode = ($('mode') as HTMLSelectElement | null)?.value;
+    const systemValue = ($('system') as HTMLSelectElement | null)?.value;
+    const systems: RingSystemKey[] = ['us', 'uk', 'eu', 'jp', 'ch', 'hk'];
+    const system = systems.find(value => value === systemValue);
+    const increment = Number(($('increment') as HTMLSelectElement | null)?.value);
+    const orientationValue = ($('paper-orientation') as HTMLSelectElement | null)?.value;
+    if (mode !== 'circles' && mode !== 'strip') throw new Error('Choose a ring sizing mode.');
+    if (!system) throw new Error('Choose a supported ring sizing system.');
+    if (increment !== 0.5 && increment !== 1) throw new Error('Choose a supported half-size or whole-size increment.');
+    if (orientationValue !== 'portrait' && orientationValue !== 'landscape') throw new Error('Choose a paper orientation.');
+    const minSize = ($('min') as HTMLSelectElement | null)?.value;
+    const maxSize = ($('max') as HTMLSelectElement | null)?.value;
+    const paperId = ($('paper') as HTMLSelectElement | null)?.value;
+    if (minSize === undefined || maxSize === undefined || paperId === undefined) throw new Error('Complete the ring size and paper settings.');
+    return {
+      mode,
+      system,
+      minSize,
+      maxSize,
+      increment,
+      paperId,
+      orientation: orientationValue,
+      customWidth: Number(($('custom-width') as HTMLInputElement | null)?.value),
+      customHeight: Number(($('custom-height') as HTMLInputElement | null)?.value),
+      margin: Number(($('margin') as HTMLInputElement | null)?.value)
+    };
+  }
+
+  function updateRingSizeOptions(resetRange: boolean) {
+    const systemValue = ($('system') as HTMLSelectElement | null)?.value;
+    const system = (['us', 'uk', 'eu', 'jp', 'ch', 'hk'] as const).find(value => value === systemValue);
+    if (!system) throw new Error('Choose a supported ring sizing system.');
+    const minimum = $('min') as HTMLSelectElement | null;
+    const maximum = $('max') as HTMLSelectElement | null;
+    const oldMin = minimum?.value;
+    const oldMax = maximum?.value;
+    const options = RING_SIZE_TABLE.map(entry => new Option(entry[system], entry[system]));
+    minimum?.replaceChildren(...options.map(option => option.cloneNode(true) as HTMLOptionElement));
+    maximum?.replaceChildren(...options.map(option => option.cloneNode(true) as HTMLOptionElement));
+    if (resetRange) {
+      if (minimum) minimum.value = RING_SIZE_TABLE[2][system];
+      if (maximum) maximum.value = RING_SIZE_TABLE[20][system];
+    } else {
+      if (minimum && [...minimum.options].some(option => option.value === oldMin)) minimum.value = oldMin || '';
+      if (maximum && [...maximum.options].some(option => option.value === oldMax)) maximum.value = oldMax || '';
+    }
+  }
+
+  function configureRingPaperControls() {
+    if (toolId !== 'printable-ring-sizer') return;
+    const paperSelect = $('paper') as HTMLSelectElement | null;
+    if (paperSelect) {
+      paperSelect.replaceChildren(...RING_SIZER_PAGE_SIZES.map(page => new Option(page.name, page.id)));
+      paperSelect.value = 'a4';
+    }
+    const updateCustomPaperVisibility = () => {
+      const group = ($('custom-width') as HTMLInputElement | null)?.parentElement?.parentElement;
+      if (group) group.classList.toggle('hidden', paperSelect?.value !== 'custom');
+    };
+    ($('system') as HTMLSelectElement | null)?.addEventListener('change', () => {
+      updateRingSizeOptions(true);
+      renderSvg();
+    });
+    paperSelect?.addEventListener('change', updateCustomPaperVisibility);
+    updateRingSizeOptions(true);
+    updateCustomPaperVisibility();
+  }
+
+  function paper() {
+    const sel = (($('paper') as HTMLSelectElement | null)?.value || 'a4');
+    if (toolId === 'printable-protractor') {
+      const resolved = resolveProtractorPage({ paperId: sel, orientation: (($('paper-orientation') as HTMLSelectElement | null)?.value || 'portrait') as 'portrait' | 'landscape', customWidthMm: num('custom-width',210), customHeightMm: num('custom-height',297) });
+      return { id: sel, name: resolved.name, w: resolved.widthMm, h: resolved.heightMm };
+    }
+    if (sel === 'a5') return { id: 'a5', name: 'A5', w: 148, h: 210 };
+    if (sel === 'letter') return { id: 'letter', name: 'US Letter', w: 215.9, h: 279.4 };
+    if (sel === 'custom') return { id: 'custom', name: 'Custom', w: 210, h: 297 };
+    return { id: 'a4', name: 'A4', w: 210, h: 297 };
+  }
+
+  function protractorConfig(): ProtractorConfig {
+    const type = (($('ptype') as HTMLSelectElement | null)?.value || '180') as '180' | '360';
+    const scale = (($('scale') as HTMLSelectElement | null)?.value || 'dual') as 'dual' | 'single';
+    const paperId = (($('paper') as HTMLSelectElement | null)?.value || 'a4');
+    const orientation = (($('paper-orientation') as HTMLSelectElement | null)?.value || 'portrait') as 'portrait' | 'landscape';
+    return {
+      type,
+      diameterMm: num('diameter',150),
+      stepDegrees: num('step',1),
+      scale,
+      crosshair: checked('crosshair'),
+      cutOutline: checked('cut'),
+      paperId,
+      orientation,
+      customWidthMm: num('custom-width',210),
+      customHeightMm: num('custom-height',297),
+      marginMm: num('margin',10),
+      copies: num('copies',1)
+    };
+  }
+  function num(id: string, fallback: number) { const el = $(id) as HTMLInputElement | null; const n = Number(el?.value); return Number.isFinite(n) ? n : fallback; }
+  function checked(id: string) { return (($(id) as HTMLInputElement | null)?.checked) || false; }
+
+  function addVerificationReferences(items: VectorItem[], p: {w:number,h:number}, enabled = true) {
+    if (!enabled) return;
+    const ink = hexToRgb('#111827');
+    // Horizontal 50 mm reference at the top-left; vertical 50 mm reference beside it.
+    items.push({type:'rect',x:10,y:8,width:50,height:12,stroke:ink,widthMm:.35});
+    items.push({type:'line',x1:10,y1:8,x2:10,y2:20,stroke:ink,widthMm:.35});
+    items.push({type:'line',x1:35,y1:8,x2:35,y2:20,stroke:ink,widthMm:.35});
+    items.push({type:'line',x1:60,y1:8,x2:60,y2:20,stroke:ink,widthMm:.35});
+    items.push({type:'text',x:35,y:17,text:'50 mm horizontal',sizeMm:2,align:'center',color:ink});
+    items.push({type:'rect',x:10,y:24,width:12,height:50,stroke:ink,widthMm:.35});
+    items.push({type:'line',x1:10,y1:24,x2:22,y2:24,stroke:ink,widthMm:.35});
+    items.push({type:'line',x1:10,y1:49,x2:22,y2:49,stroke:ink,widthMm:.35});
+    items.push({type:'line',x1:10,y1:74,x2:22,y2:74,stroke:ink,widthMm:.35});
+    items.push({type:'text',x:21,y:49,text:'50 mm',sizeMm:2,align:'left',color:ink,rotation:-90});
+  }
+
+  function buildDoc(): PrintableDocument {
+    if (toolId === 'printable-ruler') return buildPrintableRulerDocument(readRulerConfig());
+    if (toolId === 'printable-ring-sizer') return buildRingSizerDocument(ringConfig());
+    const p = paper();
+    const margin = Math.max(0, Math.min(50, num('margin',10)));
+    const items: VectorItem[] = [];
+    const ink = hexToRgb('#111827');
+    const gray = hexToRgb('#64748B');
+
+    if (toolId === 'printable-protractor') {
+      return buildProtractorDocument(protractorConfig());
+    } else {
+      const gtype=(($('gtype') as HTMLSelectElement)?.value||'square');
+      const verify=checked('verify');
+      let usableW=p.w-2*margin;
+      let usableH=p.h-2*margin-(verify?30:0);
+      let originX=margin, originY=margin+(verify?30:0);
+
+      if(toolId==='custom-grid-paper-generator') {
+        const mode=(($('mode') as HTMLSelectElement)?.value||'spacing');
+        const alignment=(($('align') as HTMLSelectElement)?.value||'center');
+        let cols=9, rows=27, cw=20, ch=10;
+        if(mode==='count') { cols=Math.max(1,Math.min(100,num('cols',9))); rows=Math.max(1,Math.min(150,num('rows',27))); cw=usableW/cols; ch=usableH/rows; }
+        else if(mode==='exact') { const gw=num('grid-width',160); const gh=num('grid-height',240); const ew=num('cell-width',20); const eh=num('cell-height',10); cols=Math.max(1,Math.round(gw/ew)); rows=Math.max(1,Math.round(gh/eh)); cw=gw/cols; ch=gh/rows; usableW=gw; usableH=gh; }
+        else { const fixed=getFixedCustomGridGeometry(p.w,p.h,margin,num('cell-width',20),num('cell-height',10),verify,alignment==='center'); cols=fixed.columns; rows=fixed.rows; cw=fixed.gridWidth/cols; ch=fixed.gridHeight/rows; usableW=fixed.gridWidth; usableH=fixed.gridHeight; originX=fixed.originX; originY=fixed.originY; }
+        if(cols*cw>p.w-2*margin||rows*ch>p.h-2*margin-(verify?30:0)) throw new Error('Custom grid dimensions exceed the selected page margins.');
+        if(mode!=='spacing') { originX=alignment==='center'?margin+(p.w-2*margin-usableW)/2:margin; originY=alignment==='center'?margin+(verify?30:0)+(p.h-2*margin-(verify?30:0)-usableH)/2:margin+(verify?30:0); }
+        for(let c=0;c<=cols;c++) items.push({type:'line',x1:originX+c*cw,y1:originY,x2:originX+c*cw,y2:originY+usableH,stroke:ink,widthMm:.25});
+        for(let r=0;r<=rows;r++) items.push({type:'line',x1:originX,y1:originY+r*ch,x2:originX+usableW,y2:originY+r*ch,stroke:ink,widthMm:.25});
+      } else {
+        const spacing=num('spacing',5);
+        if(gtype==='dot') {
+          const geometry=getGraphGridGeometry(p.w,p.h,margin,spacing,verify);
+          const cols=geometry.columns;
+          const rows=geometry.rows;
+          const gridW=geometry.gridWidth, gridH=geometry.gridHeight;
+          originX=geometry.originX; originY=geometry.originY;
+          for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++) items.push({type:'circle',cx:originX+c*spacing,cy:originY+r*spacing,radius:.22,fill:gray});
+        } else if(gtype==='isometric') {
+          const dx=spacing*Math.cos(Math.PI/6), dy=spacing*.5;
+          for(let k=-150;k<=150;k++) { items.push({type:'line',x1:originX,y1:originY+k*dy,x2:originX+usableW,y2:originY+k*dy-dy*usableW/dx,stroke:gray,widthMm:.18}); items.push({type:'line',x1:originX,y1:originY+k*dy,x2:originX+usableW,y2:originY+k*dy+dy*usableW/dx,stroke:gray,widthMm:.18}); }
+        } else {
+          const geometry=getGraphGridGeometry(p.w,p.h,margin,spacing,verify);
+          const cols=geometry.columns;
+          const rows=geometry.rows;
+          const gridW=geometry.gridWidth, gridH=geometry.gridHeight;
+          originX=geometry.originX; originY=geometry.originY;
+          for(let c=0;c<=cols;c++) items.push({type:'line',x1:originX+c*spacing,y1:originY,x2:originX+c*spacing,y2:originY+gridH,stroke:(gtype==='engineering'&&c%10===0)?ink:gray,widthMm:(gtype==='engineering'&&c%10===0)?.35:.18});
+          for(let r=0;r<=rows;r++) items.push({type:'line',x1:originX,y1:originY+r*spacing,x2:originX+gridW,y2:originY+r*spacing,stroke:(gtype==='engineering'&&r%10===0)?ink:gray,widthMm:(gtype==='engineering'&&r%10===0)?.35:.18});
+          if(gtype==='cartesian') { items.push({type:'line',x1:originX+gridW/2,y1:originY,x2:originX+gridW/2,y2:originY+gridH,stroke:ink,widthMm:.35}); items.push({type:'line',x1:originX,y1:originY+gridH/2,x2:originX+gridW,y2:originY+gridH/2,stroke:ink,widthMm:.35}); }
+        }
+      }
+      if(verify) addVerificationReferences(items,p,true);
+    }
+    const pages: PrintableDocument['pages']=[];
+    const copies=Math.max(1,Math.min(10,toolId==='printable-ruler'?num('copies',1):1));
+    for(let i=0;i<copies;i++) pages.push({widthMm:p.w,heightMm:p.h,orientation:'portrait',marginsMm:margin,items});
+    return {title:`${toolId} — SizeVera`,pages};
+  }
+
+  function updateProtractorMaxDiameter(): number {
+    if (toolId !== 'printable-protractor') return 280;
+    const type = (($('ptype') as HTMLSelectElement | null)?.value || '180') as '180' | '360';
+    const paperId = (($('paper') as HTMLSelectElement | null)?.value || 'a4');
+    const orientation = (($('paper-orientation') as HTMLSelectElement | null)?.value || 'portrait') as 'portrait' | 'landscape';
+    const customWidthMm = num('custom-width', 210);
+    const customHeightMm = num('custom-height', 297);
+    const marginMm = num('margin', 10);
+    const maxVal = calculateMaxProtractorDiameter({
+      paperId,
+      orientation,
+      customWidthMm,
+      customHeightMm,
+      marginMm,
+      type
+    });
+    const maxDisplay = $('protractor-max-val');
+    if (maxDisplay) maxDisplay.textContent = maxVal.toFixed(1);
+    const diameterInput = $('diameter') as HTMLInputElement | null;
+    if (diameterInput) diameterInput.max = String(maxVal);
+    return maxVal;
+  }
+
+  function showProtractorValidation(message: string) {
+    const error = $('protractor-validation-error');
+    if (error) {
+      error.textContent = message;
+      error.classList.remove('hidden');
+    }
+    const diameterInput = $('diameter');
+    diameterInput?.setAttribute('aria-invalid', 'true');
+    if (error) diameterInput?.setAttribute('aria-describedby', error.id);
+    const downloadBtn = $('download-pdf') as HTMLButtonElement | null;
+    const printBtn = $('print-pdf') as HTMLButtonElement | null;
+    if (downloadBtn) downloadBtn.disabled = true;
+    if (printBtn) printBtn.disabled = true;
+  }
+
+  function clearProtractorValidation() {
+    const error = $('protractor-validation-error');
+    error?.classList.add('hidden');
+    const diameterInput = $('diameter');
+    diameterInput?.removeAttribute('aria-invalid');
+    diameterInput?.removeAttribute('aria-describedby');
+    const downloadBtn = $('download-pdf') as HTMLButtonElement | null;
+    const printBtn = $('print-pdf') as HTMLButtonElement | null;
+    if (downloadBtn) downloadBtn.disabled = false;
+    if (printBtn) printBtn.disabled = false;
+  }
+
+  function renderSvg() {
+    let doc: PrintableDocument;
+    if (toolId === 'printable-protractor') {
+      updateProtractorMaxDiameter();
+      const config = protractorConfig();
+      const preview = buildProtractorPreviewDocument(config);
+      doc = preview.doc;
+      if (!preview.isValid && preview.errorMessage) {
+        showProtractorValidation(preview.errorMessage);
+        const summary = $('output-summary');
+        if (summary) summary.textContent = preview.errorMessage;
+        status(preview.errorMessage);
+      } else {
+        clearProtractorValidation();
+        const actionStatus = $('action-status');
+        if (actionStatus) {
+          actionStatus.textContent = '';
+          actionStatus.classList.add('hidden');
+        }
+      }
+    } else {
+      try {
+        doc = buildDoc();
+      } catch (error) {
+        const svg = $('preview-svg') as unknown as SVGSVGElement;
+        svg?.replaceChildren();
+        const message = error instanceof Error ? error.message : 'Unable to build this printable.';
+        const summary = $('output-summary');
+        if (summary) summary.textContent = message;
+        if (toolId === 'printable-ruler') showRulerValidation(message);
+        status(message);
+        return;
+      }
+      if (toolId === 'printable-ruler') clearRulerValidation();
+      const actionStatus = $('action-status');
+      if (actionStatus) {
+        actionStatus.textContent = '';
+        actionStatus.classList.add('hidden');
+      }
+    }
+    activePage = Math.min(activePage, doc.pages.length - 1);
+    const page=doc.pages[activePage]; const svg=$("preview-svg") as unknown as SVGSVGElement; if(!svg)return;
+    svg.setAttribute('viewBox',`0 0 ${page.widthMm} ${page.heightMm}`); svg.style.width=`${page.widthMm*zoom/100*3.7795}px`; svg.style.maxWidth='100%'; svg.style.height='auto'; svg.style.aspectRatio=`${page.widthMm} / ${page.heightMm}`;
+    svg.setAttribute('aria-label', `${toolId === 'printable-ring-sizer' ? 'Printable ring sizer' : toolId === 'printable-ruler' ? 'Printable ruler' : 'Printable preview'}, page ${activePage + 1} of ${doc.pages.length}`);
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    const bg=document.createElementNS(ns,'rect');bg.setAttribute('width',String(page.widthMm));bg.setAttribute('height',String(page.heightMm));bg.setAttribute('fill','#fff');svg.appendChild(bg);
+    for(const item of page.items){let el: SVGElement|null=null;
+      if(item.type==='line'){el=document.createElementNS(ns,'line');el.setAttribute('x1',String(item.x1));el.setAttribute('y1',String(item.y1));el.setAttribute('x2',String(item.x2));el.setAttribute('y2',String(item.y2));el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`);el.setAttribute('stroke-width',String(item.widthMm));}
+      else if(item.type==='rect'){el=document.createElementNS(ns,'rect');el.setAttribute('x',String(item.x));el.setAttribute('y',String(item.y));el.setAttribute('width',String(item.width));el.setAttribute('height',String(item.height));el.setAttribute('fill',item.fill?`rgb(${item.fill.r*255},${item.fill.g*255},${item.fill.b*255})`:'none');if(item.stroke)el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`);el.setAttribute('stroke-width',String(item.widthMm||0));}
+      else if(item.type==='circle'){el=document.createElementNS(ns,'circle');el.setAttribute('cx',String(item.cx));el.setAttribute('cy',String(item.cy));el.setAttribute('r',String(item.radius));el.setAttribute('fill',item.fill?`rgb(${item.fill.r*255},${item.fill.g*255},${item.fill.b*255})`:'none');if(item.stroke)el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`);el.setAttribute('stroke-width',String(item.widthMm||0));}
+      else if(item.type==='text'){el=document.createElementNS(ns,'text');el.setAttribute('x',String(item.x));el.setAttribute('y',String(item.y));el.setAttribute('fill',`rgb(${item.color.r*255},${item.color.g*255},${item.color.b*255})`);el.setAttribute('font-size',String(item.sizeMm));el.setAttribute('font-family','Helvetica,Arial,sans-serif');el.setAttribute('text-anchor',item.align==='center'?'middle':item.align==='right'?'end':'start');if(item.rotation)el.setAttribute('transform',`rotate(${item.rotation} ${item.x} ${item.y})`);el.textContent=item.text;}
+      else if(item.type==='arc'){el=document.createElementNS(ns,'path');const cx=item.cx,cy=item.cy,r=item.radius;const sx=cx+r*Math.cos(item.startAngle*Math.PI/180),sy=cy-r*Math.sin(item.startAngle*Math.PI/180);const ex=cx+r*Math.cos(item.endAngle*Math.PI/180),ey=cy-r*Math.sin(item.endAngle*Math.PI/180);el.setAttribute('d',`M ${sx} ${sy} A ${r} ${r} 0 0 1 ${ex} ${ey}`);el.setAttribute('fill','none');el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`);el.setAttribute('stroke-width',String(item.widthMm));}
+      else if(item.type==='path'){el=document.createElementNS(ns,'path');el.setAttribute('d',item.d);if(item.fill)el.setAttribute('fill',`rgb(${item.fill.r*255},${item.fill.g*255},${item.fill.b*255})`);else el.setAttribute('fill','none');if(item.stroke)el.setAttribute('stroke',`rgb(${item.stroke.r*255},${item.stroke.g*255},${item.stroke.b*255})`);el.setAttribute('stroke-width',String(item.widthMm||0));}
+      if(el)svg.appendChild(el);
+    }
+    const label=$('paper-label');
+    if(toolId==='printable-ruler') {
+      const config = readRulerConfig();
+      const selectedPaper = RULER_PAPER_SIZES.find(option => option.id === config.paperId);
+      if(label)label.textContent=`${selectedPaper?.name || 'Custom'} · ${page.widthMm} × ${page.heightMm} mm`;
+      const summary=$('output-summary');
+      if(summary)summary.textContent=`${config.lengthMm} × ${config.widthMm} mm · ${config.scale} scale · ${config.copies} cop${config.copies===1?'y':'ies'} · ${doc.pages.length} page${doc.pages.length===1?'':'s'}`;
+      const pageLabel=$('page-label');
+      const previous=$('previous-page') as HTMLButtonElement|null;
+      const next=$('next-page') as HTMLButtonElement|null;
+      pageLabel?.classList.toggle('hidden',doc.pages.length===1);
+      if(pageLabel)pageLabel.textContent=`${activePage+1} / ${doc.pages.length}`;
+      previous?.classList.toggle('hidden',doc.pages.length===1);
+      next?.classList.toggle('hidden',doc.pages.length===1);
+      if(previous)previous.disabled=activePage===0;
+      if(next)next.disabled=activePage===doc.pages.length-1;
+    } else if(toolId==='printable-ring-sizer') {
+      const settings=ringConfig();
+      const selectedPaper=RING_SIZER_PAGE_SIZES.find(option=>option.id===settings.paperId);
+      if(label)label.textContent=`${selectedPaper?.name || 'Custom'} · ${page.widthMm} × ${page.heightMm} mm`;
+      const summary=$('output-summary');
+      if(summary)summary.textContent=`${settings.mode==='circles'?'Ring size circles':'Circumference strip'} · ${doc.pages.length} page${doc.pages.length===1?'':'s'}`;
+      const pageLabel=$('page-label');
+      const previous=$('previous-page') as HTMLButtonElement|null;
+      const next=$('next-page') as HTMLButtonElement|null;
+      pageLabel?.classList.toggle('hidden',doc.pages.length===1);
+      if(pageLabel)pageLabel.textContent=`${activePage+1} / ${doc.pages.length}`;
+      previous?.classList.toggle('hidden',doc.pages.length===1);
+      next?.classList.toggle('hidden',doc.pages.length===1);
+      if(previous)previous.disabled=activePage===0;
+      if(next)next.disabled=activePage===doc.pages.length-1;
+    } else {
+      const p=paper();
+      if(label)label.textContent=`${p.name} · ${p.w} × ${p.h} mm`;
+    }
+  }
+
+  function showRulerValidation(message: string) {
+    const error = $('ruler-validation-error');
+    if (!error) return;
+    error.textContent = message;
+    error.classList.remove('hidden');
+    root.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    });
+    const patterns: Array<[RegExp, string[]]> = [
+      [/Ruler length/i, ['length']],
+      [/Ruler width|Dual scale/i, ['width']],
+      [/metric graduation/i, ['step']],
+      [/ruler scale|Choose Metric/i, ['scale']],
+      [/ruler orientation/i, ['orientation']],
+      [/paper size/i, ['paper']],
+      [/paper orientation/i, ['paper-orientation']],
+      [/Custom paper width/i, ['custom-width']],
+      [/Custom paper height/i, ['custom-height']],
+      [/Page margin/i, ['margin']],
+      [/Copies/i, ['copies']],
+      [/does not fit/i, ['length', 'width', 'paper', 'paper-orientation', 'margin']]
+    ];
+    const matched = patterns.find(([pattern]) => pattern.test(message));
+    for (const id of matched?.[1] || []) {
+      const field = $(id);
+      field?.setAttribute('aria-invalid', 'true');
+      field?.setAttribute('aria-describedby', error.id);
+    }
+  }
+
+  function clearRulerValidation() {
+    const error = $('ruler-validation-error');
+    error?.classList.add('hidden');
+    root.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    });
+  }
+
+  function status(text:string){const el=$('action-status') as HTMLElement|null;if(el){el.textContent=text;el.classList.remove('hidden');}}
+  function configureProtractorControls() {
+    if (toolId !== 'printable-protractor') return;
+    const paperSelect = $('paper') as HTMLSelectElement | null;
+    const customGroup = $('protractor-custom-group') as HTMLElement | null;
+    const updateCustom = () => customGroup?.classList.toggle('hidden', paperSelect?.value !== 'custom');
+    paperSelect?.addEventListener('change', updateCustom);
+    updateCustom();
+    updateProtractorMaxDiameter();
+  }
+  function configureRulerControls() {
+    if (toolId !== 'printable-ruler') return;
+    const paperSelect = $('paper') as HTMLSelectElement | null;
+    const customGroup = $('ruler-custom-paper') as HTMLElement | null;
+    const updateCustom = () => customGroup?.classList.toggle('hidden', paperSelect?.value !== 'custom');
+    paperSelect?.addEventListener('change', updateCustom);
+    updateCustom();
+  }
+  async function runRulerExport(action: 'download' | 'print') {
+    if (rulerExportBusy) return;
+    rulerExportBusy = true;
+    const downloadButton = $('download-pdf') as HTMLButtonElement | null;
+    const printButton = $('print-pdf') as HTMLButtonElement | null;
+    const originalDownloadText = downloadButton?.textContent || 'Download PDF';
+    const originalPrintText = printButton?.textContent || 'Print';
+    if (downloadButton) downloadButton.disabled = true;
+    if (printButton) printButton.disabled = true;
+    const activeButton = action === 'download' ? downloadButton : printButton;
+    if (activeButton) activeButton.textContent = action === 'download' ? 'Generating PDF…' : 'Preparing print…';
+    try {
+      const doc = buildDoc();
+      if (action === 'download') {
+        await downloadVectorPdf(doc, 'printable-ruler.pdf', 'printable-ruler');
+        status('PDF generated; browser download requested.');
+      } else {
+        await printVectorPdf(doc, 'printable-ruler');
+        status('Print dialog opened with 100% page sizing.');
+      }
+    } catch (error) {
+      status(`${action === 'download' ? 'PDF generation' : 'Print setup'} failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      if (downloadButton) {
+        downloadButton.disabled = false;
+        downloadButton.textContent = originalDownloadText;
+      }
+      if (printButton) {
+        printButton.disabled = false;
+        printButton.textContent = originalPrintText;
+      }
+      rulerExportBusy = false;
+    }
+  }
+  configureRulerControls();
+  configureRingPaperControls();
+  configureProtractorControls();
+  root.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('input',renderSvg);
+    el.addEventListener('change',renderSvg);
+  });
+  if (toolId === 'printable-ruler') {
+    ($('download-pdf') as HTMLElement|null)?.addEventListener('click',()=>{void runRulerExport('download');});
+    ($('print-pdf') as HTMLElement|null)?.addEventListener('click',()=>{void runRulerExport('print');});
+  } else {
+    ($('download-pdf') as HTMLElement|null)?.addEventListener('click',async()=>{try{await downloadVectorPdf(buildDoc(),`${toolId}.pdf`,toolId);status('PDF generated; browser download requested.');}catch(e){status(`PDF generation failed: ${e instanceof Error?e.message:'Unknown error'}`)}});
+    ($('print-pdf') as HTMLElement|null)?.addEventListener('click',async()=>{try{await printVectorPdf(buildDoc(),toolId);status('Print dialog requested with 100% page sizing.');}catch(e){status(`Print setup failed: ${e instanceof Error?e.message:'Unknown error'}`)}});
+  }
+  ($('zoom-in') as HTMLElement|null)?.addEventListener('click',()=>{zoom=Math.min(140,zoom+10);const z=$('zoom-label');if(z)z.textContent=`${zoom}%`;renderSvg();});
+  ($('zoom-out') as HTMLElement|null)?.addEventListener('click',()=>{zoom=Math.max(40,zoom-10);const z=$('zoom-label');if(z)z.textContent=`${zoom}%`;renderSvg();});
+  ($('previous-page') as HTMLElement|null)?.addEventListener('click',()=>{activePage=Math.max(0,activePage-1);renderSvg();});
+  ($('next-page') as HTMLElement|null)?.addEventListener('click',()=>{activePage+=1;renderSvg();});
+  ($('reset-ruler') as HTMLElement|null)?.addEventListener('click',()=>{
+    const setValue=(id:string,value:string)=>{const input=$(id) as HTMLInputElement|HTMLSelectElement|null;if(input)input.value=value;};
+    setValue('length','150');setValue('width','25');setValue('step','1');setValue('scale','metric');setValue('orientation','horizontal');setValue('paper','a4');setValue('paper-orientation','portrait');setValue('margin','10');setValue('custom-width','210');setValue('custom-height','297');setValue('copies','1');
+    $('ruler-custom-paper')?.classList.add('hidden');
+    activePage=0;zoom=78;
+    const zoomLabel=$('zoom-label');if(zoomLabel)zoomLabel.textContent='78%';
+    renderSvg();
+  });
+  ($('reset-ring-sizer') as HTMLElement|null)?.addEventListener('click',()=>{
+    const setValue=(id:string,value:string)=>{const input=$(id) as HTMLInputElement|HTMLSelectElement|null;if(input)input.value=value;};
+    setValue('mode','circles');setValue('system','us');setValue('min','4');setValue('max','13');setValue('increment','0.5');setValue('paper','a4');setValue('paper-orientation','portrait');setValue('margin','10');setValue('custom-width','210');setValue('custom-height','297');
+    const customGroup=($('custom-width') as HTMLInputElement|null)?.parentElement?.parentElement;
+    customGroup?.classList.add('hidden');
+    activePage=0;renderSvg();
+  });
+  ($('reset-protractor') as HTMLElement|null)?.addEventListener('click',()=>{
+    const setValue=(id:string,value:string)=>{const el=$(id) as HTMLInputElement|HTMLSelectElement|null;if(el)el.value=value;};
+    setValue('ptype','180');setValue('diameter','150');setValue('step','1');setValue('scale','dual');setValue('paper','a4');setValue('paper-orientation','portrait');setValue('margin','10');setValue('custom-width','210');setValue('custom-height','297');setValue('copies','1');
+    const crosshair=$('crosshair') as HTMLInputElement|null;if(crosshair)crosshair.checked=true;
+    const cut=$('cut') as HTMLInputElement|null;if(cut)cut.checked=true;
+    $('protractor-custom-group')?.classList.add('hidden');activePage=0;
+    updateProtractorMaxDiameter();
+    renderSvg();
+  });
+  ($('fullscreen-preview') as HTMLElement|null)?.addEventListener('click',async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else await ($('preview-stage') as HTMLElement|null)?.requestFullscreen();
+    } catch(error) {
+      status(`Fullscreen preview failed: ${error instanceof Error?error.message:'Unknown error'}`);
+    }
+  });
+  renderSvg();
+</script>

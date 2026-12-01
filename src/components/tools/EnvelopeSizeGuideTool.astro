@@ -1,0 +1,1337 @@
+---
+// EnvelopeSizeGuideTool.astro - Envelope Size Guide Component for SizeVera
+// Conforms to sizevera_envelope_size_guide.html visual design & interactive specs
+---
+
+<div id="envelope-guide-app" class="w-full">
+  <!-- Unified White Workspace -->
+  <section id="workspace-root" aria-label="Envelope Size Guide Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col">
+
+    <!-- Top Mode Bar -->
+    <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-0.5" role="tablist" aria-label="Workspace modes">
+        <button id="tab-find" type="button" role="tab" aria-selected="true" class="mode-tab h-7 px-3.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition">
+          Find an Envelope
+        </button>
+        <button id="tab-compare" type="button" role="tab" aria-selected="false" class="mode-tab h-7 px-3.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition">
+          Compare Envelope Sizes
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Units</span>
+        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="mm" class="unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition">mm</button>
+          <button type="button" data-unit="cm" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">cm</button>
+          <button type="button" data-unit="in" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">inches</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace Columns -->
+    <div class="flex flex-col lg:flex-row">
+
+      <!-- Left Control Panel (336px wide on desktop) -->
+      <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-3">
+
+        <!-- MODE A: FIND AN ENVELOPE CONTROLS -->
+        <div id="env-controls-find" class="flex flex-col gap-3">
+
+          <!-- Searchable Paper Format Selector -->
+          <div class="flex flex-col gap-1 relative">
+            <div class="flex items-center justify-between">
+              <label for="paper-search" class="text-xs font-semibold text-slate-900 dark:text-white">Document Paper Format</label>
+              <button id="btn-paper-custom" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Custom</button>
+            </div>
+            <div class="relative">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="paper-search" type="text" autocomplete="off" value="A4 (210.00 × 297.00 mm)" placeholder="Search A-series, US Letter, Legal..." class="w-full pl-8 pr-8 py-2.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              <button id="paper-dropdown-toggle" type="button" aria-label="Toggle paper formats list" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+            </div>
+            <div id="paper-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded shadow-md max-h-56 overflow-y-auto py-1"></div>
+          </div>
+
+          <!-- Custom / Active Paper Dimensions + Orientation -->
+          <div class="border border-slate-200 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/40 flex flex-col gap-2.5">
+            <div class="grid grid-cols-2 gap-1">
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-400">Width (<span class="unit-lbl">mm</span>)</span>
+                <input id="in-paper-w" type="number" step="0.1" min="10" value="210" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-mono text-xs dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-slate-400 dark:text-slate-400">Height (<span class="unit-lbl">mm</span>)</span>
+                <input id="in-paper-h" type="number" step="0.1" min="10" value="297" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-mono text-xs dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs text-slate-400 dark:text-slate-400">Orientation</span>
+              <div class="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md p-1 gap-1" role="group" aria-label="Paper orientation">
+                <button id="orient-portrait" type="button" class="px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-medium transition-colors duration-150 ease-in-out">Portrait</button>
+                <button id="orient-landscape" type="button" class="px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">Landscape</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Folding Method -->
+          <div class="flex flex-col gap-1">
+            <span class="text-xs font-semibold text-slate-900 dark:text-white">Folding Method</span>
+            <div class="grid grid-cols-2 gap-1" role="group" aria-label="Folding method">
+              <button type="button" data-fold="none" class="fold-btn px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">No Fold</button>
+              <button type="button" data-fold="half" class="fold-btn px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">Half-fold</button>
+              <button type="button" data-fold="tri" class="fold-btn px-2 py-2.5 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors duration-150 ease-in-out">Tri-fold</button>
+              <button type="button" data-fold="quarter" class="fold-btn px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">Quarter-fold</button>
+            </div>
+          </div>
+
+          <!-- Folding Direction -->
+          <div id="fold-dir-group" class="flex flex-col gap-1">
+            <label for="fold-direction" class="text-xs font-semibold text-slate-900 dark:text-white">Folding Direction</label>
+            <select id="fold-direction" class="w-full px-2 py-2.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none">
+              <option value="long">Divide 297.00 mm edge into 3 panels</option>
+              <option value="short">Divide 210.00 mm edge into 3 panels</option>
+            </select>
+          </div>
+
+          <!-- Optional Clearance Per Edge -->
+          <div class="border border-slate-200 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/40 flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-1">
+              <label for="in-clearance" class="text-xs font-semibold text-slate-900 dark:text-white">Clearance / Edge (<span class="unit-lbl">mm</span>)</label>
+              <input id="in-clearance" type="number" step="0.5" min="0" max="25" value="3" class="w-20 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-mono text-xs dark:text-white text-right tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+            </div>
+            <p class="text-xs text-slate-400 dark:text-slate-400 leading-snug">
+              Geometric screening preference only, not a guaranteed internal clearance.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- MODE B: COMPARE ENVELOPE SIZES CONTROLS -->
+        <div id="env-controls-compare" class="hidden flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-900 dark:text-white">Envelopes to Compare</span>
+            <span id="compare-count-badge" class="font-mono font-mono text-xs text-slate-400 dark:text-slate-400">3 / 4</span>
+          </div>
+
+          <div id="compare-slots" class="flex flex-col gap-2.5"></div>
+
+          <button id="btn-add-envelope" type="button" class="inline-flex items-center justify-center gap-1 w-full py-2.5 px-3 rounded border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-blue-400 dark:border-blue-500 hover:bg-blue-50 dark:bg-blue-950/40 dark:hover:bg-blue-950/30 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors duration-150 ease-in-out">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Add Envelope (Max 4)</span>
+          </button>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="pt-sm border-t border-slate-200 dark:border-slate-800 mt-auto">
+          <button id="btn-reset" type="button" class="w-full inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:bg-slate-800/50 dark:hover:bg-slate-700 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Visualization & Results Area -->
+      <div class="order-1 lg:order-2 flex-1 flex flex-col bg-white dark:bg-slate-900 min-w-0">
+
+        <!-- RIGHT VIEW A: FIND AN ENVELOPE -->
+        <div id="view-find" class="flex-1 flex flex-col">
+
+          <!-- Prominent Result Header Strip -->
+          <div class="border-b border-slate-200 dark:border-slate-800 p-5 bg-white dark:bg-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-2 py-1 rounded-md bg-blue-50 dark:bg-blue-950/40 border border-blue-400 dark:border-blue-500 text-blue-600 dark:text-blue-400 text-xs font-semibold">Suggested format</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Nominal fit based on exterior dimensions</span>
+              </div>
+              <div class="flex flex-wrap items-baseline gap-3">
+                <h2 id="res-env-name" class="font-semibold text-lg text-slate-900 dark:text-white">DL — 110.00 × 220.00 mm</h2>
+                <span id="res-env-origin" class="text-xs text-slate-500 dark:text-slate-400">ISO 269 Standard • Exterior dimensions</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-6 sm:gap-8 border-t md:border-t-0 pt-3 md:pt-0 border-slate-200 dark:border-slate-800">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Folded Document</span>
+                <span id="res-folded-dim" class="font-mono text-sm font-semibold tabular-nums text-teal-600 dark:text-teal-400">99.00 × 210.00 mm</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">With Screening Clearance</span>
+                <span id="res-screen-dim" class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">105.00 × 216.00 mm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Large Technical SVG Diagram -->
+          <div class="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <span class="font-semibold text-sm text-slate-900 dark:text-white">Folded Document Inside Envelope Outline (Proportional Scale)</span>
+              <div class="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-md border-2 border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 inline-block"></span>
+                  <span>Envelope (Exterior)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-md border-2 inline-block border-teal-500 bg-teal-50 dark:bg-teal-950/40"></span>
+                  <span>Folded Document</span>
+                </span>
+                <button id="btn-find-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shrink-0">
+                  <svg class="w-3.5 h-3.5 fullscreen-enter-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                  <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4"/></svg>
+                  <span class="fs-btn-text">Fullscreen</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="w-full h-[230px] sm:h-[280px] lg:h-[320px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded canvas-grid-bg flex items-center justify-center overflow-hidden p-3">
+              <svg id="find-svg" viewBox="0 0 760 300" class="w-full h-full max-w-[760px] select-none" aria-label="Technical diagram of folded paper inside suggested envelope"></svg>
+            </div>
+          </div>
+
+          <!-- Compact Visual Reference: A4 Folding Pairings + Alternate Candidates -->
+          <div class="p-5 flex flex-col gap-5">
+
+            <!-- Compact A4 Visual Reference Strip -->
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-sm text-slate-900 dark:text-white">Quick A4 Folding Reference</h3>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Click a pairing to load</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div id="quick-card-none" class="quick-ref-card border border-slate-200 dark:border-slate-800 rounded p-3 bg-white dark:bg-slate-900 flex items-center justify-between gap-2.5 cursor-pointer transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <svg width="36" height="44" viewBox="0 0 44 54" class="shrink-0" aria-hidden="true">
+                      <rect x="2" y="2" width="40" height="50" rx="2" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"></rect>
+                      <rect x="6" y="7" width="32" height="40" rx="1" fill="rgba(20,184,166,0.14)" stroke="#14B8A6" stroke-width="1.2"></rect>
+                    </svg>
+                    <div class="flex flex-col gap-0.5 min-w-0">
+                      <span class="text-xs font-semibold text-slate-900 dark:text-white">Unfolded A4 → C4</span>
+                      <span class="font-mono text-xs text-blue-600 dark:text-blue-400 tabular-nums">229 × 324 mm</span>
+                    </div>
+                  </div>
+                  <button type="button" data-quick-fold="none" class="quick-ref-btn shrink-0 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 text-blue-600 dark:text-blue-400 text-xs font-medium transition">Load</button>
+                </div>
+                <div id="quick-card-half" class="quick-ref-card border border-slate-200 dark:border-slate-800 rounded p-3 bg-white dark:bg-slate-900 flex items-center justify-between gap-2.5 cursor-pointer transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <svg width="36" height="44" viewBox="0 0 44 54" class="shrink-0" aria-hidden="true">
+                      <rect x="2" y="10" width="40" height="34" rx="2" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"></rect>
+                      <rect x="6" y="14" width="32" height="26" rx="1" fill="rgba(20,184,166,0.14)" stroke="#14B8A6" stroke-width="1.2"></rect>
+                      <line x1="6" y1="27" x2="38" y2="27" stroke="#14B8A6" stroke-width="1" stroke-dasharray="2 2"></line>
+                    </svg>
+                    <div class="flex flex-col gap-0.5 min-w-0">
+                      <span class="text-xs font-semibold text-slate-900 dark:text-white">Half-folded A4 → C5</span>
+                      <span class="font-mono text-xs text-blue-600 dark:text-blue-400 tabular-nums">162 × 229 mm</span>
+                    </div>
+                  </div>
+                  <button type="button" data-quick-fold="half" class="quick-ref-btn shrink-0 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 text-blue-600 dark:text-blue-400 text-xs font-medium transition">Load</button>
+                </div>
+                <div id="quick-card-tri" class="quick-ref-card border border-blue-400 dark:border-blue-500 dark:border-blue-800 rounded p-3 bg-blue-50 dark:bg-blue-950/40 flex items-center justify-between gap-2.5 cursor-pointer transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <svg width="36" height="44" viewBox="0 0 44 54" class="shrink-0" aria-hidden="true">
+                      <rect x="2" y="16" width="40" height="22" rx="2" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"></rect>
+                      <rect x="6" y="19" width="32" height="16" rx="1" fill="rgba(20,184,166,0.14)" stroke="#14B8A6" stroke-width="1.2"></rect>
+                      <line x1="6" y1="24.5" x2="38" y2="24.5" stroke="#14B8A6" stroke-width="1" stroke-dasharray="2 2"></line>
+                      <line x1="6" y1="29.5" x2="38" y2="29.5" stroke="#14B8A6" stroke-width="1" stroke-dasharray="2 2"></line>
+                    </svg>
+                    <div class="flex flex-col gap-0.5 min-w-0">
+                      <span class="text-xs font-semibold text-slate-900 dark:text-white">Tri-folded A4 → DL</span>
+                      <span class="font-mono text-xs text-blue-600 dark:text-blue-400 tabular-nums">110 × 220 mm</span>
+                    </div>
+                  </div>
+                  <button type="button" data-quick-fold="tri" class="quick-ref-btn shrink-0 px-2.5 py-1 rounded-md border border-blue-400 dark:border-blue-500 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 text-xs font-medium transition">Load</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alternate Candidate Envelopes -->
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">Candidate Envelope Formats</h3>
+                <span class="text-xs text-slate-400 dark:text-slate-400">Sorted by closest geometric envelope area</span>
+              </div>
+              <div id="candidates-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Accuracy Note -->
+            <div class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded px-5 py-md flex items-start gap-2.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <p class="text-xs text-slate-600 dark:text-slate-400 text-pretty">
+                Conventional size pairing. Actual fit depends on usable internal dimensions, envelope construction, opening width and document thickness.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT VIEW B: COMPARE ENVELOPE SIZES -->
+        <div id="view-compare" class="hidden flex-1 flex-col">
+
+          <!-- Toolbar -->
+          <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-2.5 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="inline-flex items-center bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-1 gap-1" role="group" aria-label="Comparison layout">
+              <button id="cmp-side" type="button" class="px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold transition-colors duration-150 ease-in-out">Side by Side</button>
+              <button id="cmp-overlay" type="button" class="px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">Overlay</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+                <input id="chk-cmp-dims" type="checkbox" checked class="rounded-md border-slate-300 dark:border-slate-700 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-brand-blue" />
+                <span>Show Dimensions</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+                <input id="chk-cmp-grid" type="checkbox" checked class="rounded-md border-slate-300 dark:border-slate-700 dark:border-slate-600 text-blue-600 dark:text-blue-400 focus:ring-brand-blue" />
+                <span>Show Grid</span>
+              </label>
+              <button id="btn-cmp-center" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                <span>Center View</span>
+              </button>
+              <button id="btn-cmp-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shrink-0">
+                <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4"/></svg>
+                <span class="fs-btn-text">Fullscreen</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Proportional Scale Canvas -->
+          <div class="p-xl flex-1 flex flex-col gap-3">
+            <div id="compare-canvas-box" class="w-full h-[270px] sm:h-[330px] lg:h-[380px] bg-white dark:bg-slate-900 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded canvas-grid-bg flex items-center justify-center overflow-hidden p-3">
+              <svg id="compare-svg" viewBox="0 0 840 360" class="w-full h-full select-none" aria-label="Proportional scale comparison of selected envelope formats"></svg>
+            </div>
+
+            <!-- Summary Comparison Strip -->
+            <div id="compare-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+            <!-- Accuracy Note -->
+            <div class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded px-5 py-md flex items-start gap-2.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <p class="text-xs text-slate-600 dark:text-slate-400 text-pretty">
+                All compared envelopes are drawn at the same proportional scale using exterior dimensions. Actual usable internal space depends on flap seam and construction.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Concise Instructions -->
+  <section aria-label="How to use the Envelope Size Guide" class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-2xl">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded-md bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono font-mono text-xs font-semibold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">Select your paper and fold.</h2>
+        <p class="text-xs text-slate-400 dark:text-slate-400 text-pretty">
+          Choose an ISO A-series, US Letter/Legal, or custom sheet, then set orientation and folding method.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded-md bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono font-mono text-xs font-semibold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">Review nominal fit &amp; clearance.</h2>
+        <p class="text-xs text-slate-400 dark:text-slate-400 text-pretty">
+          Inspect the folded paper inside the suggested exterior envelope outline and check alternate candidate formats.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded-md bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono font-mono text-xs font-semibold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">Compare formats at true scale.</h2>
+        <p class="text-xs text-slate-400 dark:text-slate-400 text-pretty">
+          Switch to Compare Envelope Sizes to place up to four ISO C-series, DL, or North American envelopes side by side or overlaid.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practical A4 Folding Example & Fitting Methodology -->
+  <section aria-label="A4 folding example and fitting methodology" class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-2xl">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 flex flex-col gap-1">
+      <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">Practical A4 Folding Example</h2>
+      <p class="text-xs text-slate-400 dark:text-slate-400 text-pretty">
+        An <span class="font-mono font-mono text-xs text-slate-900 dark:text-white">A4</span> sheet (<span class="font-mono font-mono text-xs text-slate-900 dark:text-white">210 × 297 mm</span>) tri-folded along its 297 mm edge produces a <span class="font-mono font-mono text-xs text-slate-900 dark:text-white">99 × 210 mm</span> bundle. With a <span class="font-mono font-mono text-xs text-slate-900 dark:text-white">3 mm</span> per-edge geometric screening preference (<span class="font-mono font-mono text-xs text-slate-900 dark:text-white">105 × 216 mm</span>), the conventional pairing is a <span class="font-mono font-mono text-xs text-slate-900 dark:text-white">DL (110 × 220 mm)</span> envelope.
+      </p>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 flex flex-col gap-1">
+      <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">Essential Fitting Methodology</h2>
+      <p class="text-xs text-slate-400 dark:text-slate-400 text-pretty">
+        Published envelope standards specify exterior dimensions. Internal seams, gummed flaps, and multi-sheet thickness reduce usable interior space—always treat geometric clearance as a screening threshold rather than a guaranteed fit.
+      </p>
+    </div>
+  </section>
+
+  <!-- Compact Envelope Reference Chart & Sources -->
+  <section aria-label="Compact envelope reference chart" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden flex flex-col mt-2xl">
+    <div class="px-5 py-md border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+      <h2 class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">Compact Envelope Reference Chart</h2>
+      <div class="flex items-center gap-3 text-xs text-slate-400 dark:text-slate-400">
+        <span>Sources:</span>
+        <a href="https://www.iso.org/standard/4185.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">ISO 269 (C-Series &amp; DL)</a>
+        <a href="https://pe.usps.com/text/dmm300/601.htm" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">USPS / ANSI Commercial</a>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 dark:bg-slate-800/50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+            <th class="px-5 py-2.5 font-semibold">Format</th>
+            <th class="px-5 py-2.5 font-semibold">Standard</th>
+            <th class="px-5 py-2.5 font-semibold">Exterior (mm)</th>
+            <th class="px-5 py-2.5 font-semibold">Exterior (inches)</th>
+            <th class="px-5 py-2.5 font-semibold">Typical Document Pairing</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800 dark:divide-slate-800 text-xs text-slate-900 dark:text-white">
+          <tr>
+            <td class="px-5 py-2.5 font-semibold">C4</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">ISO 269</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">229 × 324 mm</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">9.02 × 12.76 in</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">Unfolded A4 sheet</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5 font-semibold">C5</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">ISO 269</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">162 × 229 mm</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">6.38 × 9.02 in</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">Half-folded A4 or unfolded A5</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5 font-semibold">DL</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">ISO 269 / DIN 678</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">110 × 220 mm</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">4.33 × 8.66 in</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">Tri-folded A4 sheet</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5 font-semibold">C6</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">ISO 269</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">114 × 162 mm</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">4.49 × 6.38 in</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">Quarter-folded A4 or half-folded A5</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5 font-semibold">#10 Commercial</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">North American</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">104.8 × 241.3 mm</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">4.125 × 9.50 in</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">Tri-folded US Letter</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-2.5 font-semibold">9 × 12 Catalog</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">North American</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">228.6 × 304.8 mm</td>
+            <td class="px-5 py-2.5 font-mono font-mono text-xs tabular-nums">9.00 × 12.00 in</td>
+            <td class="px-5 py-2.5 text-slate-400 dark:text-slate-400">Unfolded US Letter</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { ENVELOPE_REGISTRY } from '../../core/data/envelopeRegistry';
+  import { PAPER_REGISTRY } from '../../core/data/paperRegistry';
+  import { calculatePaperFold } from '../../core/geometry/printGeometry';
+
+  const CMP_COLORS = [
+    { stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.08)' },
+    { stroke: '#14B8A6', fill: 'rgba(20, 184, 166, 0.08)' },
+    { stroke: '#D97706', fill: 'rgba(217, 119, 6, 0.08)' },
+    { stroke: '#4F46E5', fill: 'rgba(79, 70, 229, 0.08)' }
+  ];
+
+  const state = {
+    mode: 'find' as 'find' | 'compare',
+    unit: 'mm' as 'mm' | 'cm' | 'in',
+    paperId: 'a4',
+    isCustomPaper: false,
+    paperW: 210,
+    paperH: 297,
+    orientation: 'portrait' as 'portrait' | 'landscape',
+    foldMethod: 'tri' as 'none' | 'half' | 'tri' | 'quarter',
+    foldDir: 'long' as 'long' | 'short',
+    clearanceMm: 3,
+    selectedEnvelopeId: null as string | null,
+    cmpLayout: 'side' as 'side' | 'overlay',
+    cmpShowDims: true,
+    cmpShowGrid: true,
+    cmpSlots: [
+      { slotId: 1, envId: 'c4', orient: 'portrait' as 'portrait' | 'landscape', isCustom: false, w: 229, h: 324, name: 'C4', search: '', isOpen: false },
+      { slotId: 2, envId: 'c5', orient: 'portrait' as 'portrait' | 'landscape', isCustom: false, w: 162, h: 229, name: 'C5', search: '', isOpen: false },
+      { slotId: 3, envId: 'dl', orient: 'portrait' as 'portrait' | 'landscape', isCustom: false, w: 110, h: 220, name: 'DL', search: '', isOpen: false }
+    ],
+    nextSlotId: 4
+  };
+
+  const UNIT_MULT: Record<string, number> = { mm: 1, cm: 0.1, in: 1 / 25.4 };
+  const UNIT_LABEL: Record<string, string> = { mm: 'mm', cm: 'cm', in: 'in' };
+
+  function fmtVal(mm: number): string {
+    const val = mm * UNIT_MULT[state.unit];
+    return val.toFixed(2);
+  }
+
+  function fmtDims(wMm: number, hMm: number): string {
+    return `${fmtVal(wMm)} × ${fmtVal(hMm)} ${UNIT_LABEL[state.unit]}`;
+  }
+
+  function toMm(val: string): number {
+    const n = parseFloat(val);
+    if (isNaN(n) || n < 0) return 0;
+    return n / UNIT_MULT[state.unit];
+  }
+
+  function getFoldedDimensions() {
+    const res = calculatePaperFold(state.paperW, state.paperH, state.foldMethod, state.foldDir);
+    return { fw: res.foldedW, fh: res.foldedH };
+  }
+
+  function findCandidateEnvelopes(fw: number, fh: number, clearance: number) {
+    const reqMin = Math.min(fw, fh) + 2 * clearance;
+    const reqMax = Math.max(fw, fh) + 2 * clearance;
+
+    const matches = ENVELOPE_REGISTRY.filter(env => {
+      const eMin = Math.min(env.wMm, env.hMm);
+      const eMax = Math.max(env.wMm, env.hMm);
+      return eMin >= reqMin - 0.01 && eMax >= reqMax - 0.01;
+    }).map(env => {
+      const eMin = Math.min(env.wMm, env.hMm);
+      const eMax = Math.max(env.wMm, env.hMm);
+      const marginMin = (eMin - Math.min(fw, fh)) / 2;
+      const marginMax = (eMax - Math.max(fw, fh)) / 2;
+      return {
+        id: env.id,
+        name: env.name,
+        w: env.wMm,
+        h: env.hMm,
+        std: env.std,
+        area: env.wMm * env.hMm,
+        marginMin,
+        marginMax
+      };
+    }).sort((a, b) => a.area - b.area);
+
+    if (state.selectedEnvelopeId) {
+      const selIdx = matches.findIndex(m => m.id === state.selectedEnvelopeId);
+      if (selIdx > 0) {
+        const [sel] = matches.splice(selIdx, 1);
+        matches.unshift(sel);
+      }
+    }
+
+    return matches;
+  }
+
+  function updatePaperDropdown() {
+    const dd = document.getElementById('paper-dropdown');
+    if (!dd) return;
+    const input = document.getElementById('paper-search') as HTMLInputElement | null;
+    const query = input ? input.value.toLowerCase() : '';
+    const filtered = PAPER_REGISTRY.filter(p =>
+      p.name.toLowerCase().includes(query) || p.family.toLowerCase().includes(query)
+    );
+    const list = filtered.length ? filtered : PAPER_REGISTRY.slice(0, 10);
+    dd.innerHTML = list.map(p => `
+      <button type="button" data-pid="${p.id}" class="w-full text-left px-3 py-1 hover:bg-blue-50 dark:bg-blue-950/40 dark:hover:bg-slate-700 flex items-center justify-between text-xs">
+        <span class="font-medium text-slate-900 dark:text-white">${p.name}</span>
+        <span class="font-mono font-mono text-xs text-slate-400 dark:text-slate-400 tabular-nums">${fmtDims(p.w, p.h)}</span>
+      </button>
+    `).join('');
+
+    dd.querySelectorAll('[data-pid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PAPER_REGISTRY.find(x => x.id === (btn as HTMLElement).dataset.pid);
+        if (!p) return;
+        state.paperId = p.id;
+        state.isCustomPaper = false;
+        if (state.orientation === 'portrait') {
+          state.paperW = Math.min(p.w, p.h);
+          state.paperH = Math.max(p.w, p.h);
+        } else {
+          state.paperW = Math.max(p.w, p.h);
+          state.paperH = Math.min(p.w, p.h);
+        }
+        if (input) input.value = `${p.name} (${fmtDims(state.paperW, state.paperH)})`;
+        dd.classList.add('hidden');
+        renderAll();
+      });
+    });
+  }
+
+  function updateFoldDirectionOptions() {
+    const sel = document.getElementById('fold-direction') as HTMLSelectElement | null;
+    const grp = document.getElementById('fold-dir-group');
+    if (!sel || !grp) return;
+    if (state.foldMethod === 'none' || state.foldMethod === 'quarter') {
+      grp.classList.add('opacity-50', 'pointer-events-none');
+      return;
+    }
+    grp.classList.remove('opacity-50', 'pointer-events-none');
+    const longEdge = Math.max(state.paperW, state.paperH);
+    const shortEdge = Math.min(state.paperW, state.paperH);
+    const parts = state.foldMethod === 'half' ? 2 : 3;
+    if (sel.options[0]) sel.options[0].text = `Divide ${fmtVal(longEdge)} ${UNIT_LABEL[state.unit]} edge into ${parts} panels`;
+    if (sel.options[1]) sel.options[1].text = `Divide ${fmtVal(shortEdge)} ${UNIT_LABEL[state.unit]} edge into ${parts} panels`;
+    sel.value = state.foldDir;
+  }
+
+  function renderFindView() {
+    const { fw, fh } = getFoldedDimensions();
+    const clr = state.clearanceMm;
+    const candidates = findCandidateEnvelopes(fw, fh, clr);
+
+    const hasMatch = candidates.length > 0;
+    const primary = hasMatch ? candidates[0] : {
+      id: 'custom-needed',
+      name: 'No Standard Format Found',
+      w: Math.max(fw, fh) + 2 * clr + 10,
+      h: Math.min(fw, fh) + 2 * clr + 10,
+      std: 'Exceeds standard catalog formats',
+      marginMin: clr + 5,
+      marginMax: clr + 5
+    };
+
+    const resEnvName = document.getElementById('res-env-name');
+    const resEnvOrigin = document.getElementById('res-env-origin');
+    const resFoldedDim = document.getElementById('res-folded-dim');
+    const resScreenDim = document.getElementById('res-screen-dim');
+
+    if (resEnvName) resEnvName.textContent = hasMatch ? `${primary.name} — ${fmtDims(primary.w, primary.h)}` : primary.name;
+    if (resEnvOrigin) resEnvOrigin.textContent = hasMatch ? `${primary.std} • Exterior dimensions` : 'No matching envelope in reference catalog';
+    if (resFoldedDim) resFoldedDim.textContent = fmtDims(fw, fh);
+    if (resScreenDim) resScreenDim.textContent = fmtDims(fw + 2 * clr, fh + 2 * clr);
+
+    // Render Technical SVG
+    const svg = document.getElementById('find-svg');
+    if (!svg) return;
+
+    const envW = Math.max(primary.w, primary.h);
+    const envH = Math.min(primary.w, primary.h);
+    const docW = Math.max(fw, fh);
+    const docH = Math.min(fw, fh);
+
+    const maxDrawW = 480;
+    const maxDrawH = 175;
+    const scale = Math.min(maxDrawW / envW, maxDrawH / envH);
+
+    const pxEnvW = envW * scale;
+    const pxEnvH = envH * scale;
+    const pxDocW = docW * scale;
+    const pxDocH = docH * scale;
+
+    const cx = 380;
+    const cy = 152;
+    const ex = cx - pxEnvW / 2;
+    const ey = cy - pxEnvH / 2;
+    const dx = cx - pxDocW / 2;
+    const dy = cy - pxDocH / 2;
+
+    // Fold lines inside document
+    let foldLines = '';
+    if (state.foldMethod === 'half') {
+      foldLines = `<line x1="${dx + pxDocW / 2}" y1="${dy}" x2="${dx + pxDocW / 2}" y2="${dy + pxDocH}" stroke="#14B8A6" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    } else if (state.foldMethod === 'tri') {
+      foldLines = `
+        <line x1="${dx}" y1="${dy + pxDocH / 3}" x2="${dx + pxDocW}" y2="${dy + pxDocH / 3}" stroke="#14B8A6" stroke-width="1.1" stroke-dasharray="4 3"/>
+        <line x1="${dx}" y1="${dy + (2 * pxDocH) / 3}" x2="${dx + pxDocW}" y2="${dy + (2 * pxDocH) / 3}" stroke="#14B8A6" stroke-width="1.1" stroke-dasharray="4 3"/>
+      `;
+    } else if (state.foldMethod === 'quarter') {
+      foldLines = `
+        <line x1="${dx + pxDocW / 2}" y1="${dy}" x2="${dx + pxDocW / 2}" y2="${dy + pxDocH}" stroke="#14B8A6" stroke-width="1.1" stroke-dasharray="4 3"/>
+        <line x1="${dx}" y1="${dy + pxDocH / 2}" x2="${dx + pxDocW}" y2="${dy + pxDocH / 2}" stroke="#14B8A6" stroke-width="1.1" stroke-dasharray="4 3"/>
+      `;
+    }
+
+    const topArrowY = ey - 28;
+    const botArrowY = ey + pxEnvH + 28;
+    const leftArrowX = ex - 34;
+    const rightArrowX = ex + pxEnvW + 34;
+
+    svg.innerHTML = `
+      <defs>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+        </marker>
+        <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14B8A6"/>
+        </marker>
+      </defs>
+
+      <!-- Envelope Outline -->
+      <rect x="${ex}" y="${ey}" width="${pxEnvW}" height="${pxEnvH}" rx="3" fill="rgba(37, 99, 235, 0.05)" stroke="#2563EB" stroke-width="2"/>
+      <!-- Flap Seam -->
+      <path d="M ${ex} ${ey} L ${cx} ${ey + Math.min(pxEnvH * 0.42, 58)} L ${ex + pxEnvW} ${ey}" fill="none" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="5 3"/>
+
+      <!-- Folded Document -->
+      <rect x="${dx}" y="${dy}" width="${pxDocW}" height="${pxDocH}" rx="1.5" fill="rgba(20, 184, 166, 0.14)" stroke="#14B8A6" stroke-width="1.8"/>
+      ${foldLines}
+
+      <!-- TOP: Envelope Width Dimension -->
+      <line x1="${ex}" y1="${ey - 6}" x2="${ex}" y2="${topArrowY - 6}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${ex + pxEnvW}" y1="${ey - 6}" x2="${ex + pxEnvW}" y2="${topArrowY - 6}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${ex + 2}" y1="${topArrowY}" x2="${ex + pxEnvW - 2}" y2="${topArrowY}" stroke="#2563EB" stroke-width="1.3" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+      <rect x="${cx - 68}" y="${topArrowY - 12}" width="136" height="20" rx="3" fill="#FFFFFF"/>
+      <text x="${cx}" y="${topArrowY + 2}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2563EB">${primary.name}: ${fmtVal(envW)} ${UNIT_LABEL[state.unit]}</text>
+
+      <!-- LEFT: Envelope Height Dimension -->
+      <line x1="${ex - 6}" y1="${ey}" x2="${leftArrowX - 6}" y2="${ey}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${ex - 6}" y1="${ey + pxEnvH}" x2="${leftArrowX - 6}" y2="${ey + pxEnvH}" stroke="#BFDBFE" stroke-width="1"/>
+      <line x1="${leftArrowX}" y1="${ey + 2}" x2="${leftArrowX}" y2="${ey + pxEnvH - 2}" stroke="#2563EB" stroke-width="1.3" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+      <text x="${leftArrowX - 8}" y="${cy + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2563EB">${fmtVal(envH)} ${UNIT_LABEL[state.unit]}</text>
+
+      <!-- BOTTOM: Folded Document Width Dimension -->
+      <line x1="${dx}" y1="${dy + pxDocH + 4}" x2="${dx}" y2="${botArrowY + 6}" stroke="#99F6E4" stroke-width="1"/>
+      <line x1="${dx + pxDocW}" y1="${dy + pxDocH + 4}" x2="${dx + pxDocW}" y2="${botArrowY + 6}" stroke="#99F6E4" stroke-width="1"/>
+      <line x1="${dx + 2}" y1="${botArrowY}" x2="${dx + pxDocW - 2}" y2="${botArrowY}" stroke="#14B8A6" stroke-width="1.3" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+      <rect x="${cx - 68}" y="${botArrowY - 10}" width="136" height="20" rx="3" fill="#FFFFFF"/>
+      <text x="${cx}" y="${botArrowY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#14B8A6">Doc: ${fmtVal(docW)} ${UNIT_LABEL[state.unit]}</text>
+
+      <!-- RIGHT: Folded Document Height Dimension -->
+      <line x1="${dx + pxDocW + 4}" y1="${dy}" x2="${rightArrowX + 6}" y2="${dy}" stroke="#99F6E4" stroke-width="1"/>
+      <line x1="${dx + pxDocW + 4}" y1="${dy + pxDocH}" x2="${rightArrowX + 6}" y2="${dy + pxDocH}" stroke="#99F6E4" stroke-width="1"/>
+      <line x1="${rightArrowX}" y1="${dy + 2}" x2="${rightArrowX}" y2="${dy + pxDocH - 2}" stroke="#14B8A6" stroke-width="1.3" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+      <text x="${rightArrowX + 8}" y="${cy + 4}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#14B8A6">${fmtVal(docH)} ${UNIT_LABEL[state.unit]}</text>
+    `;
+
+    // Render Alternate Candidate Cards
+    const candBox = document.getElementById('candidates-list');
+    if (candBox) {
+      const top3 = candidates.slice(0, 3);
+      if (!top3.length) {
+        candBox.innerHTML = `
+          <div class="col-span-3 border border-slate-200 dark:border-slate-800 rounded p-3 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-600 dark:text-slate-400">
+            No standard catalog envelope meets ${fmtDims(fw + 2 * clr, fh + 2 * clr)}. Consider reducing folding size or using a custom mailer.
+          </div>
+        `;
+      } else {
+        candBox.innerHTML = top3.map((c, idx) => {
+          const isSelected = c.id === primary.id;
+          return `
+            <div data-env-card-id="${c.id}" class="border ${isSelected ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/40 ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-300 dark:hover:border-blue-700'} rounded-lg p-3 flex flex-col gap-1.5 cursor-pointer transition">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">${c.name}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-medium ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">
+                  ${isSelected ? 'Active Envelope' : 'Candidate'}
+                </span>
+              </div>
+              <span class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">${fmtDims(c.w, c.h)}</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">${c.std} • +${fmtVal(c.marginMin)} / +${fmtVal(c.marginMax)} ${UNIT_LABEL[state.unit]} edge margin</span>
+            </div>
+          `;
+        }).join('');
+
+        candBox.querySelectorAll('[data-env-card-id]').forEach(card => {
+          card.addEventListener('click', () => {
+            const id = (card as HTMLElement).dataset.envCardId;
+            if (id) {
+              state.selectedEnvelopeId = id;
+              renderFindView();
+            }
+          });
+        });
+      }
+    }
+
+    // Update Quick A4 Reference Cards dynamic active styles & dimensions
+    const isA4 = state.paperId === 'a4' && !state.isCustomPaper;
+    [
+      { fold: 'none', w: 229, h: 324 },
+      { fold: 'half', w: 162, h: 229 },
+      { fold: 'tri', w: 110, h: 220 }
+    ].forEach(item => {
+      const cardEl = document.getElementById(`quick-card-${item.fold}`);
+      const btnEl = cardEl?.querySelector('.quick-ref-btn');
+      const dimEl = cardEl?.querySelector('.font-mono');
+      const isActive = isA4 && state.foldMethod === item.fold;
+      if (cardEl) {
+        cardEl.className = `quick-ref-card border ${isActive ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/40 ring-1 ring-blue-500' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} rounded p-3 flex items-center justify-between gap-2.5 cursor-pointer transition`;
+      }
+      if (btnEl) {
+        btnEl.className = `quick-ref-btn shrink-0 px-2.5 py-1 rounded-md border text-xs font-medium transition ${isActive ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-blue-400 text-blue-600 dark:text-blue-400'}`;
+        btnEl.textContent = isActive ? 'Active' : 'Load';
+      }
+      if (dimEl) {
+        dimEl.textContent = fmtDims(item.w, item.h);
+      }
+    });
+  }
+
+  function renderCompareSlots() {
+    const box = document.getElementById('compare-slots');
+    const badge = document.getElementById('compare-count-badge');
+    const addBtn = document.getElementById('btn-add-envelope');
+    if (!box || !badge || !addBtn) return;
+
+    badge.textContent = `${state.cmpSlots.length} / 4`;
+    addBtn.style.display = state.cmpSlots.length >= 4 ? 'none' : 'inline-flex';
+
+    box.innerHTML = state.cmpSlots.map((slot, index) => {
+      const color = CMP_COLORS[index % CMP_COLORS.length];
+      return `
+        <div class="border border-slate-200 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/40 flex flex-col gap-1" data-slot-id="${slot.slotId}">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color.stroke};"></span>
+              <span class="text-xs font-semibold text-slate-900 dark:text-white">Envelope ${index + 1}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-act="rotate" class="text-slate-400 dark:text-slate-400 hover:text-blue-600 dark:text-blue-400" title="Rotate orientation">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+              ${state.cmpSlots.length > 2 ? `
+                <button type="button" data-act="remove" class="text-slate-400 dark:text-slate-400 hover:text-red-500" title="Remove envelope">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="relative">
+            <input type="text" data-act="search" value="${slot.isCustom ? 'Custom Size' : slot.name}" placeholder="Search envelope..." class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white outline-none" />
+            <div class="env-dd hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded shadow-md max-h-48 overflow-y-auto py-1">
+              ${ENVELOPE_REGISTRY.map(e => `
+                <button type="button" data-env-id="${e.id}" class="w-full text-left px-2 py-1 hover:bg-blue-50 dark:bg-blue-950/40 dark:hover:bg-slate-700 flex items-center justify-between text-xs">
+                  <span class="text-slate-900 dark:text-white font-medium">${e.name}</span>
+                  <span class="font-mono font-mono text-xs text-slate-400 dark:text-slate-400">${fmtDims(e.wMm, e.hMm)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1">
+            <input type="number" data-act="w" step="0.1" value="${fmtVal(slot.w)}" class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-mono text-xs dark:text-white tabular-nums outline-none" />
+            <input type="number" data-act="h" step="0.1" value="${fmtVal(slot.h)}" class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-mono text-xs dark:text-white tabular-nums outline-none" />
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Attach slot listeners
+    box.querySelectorAll('[data-slot-id]').forEach(slotEl => {
+      const slotId = parseInt((slotEl as HTMLElement).dataset.slotId || '0', 10);
+      const slot = state.cmpSlots.find(s => s.slotId === slotId);
+      if (!slot) return;
+
+      const searchInput = slotEl.querySelector('[data-act="search"]') as HTMLInputElement | null;
+      const dd = slotEl.querySelector('.env-dd') as HTMLElement | null;
+
+      if (searchInput && dd) {
+        searchInput.addEventListener('focus', () => dd.classList.remove('hidden'));
+        searchInput.addEventListener('blur', () => setTimeout(() => dd.classList.add('hidden'), 200));
+        dd.querySelectorAll('[data-env-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const env = ENVELOPE_REGISTRY.find(e => e.id === (btn as HTMLElement).dataset.envId);
+            if (!env) return;
+            slot.envId = env.id;
+            slot.isCustom = false;
+            slot.name = env.name;
+            slot.w = slot.orient === 'portrait' ? Math.min(env.wMm, env.hMm) : Math.max(env.wMm, env.hMm);
+            slot.h = slot.orient === 'portrait' ? Math.max(env.wMm, env.hMm) : Math.min(env.wMm, env.hMm);
+            dd.classList.add('hidden');
+            renderAll();
+          });
+        });
+      }
+
+      slotEl.querySelector('[data-act="rotate"]')?.addEventListener('click', () => {
+        const tmp = slot.w;
+        slot.w = slot.h;
+        slot.h = tmp;
+        slot.orient = slot.orient === 'portrait' ? 'landscape' : 'portrait';
+        renderAll();
+      });
+
+      slotEl.querySelector('[data-act="remove"]')?.addEventListener('click', () => {
+        state.cmpSlots = state.cmpSlots.filter(s => s.slotId !== slotId);
+        renderAll();
+      });
+
+      const wInput = slotEl.querySelector('[data-act="w"]') as HTMLInputElement | null;
+      const hInput = slotEl.querySelector('[data-act="h"]') as HTMLInputElement | null;
+
+      wInput?.addEventListener('change', () => {
+        slot.w = toMm(wInput.value);
+        slot.isCustom = true;
+        renderAll();
+      });
+
+      hInput?.addEventListener('change', () => {
+        slot.h = toMm(hInput.value);
+        slot.isCustom = true;
+        renderAll();
+      });
+    });
+  }
+
+  function renderCompareView() {
+    renderCompareSlots();
+    const svg = document.getElementById('compare-svg');
+    const summary = document.getElementById('compare-summary');
+    if (!svg || !summary) return;
+
+    const slots = state.cmpSlots;
+    const canvasBox = document.getElementById('compare-canvas-box');
+    if (canvasBox) {
+      if (state.cmpShowGrid) canvasBox.classList.add('canvas-grid-bg');
+      else canvasBox.classList.remove('canvas-grid-bg');
+    }
+
+    if (state.cmpLayout === 'side') {
+      const spacingMm = 24;
+      const totalWidthMm = slots.reduce((acc, s) => acc + s.w, 0) + (slots.length - 1) * spacingMm;
+      const maxHeightMm = Math.max(...slots.map(s => s.h));
+
+      const maxDrawW = 740;
+      const maxDrawH = 260;
+      const scale = Math.min(maxDrawW / totalWidthMm, maxDrawH / maxHeightMm);
+
+      let curX = (840 - totalWidthMm * scale) / 2;
+      const baseY = 290;
+
+      let shapesHtml = '';
+      slots.forEach((s, idx) => {
+        const sw = s.w * scale;
+        const sh = s.h * scale;
+        const sx = curX;
+        const sy = baseY - sh;
+        const color = CMP_COLORS[idx % CMP_COLORS.length];
+
+        shapesHtml += `
+          <g>
+            <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="2" fill="${color.fill}" stroke="${color.stroke}" stroke-width="1.8"/>
+            <path d="M ${sx} ${sy} L ${sx + sw / 2} ${sy + Math.min(sh * 0.4, 40)} L ${sx + sw} ${sy}" fill="none" stroke="${color.stroke}" stroke-width="1" stroke-dasharray="3 2" opacity="0.6"/>
+            ${state.cmpShowDims ? `
+              <text x="${sx + sw / 2}" y="${sy - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="${color.stroke}">${fmtVal(s.w)}</text>
+              <text x="${sx + sw / 2}" y="${baseY + 16}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">${s.name}</text>
+              <text x="${sx - 6}" y="${sy + sh / 2 + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#64748B">${fmtVal(s.h)}</text>
+            ` : ''}
+          </g>
+        `;
+        curX += sw + spacingMm * scale;
+      });
+
+      svg.innerHTML = `
+        <line x1="40" y1="${baseY}" x2="800" y2="${baseY}" stroke="#CBD5E1" stroke-width="1.2"/>
+        ${shapesHtml}
+      `;
+    } else {
+      // Overlay Mode (Anchored bottom-left or centered)
+      const maxWidthMm = Math.max(...slots.map(s => s.w));
+      const maxHeightMm = Math.max(...slots.map(s => s.h));
+
+      const maxDrawW = 540;
+      const maxDrawH = 260;
+      const scale = Math.min(maxDrawW / maxWidthMm, maxDrawH / maxHeightMm);
+
+      const cx = 420;
+      const cy = 180;
+
+      let shapesHtml = '';
+      slots.forEach((s, idx) => {
+        const sw = s.w * scale;
+        const sh = s.h * scale;
+        const sx = cx - sw / 2;
+        const sy = cy - sh / 2;
+        const color = CMP_COLORS[idx % CMP_COLORS.length];
+
+        shapesHtml += `
+          <g>
+            <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="2" fill="${color.fill}" stroke="${color.stroke}" stroke-width="1.8"/>
+            <path d="M ${sx} ${sy} L ${cx} ${sy + Math.min(sh * 0.4, 40)} L ${sx + sw} ${sy}" fill="none" stroke="${color.stroke}" stroke-width="1" stroke-dasharray="3 2" opacity="0.6"/>
+            ${state.cmpShowDims ? `
+              <text x="${sx + sw / 2}" y="${sy - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="${color.stroke}">${s.name}: ${fmtVal(s.w)} × ${fmtVal(s.h)}</text>
+            ` : ''}
+          </g>
+        `;
+      });
+
+      svg.innerHTML = shapesHtml;
+    }
+
+    // Render Summary Cards
+    const baseArea = slots[0].w * slots[0].h;
+    summary.innerHTML = slots.map((s, idx) => {
+      const area = s.w * s.h;
+      const areaDiff = idx === 0 ? 'Baseline (100%)' : `${((area / baseArea) * 100).toFixed(1)}% of Envelope 1`;
+      const color = CMP_COLORS[idx % CMP_COLORS.length];
+      return `
+        <div class="border border-slate-200 dark:border-slate-800 rounded p-3 bg-white dark:bg-slate-900 flex flex-col gap-1">
+          <div class="flex items-center gap-1">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color.stroke};"></span>
+            <span class="font-semibold text-sm font-semibold text-slate-900 dark:text-white">${s.name}</span>
+          </div>
+          <span class="font-mono font-mono text-xs text-slate-900 dark:text-white dark:text-slate-200 tabular-nums">${fmtDims(s.w, s.h)}</span>
+          <span class="font-mono font-mono text-xs text-slate-400 dark:text-slate-400">Area: ~${(area / 100).toFixed(1)} cm²</span>
+          <span class="text-xs text-blue-600 dark:text-blue-400">${areaDiff}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAll() {
+    document.querySelectorAll('.unit-lbl').forEach(el => {
+      el.textContent = UNIT_LABEL[state.unit];
+    });
+
+    // Update active unit button
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      const active = (btn as HTMLElement).dataset.unit === state.unit;
+      btn.className = active
+        ? 'unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition'
+        : 'unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+    });
+
+    if (state.mode === 'find') {
+      document.getElementById('env-controls-find')?.classList.remove('hidden');
+      document.getElementById('env-controls-compare')?.classList.add('hidden');
+      document.getElementById('view-find')?.classList.remove('hidden');
+      document.getElementById('view-compare')?.classList.add('hidden');
+
+      const inW = document.getElementById('in-paper-w') as HTMLInputElement | null;
+      const inH = document.getElementById('in-paper-h') as HTMLInputElement | null;
+      const inClr = document.getElementById('in-clearance') as HTMLInputElement | null;
+      const paperSearch = document.getElementById('paper-search') as HTMLInputElement | null;
+
+      if (inW) {
+        inW.step = state.unit === 'mm' ? '1' : (state.unit === 'cm' ? '0.1' : '0.05');
+        inW.value = fmtVal(state.paperW);
+      }
+      if (inH) {
+        inH.step = state.unit === 'mm' ? '1' : (state.unit === 'cm' ? '0.1' : '0.05');
+        inH.value = fmtVal(state.paperH);
+      }
+      if (inClr) {
+        inClr.step = state.unit === 'mm' ? '0.5' : (state.unit === 'cm' ? '0.05' : '0.02');
+        inClr.value = fmtVal(state.clearanceMm);
+      }
+
+      if (paperSearch && !state.isCustomPaper) {
+        const p = PAPER_REGISTRY.find(x => x.id === state.paperId);
+        if (p) {
+          paperSearch.value = `${p.name} (${fmtDims(state.paperW, state.paperH)})`;
+        }
+      }
+
+      updateFoldDirectionOptions();
+      renderFindView();
+    } else {
+      document.getElementById('env-controls-find')?.classList.add('hidden');
+      document.getElementById('env-controls-compare')?.classList.remove('hidden');
+      document.getElementById('view-find')?.classList.add('hidden');
+      document.getElementById('view-compare')?.classList.remove('hidden');
+      renderCompareView();
+    }
+  }
+
+  function initApp() {
+    // Mode tabs
+    const tabFind = document.getElementById('tab-find');
+    const tabCompare = document.getElementById('tab-compare');
+
+    tabFind?.addEventListener('click', () => {
+      state.mode = 'find';
+      tabFind.className = 'mode-tab h-7 px-3.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition';
+      if (tabCompare) tabCompare.className = 'mode-tab h-7 px-3.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      renderAll();
+    });
+
+    tabCompare?.addEventListener('click', () => {
+      state.mode = 'compare';
+      tabCompare.className = 'mode-tab h-7 px-3.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition';
+      if (tabFind) tabFind.className = 'mode-tab h-7 px-3.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      renderAll();
+    });
+
+    // Units
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = (btn as HTMLElement).dataset.unit as 'mm' | 'cm' | 'in';
+        renderAll();
+      });
+    });
+
+    // Paper search & dropdown
+    const paperSearch = document.getElementById('paper-search') as HTMLInputElement | null;
+    const paperDd = document.getElementById('paper-dropdown');
+    const paperDdToggle = document.getElementById('paper-dropdown-toggle');
+
+    paperSearch?.addEventListener('focus', () => {
+      updatePaperDropdown();
+      paperDd?.classList.remove('hidden');
+    });
+    paperSearch?.addEventListener('input', () => updatePaperDropdown());
+    paperDdToggle?.addEventListener('click', () => {
+      updatePaperDropdown();
+      paperDd?.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!paperSearch?.contains(e.target as Node) && !paperDd?.contains(e.target as Node) && !paperDdToggle?.contains(e.target as Node)) {
+        paperDd?.classList.add('hidden');
+      }
+    });
+
+    // Custom paper toggle
+    document.getElementById('btn-paper-custom')?.addEventListener('click', () => {
+      state.isCustomPaper = true;
+      if (paperSearch) paperSearch.value = 'Custom Dimensions';
+    });
+
+    // Inputs
+    const handleWInput = (e: Event) => {
+      const val = (e.target as HTMLInputElement).value;
+      if (val) {
+        state.paperW = toMm(val);
+        state.isCustomPaper = true;
+        renderAll();
+      }
+    };
+    const handleHInput = (e: Event) => {
+      const val = (e.target as HTMLInputElement).value;
+      if (val) {
+        state.paperH = toMm(val);
+        state.isCustomPaper = true;
+        renderAll();
+      }
+    };
+    const handleClrInput = (e: Event) => {
+      const val = (e.target as HTMLInputElement).value;
+      if (val) {
+        state.clearanceMm = Math.max(0, toMm(val));
+        renderAll();
+      }
+    };
+
+    document.getElementById('in-paper-w')?.addEventListener('input', handleWInput);
+    document.getElementById('in-paper-w')?.addEventListener('change', handleWInput);
+    document.getElementById('in-paper-h')?.addEventListener('input', handleHInput);
+    document.getElementById('in-paper-h')?.addEventListener('change', handleHInput);
+    document.getElementById('in-clearance')?.addEventListener('input', handleClrInput);
+    document.getElementById('in-clearance')?.addEventListener('change', handleClrInput);
+
+    // Orientation
+    const orientP = document.getElementById('orient-portrait');
+    const orientL = document.getElementById('orient-landscape');
+    orientP?.addEventListener('click', () => {
+      if (state.orientation !== 'portrait') {
+        const tmp = state.paperW;
+        state.paperW = Math.min(state.paperW, state.paperH);
+        state.paperH = Math.max(tmp, state.paperH);
+        state.orientation = 'portrait';
+        orientP.className = 'px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-medium transition-colors duration-150 ease-in-out';
+        if (orientL) orientL.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white text-xs transition-colors duration-150 ease-in-out';
+        renderAll();
+      }
+    });
+    orientL?.addEventListener('click', () => {
+      if (state.orientation !== 'landscape') {
+        const tmp = state.paperW;
+        state.paperW = Math.max(state.paperW, state.paperH);
+        state.paperH = Math.min(tmp, state.paperH);
+        state.orientation = 'landscape';
+        orientL.className = 'px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-medium transition-colors duration-150 ease-in-out';
+        if (orientP) orientP.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white text-xs transition-colors duration-150 ease-in-out';
+        renderAll();
+      }
+    });
+
+    // Folding method buttons
+    document.querySelectorAll('.fold-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.foldMethod = (btn as HTMLElement).dataset.fold as any;
+        document.querySelectorAll('.fold-btn').forEach(b => {
+          b.className = 'fold-btn px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white text-xs transition-colors duration-150 ease-in-out';
+        });
+        btn.className = 'fold-btn px-2 py-2.5 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors duration-150 ease-in-out';
+        renderAll();
+      });
+    });
+
+    // Fold direction
+    document.getElementById('fold-direction')?.addEventListener('change', (e) => {
+      state.foldDir = (e.target as HTMLSelectElement).value as 'long' | 'short';
+      renderAll();
+    });
+
+    // Quick A4 Fold buttons & card click handlers
+    document.querySelectorAll('.quick-ref-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const fold = (btn as HTMLElement).dataset.quickFold as any;
+        state.paperId = 'a4';
+        state.paperW = 210;
+        state.paperH = 297;
+        state.orientation = 'portrait';
+        state.foldMethod = fold;
+        state.foldDir = 'long';
+        state.isCustomPaper = false;
+        state.selectedEnvelopeId = fold === 'none' ? 'c4' : (fold === 'half' ? 'c5' : 'dl');
+        if (paperSearch) paperSearch.value = `A4 (${fmtDims(210, 297)})`;
+        document.querySelectorAll('.fold-btn').forEach(b => {
+          if ((b as HTMLElement).dataset.fold === fold) {
+            b.className = 'fold-btn px-2 py-2.5 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors duration-150 ease-in-out';
+          } else {
+            b.className = 'fold-btn px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white text-xs transition-colors duration-150 ease-in-out';
+          }
+        });
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.quick-ref-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const btn = card.querySelector('.quick-ref-btn') as HTMLButtonElement | null;
+        btn?.click();
+      });
+    });
+
+    // Compare Toolbar buttons
+    const cmpSide = document.getElementById('cmp-side');
+    const cmpOverlay = document.getElementById('cmp-overlay');
+    cmpSide?.addEventListener('click', () => {
+      state.cmpLayout = 'side';
+      cmpSide.className = 'px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold transition-colors duration-150 ease-in-out';
+      if (cmpOverlay) cmpOverlay.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white text-xs transition-colors duration-150 ease-in-out';
+      renderAll();
+    });
+    cmpOverlay?.addEventListener('click', () => {
+      state.cmpLayout = 'overlay';
+      cmpOverlay.className = 'px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold transition-colors duration-150 ease-in-out';
+      if (cmpSide) cmpSide.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white text-xs transition-colors duration-150 ease-in-out';
+      renderAll();
+    });
+
+    document.getElementById('chk-cmp-dims')?.addEventListener('change', (e) => {
+      state.cmpShowDims = (e.target as HTMLInputElement).checked;
+      renderAll();
+    });
+    document.getElementById('chk-cmp-grid')?.addEventListener('change', (e) => {
+      state.cmpShowGrid = (e.target as HTMLInputElement).checked;
+      renderAll();
+    });
+
+    // Fullscreen for Find view & Compare view
+    const fsFindBtn = document.getElementById('btn-find-fullscreen');
+    const fsCmpBtn = document.getElementById('btn-cmp-fullscreen');
+
+    const updateFsStatus = () => {
+      const isFs = !!document.fullscreenElement;
+      [fsFindBtn, fsCmpBtn].forEach(btn => {
+        if (!btn) return;
+        const enter = btn.querySelector('.fullscreen-enter-icon');
+        const exit = btn.querySelector('.fullscreen-exit-icon');
+        const text = btn.querySelector('.fs-btn-text');
+        enter?.classList.toggle('hidden', isFs);
+        exit?.classList.toggle('hidden', !isFs);
+        if (text) text.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+        btn.setAttribute('title', isFs ? 'Exit Fullscreen (Esc)' : 'Toggle Fullscreen (Esc)');
+        btn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen');
+      });
+    };
+
+    fsFindBtn?.addEventListener('click', () => {
+      const el = document.getElementById('view-find');
+      if (!document.fullscreenElement && el) el.requestFullscreen().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    });
+
+    fsCmpBtn?.addEventListener('click', () => {
+      const el = document.getElementById('view-compare');
+      if (!document.fullscreenElement && el) el.requestFullscreen().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsStatus();
+      setTimeout(renderAll, 50);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Add envelope in compare
+    document.getElementById('btn-add-envelope')?.addEventListener('click', () => {
+      if (state.cmpSlots.length >= 4) return;
+      const unused = ENVELOPE_REGISTRY.find(e => !state.cmpSlots.some(s => s.envId === e.id)) || ENVELOPE_REGISTRY[0];
+      state.cmpSlots.push({
+        slotId: state.nextSlotId++,
+        envId: unused.id,
+        orient: 'portrait',
+        isCustom: false,
+        w: unused.wMm,
+        h: unused.hMm,
+        name: unused.name,
+        search: '',
+        isOpen: false
+      });
+      renderAll();
+    });
+
+    // Reset button
+    document.getElementById('btn-reset')?.addEventListener('click', () => {
+      state.unit = 'mm';
+      state.paperId = 'a4';
+      state.paperW = 210;
+      state.paperH = 297;
+      state.orientation = 'portrait';
+      state.foldMethod = 'tri';
+      state.foldDir = 'long';
+      state.clearanceMm = 3;
+      state.selectedEnvelopeId = null;
+      state.cmpLayout = 'side';
+      state.cmpShowDims = true;
+      state.cmpShowGrid = true;
+      state.cmpSlots = [
+        { slotId: 1, envId: 'c4', orient: 'portrait', isCustom: false, w: 229, h: 324, name: 'C4', search: '', isOpen: false },
+        { slotId: 2, envId: 'c5', orient: 'portrait', isCustom: false, w: 162, h: 229, name: 'C5', search: '', isOpen: false },
+        { slotId: 3, envId: 'dl', orient: 'portrait', isCustom: false, w: 110, h: 220, name: 'DL', search: '', isOpen: false }
+      ];
+      if (paperSearch) paperSearch.value = 'A4 (210.00 × 297.00 mm)';
+      renderAll();
+    });
+
+    renderAll();
+  }
+
+  // Initialize
+  initApp();
+  document.addEventListener('astro:page-load', initApp);
+</script>
+
+<style is:global>
+  #view-find:fullscreen,
+  #view-compare:fullscreen,
+  #workspace-root:fullscreen {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    background-color: #ffffff;
+    overflow-y: auto;
+    padding: 1rem;
+    box-sizing: border-box;
+  }
+  :global(.dark) #view-find:fullscreen,
+  :global(.dark) #view-compare:fullscreen,
+  :global(.dark) #workspace-root:fullscreen {
+    background-color: #0f172a;
+  }
+  #view-find:fullscreen svg:not(#find-svg),
+  #view-compare:fullscreen svg:not(#compare-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    flex-shrink: 0 !important;
+  }
+</style>

@@ -1,0 +1,223 @@
+{
+  "routesTested": 44,
+  "routesPassed": 44,
+  "routesFailed": 0,
+  "consoleErrors": [
+    {
+      "url": "http://127.0.0.1:4333/nonexistent-route-for-audit",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "failedRequests": [
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "linkAudit": {
+    "checked": 44,
+    "broken": []
+  },
+  "viewportAudit": [
+    {
+      "page": "/",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "page": "/tools/online-ruler",
+      "width": 320,
+      "overflow": true
+    },
+    {
+      "page": "/tools/tv-size-comparison",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "page": "/tools/room-area-calculator",
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "page": "/",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "page": "/tools/online-ruler",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "page": "/tools/tv-size-comparison",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "page": "/tools/room-area-calculator",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "page": "/",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "/tools/online-ruler",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "/tools/tv-size-comparison",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "/tools/room-area-calculator",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "page": "/",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "page": "/tools/online-ruler",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "page": "/tools/tv-size-comparison",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "page": "/tools/room-area-calculator",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "page": "/",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "page": "/tools/online-ruler",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "page": "/tools/tv-size-comparison",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "page": "/tools/room-area-calculator",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "page": "/",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/tools/online-ruler",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/tools/tv-size-comparison",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/tools/room-area-calculator",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "page": "/",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "/tools/online-ruler",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "/tools/tv-size-comparison",
+      "width": 1920,
+      "overflow": false
+    },
+    {
+      "page": "/tools/room-area-calculator",
+      "width": 1920,
+      "overflow": false
+    }
+  ]
+}

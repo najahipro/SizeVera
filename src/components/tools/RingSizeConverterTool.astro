@@ -1,0 +1,602 @@
+---
+// SizeVera — Ring Size Converter Component (Tool 12)
+// Authoritative visual reference: sizevera_ring_size_converter.html
+// Multi-system international conversion using shared ring size registry
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Ring Size Converter Workspace"
+    id="ring-converter-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+      <!-- Input Method -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Input Method</span>
+        <div class="grid grid-cols-3 gap-1 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-1" role="group" aria-label="Input method">
+          <button
+            type="button"
+            data-method="size"
+            class="method-btn py-1.5 px-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition"
+          >
+            Ring Size
+          </button>
+          <button
+            type="button"
+            data-method="diam"
+            class="method-btn py-1.5 px-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition"
+          >
+            Diameter
+          </button>
+          <button
+            type="button"
+            data-method="circ"
+            class="method-btn py-1.5 px-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition"
+          >
+            Circumf.
+          </button>
+        </div>
+      </div>
+
+      <!-- Known Ring Size Controls -->
+      <div id="group-known-size" class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">From System</span>
+            <select
+              id="from-system"
+              class="w-full px-2 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+            >
+              <option value="us" selected>US / Canada</option>
+              <option value="uk">UK / Australia</option>
+              <option value="eu">Europe</option>
+              <option value="jp">Japan</option>
+              <option value="ch">Switzerland</option>
+              <option value="hk">Hong Kong</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Ring Size</span>
+            <select
+              id="ring-size"
+              class="w-full px-2 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs font-medium text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+            ></select>
+          </label>
+        </div>
+
+        <div class="flex items-end gap-2">
+          <label class="flex-1 flex flex-col gap-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">To System</span>
+            <select
+              id="to-system"
+              class="w-full px-2 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+            >
+              <option value="uk" selected>UK / Australia</option>
+              <option value="us">US / Canada</option>
+              <option value="eu">Europe</option>
+              <option value="jp">Japan</option>
+              <option value="ch">Switzerland</option>
+              <option value="hk">Hong Kong</option>
+            </select>
+          </label>
+          <button
+            id="btn-swap"
+            type="button"
+            aria-label="Swap sizing systems"
+            class="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 transition"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inner Diameter / Circumference Controls (hidden by default) -->
+      <div id="group-measure" class="hidden border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span id="measure-lbl" class="text-[11px] text-slate-500 dark:text-slate-400">Inner Diameter</span>
+          <div class="inline-flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-0.5 gap-0.5">
+            <button type="button" data-munit="mm" class="munit-btn px-2 py-0.5 rounded text-[11px] bg-blue-600 text-white font-semibold">mm</button>
+            <button type="button" data-munit="in" class="munit-btn px-2 py-0.5 rounded text-[11px] text-slate-600 dark:text-slate-400">in</button>
+          </div>
+        </div>
+        <input
+          id="in-measure"
+          type="number"
+          step="0.05"
+          min="10"
+          value="17.30"
+          class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+        />
+      </div>
+
+      <!-- Compact Reference Profile Selector -->
+      <div class="flex flex-col gap-1.5">
+        <label for="ref-profile" class="text-xs font-semibold text-slate-900 dark:text-slate-200">Reference Profile</label>
+        <select
+          id="ref-profile"
+          class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+        >
+          <option value="iso" selected>Standard International &amp; Regional Scales</option>
+          <option value="retail">General Retailer Conversion Chart</option>
+        </select>
+      </div>
+
+      <!-- Reset Converter Button -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750 text-xs font-medium transition"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Converter</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Conversion Results & International Table -->
+    <div class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- Dominant Primary Conversion Result Header -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900">
+        <div class="flex flex-col gap-1">
+          <span id="res-label" class="text-xs text-slate-500 dark:text-slate-400">
+            Converted Ring Size (US / Canada 7 → UK / Australia)
+          </span>
+          <div class="flex items-center gap-4 flex-wrap">
+            <span id="res-primary" class="text-3xl sm:text-4xl leading-tight font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+              ~N½ UK / AU
+            </span>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              <span id="res-diam">Diameter: 17.30 mm</span>
+              <span class="text-slate-300 dark:text-slate-700">|</span>
+              <span id="res-circ">Circumference: 54.35 mm</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="btn-copy"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold shadow-xs transition"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>Copy Results</span>
+        </button>
+      </div>
+
+      <!-- Optional Technical Ring Outline + International Comparison Table -->
+      <div class="p-5 grid grid-cols-1 xl:grid-cols-[220px_1fr] gap-5 items-start">
+
+        <!-- Technical Ring Diagram -->
+        <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/60 dark:bg-slate-850 flex flex-col items-center gap-1.5">
+          <svg viewBox="0 0 180 150" class="w-[180px] h-[140px] select-none" aria-label="Illustrative ring inner diameter diagram">
+            <circle cx="90" cy="72" r="50" fill="none" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="8" />
+            <circle cx="90" cy="72" r="46" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#2563EB" stroke-width="1.75" />
+            <!-- Diameter Line -->
+            <line x1="44" y1="72" x2="136" y2="72" stroke="#2563EB" stroke-width="1.25" stroke-dasharray="3 2" />
+            <circle cx="44" cy="72" r="2.5" fill="#2563EB" />
+            <circle cx="136" cy="72" r="2.5" fill="#2563EB" />
+            <rect x="54" y="61" width="72" height="20" rx="3" fill="#FFFFFF" class="dark:fill-slate-800" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+            <text id="svg-diam-lbl" x="90" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A" class="dark:fill-white">17.30 mm</text>
+            <text id="svg-circ-lbl" x="90" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B" class="dark:fill-slate-400">C = 54.35 mm</text>
+          </svg>
+          <span class="text-[11px] text-slate-400 text-center">Illustrative diagram — not actual size</span>
+        </div>
+
+        <!-- International Comparison Table -->
+        <div class="flex flex-col gap-2.5 min-w-0">
+          <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850">
+                  <th class="py-2.5 px-3 font-semibold text-slate-600 dark:text-slate-400">Sizing System / Metric</th>
+                  <th class="py-2.5 px-3 font-semibold text-slate-600 dark:text-slate-400">Converted Value</th>
+                  <th class="py-2.5 px-3 font-semibold text-slate-600 dark:text-slate-400 text-right">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <p class="text-pretty">
+              Retailer charts can vary slightly due to quarter-size rounding, band width, and manufacturing tolerances.
+            </p>
+            <span class="font-mono text-slate-400 shrink-0">Ref: ISO 8653 (EU), JA (US), BJA (UK) · Verified Nov 2026</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Concise Usage Instructions -->
+  <section aria-label="How to convert ring sizes" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Select input method.</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Start from a known ring size in any supported region, or enter an inner diameter or inner circumference in mm or inches.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Compare all six regions.</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          View approximate equivalents across US/Canada, UK/Australia, Europe, Japan, Switzerland, and Hong Kong simultaneously.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3.5 shadow-xs">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Confirm band width and fit.</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Compare the inner diameter in millimeters against the jeweler&#39;s chart, especially for comfort-fit or wide-band rings.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Searchable International Ring Size Chart -->
+  <section aria-label="Searchable international ring size chart" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col gap-3 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900 dark:text-white">International Ring Size Reference Chart</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Standard reference values across verified international systems.</p>
+      </div>
+      <input
+        id="chart-search"
+        type="text"
+        placeholder="Filter (e.g. 7, N½, 54, 17.30)..."
+        class="w-full sm:w-64 px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+      />
+    </div>
+    <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg max-h-60 overflow-y-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="sticky top-0 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 font-semibold text-slate-600 dark:text-slate-400">
+          <tr>
+            <th class="py-2 px-3">US / CA</th>
+            <th class="py-2 px-3">UK / AU</th>
+            <th class="py-2 px-3">Europe</th>
+            <th class="py-2 px-3">Japan</th>
+            <th class="py-2 px-3">Switzerland</th>
+            <th class="py-2 px-3">Hong Kong</th>
+            <th class="py-2 px-3">Diameter</th>
+            <th class="py-2 px-3">Circumference</th>
+          </tr>
+        </thead>
+        <tbody id="chart-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Practical Example & Methodology -->
+  <section aria-label="Ring conversion example and methodology" class="text-center flex flex-col items-center gap-1.5 px-2">
+    <p class="text-xs text-slate-600 dark:text-slate-400 max-w-4xl text-pretty leading-relaxed">
+      <strong class="font-semibold text-slate-900 dark:text-white">Example (US / Canada Size 7):</strong>
+      A US size <span class="font-mono text-slate-900 dark:text-white">7</span> has an inner diameter of <span class="font-mono text-slate-900 dark:text-white">17.30 mm</span> and inner circumference of
+      <span class="font-mono text-slate-900 dark:text-white">54.35 mm</span>, corresponding to approximately <span class="font-mono text-slate-900 dark:text-white">UK N½</span>,
+      <span class="font-mono text-slate-900 dark:text-white">EU 54</span>, <span class="font-mono text-slate-900 dark:text-white">Japan 14</span>,
+      <span class="font-mono text-slate-900 dark:text-white">Switzerland 15¼</span>, and <span class="font-mono text-slate-900 dark:text-white">Hong Kong 15</span>.
+    </p>
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-3xl text-pretty">
+      Methodology &amp; sources: Inner circumference and diameter are linked by C = π × d. Reference mappings follow ISO 8653, Jewelers of America, and British Jewellers&#39; Association conventions.
+    </p>
+  </section>
+</div>
+
+<!-- CLIENT SCRIPT -->
+<script>
+  import {
+    RING_SIZE_TABLE,
+    RING_SYSTEM_LABELS,
+    type RingSystemKey,
+    type RingSizeEntry,
+    findClosestRingByDiameter,
+    findClosestRingByCircumference,
+    calculateCircumferenceFromDiameter,
+    calculateDiameterFromCircumference,
+    getRingMetricsForSize
+  } from '../../core/data/ringSizeRegistry';
+
+  function initRingConverter() {
+    const root = document.getElementById('ring-converter-root');
+    if (!root) return;
+
+    const state = {
+      method: 'size' as 'size' | 'diam' | 'circ',
+      fromSys: 'us' as RingSystemKey,
+      toSys: 'uk' as RingSystemKey,
+      sizeVal: '7',
+      mUnit: 'mm' as 'mm' | 'in',
+      diamMm: 17.30,
+      circMm: 54.35
+    };
+
+    const fromSysSelect = root.querySelector('#from-system') as HTMLSelectElement | null;
+    const toSysSelect = root.querySelector('#to-system') as HTMLSelectElement | null;
+    const ringSizeSelect = root.querySelector('#ring-size') as HTMLSelectElement | null;
+    const inMeasure = root.querySelector('#in-measure') as HTMLInputElement | null;
+    const measureLbl = root.querySelector('#measure-lbl');
+
+    const grpSize = root.querySelector('#group-known-size');
+    const grpMeasure = root.querySelector('#group-measure');
+
+    const resLabel = root.querySelector('#res-label');
+    const resPrimary = root.querySelector('#res-primary');
+    const resDiam = root.querySelector('#res-diam');
+    const resCirc = root.querySelector('#res-circ');
+
+    const svgDiam = root.querySelector('#svg-diam-lbl');
+    const svgCirc = root.querySelector('#svg-circ-lbl');
+
+    const tbody = root.querySelector('#results-tbody');
+    const chartTbody = document.getElementById('chart-tbody');
+    const chartSearch = document.getElementById('chart-search') as HTMLInputElement | null;
+
+    function populateSizes() {
+      if (!ringSizeSelect) return;
+      ringSizeSelect.innerHTML = RING_SIZE_TABLE.map(r => {
+        const val = r[state.fromSys];
+        const isSelected = val === state.sizeVal;
+        return `<option value="${val}" ${isSelected ? 'selected' : ''}>${val}</option>`;
+      }).join('');
+    }
+
+    function convert() {
+      let row: RingSizeEntry;
+      if (state.method === 'size') {
+        row = RING_SIZE_TABLE.find(r => r[state.fromSys] === state.sizeVal) || RING_SIZE_TABLE[8];
+        const metrics = getRingMetricsForSize(state.fromSys, state.sizeVal);
+        state.diamMm = metrics?.diameterMm ?? row.diamMm;
+        state.circMm = metrics?.circumferenceMm ?? row.circMm;
+        if (resLabel) {
+          const label = state.fromSys === 'eu' ? 'Nominal EU Size' : 'Converted Ring Size';
+          resLabel.textContent = `${label} (${RING_SYSTEM_LABELS[state.fromSys]} ${state.sizeVal} → ${RING_SYSTEM_LABELS[state.toSys]})`;
+        }
+      } else if (state.method === 'diam') {
+        state.circMm = calculateCircumferenceFromDiameter(state.diamMm);
+        const match = findClosestRingByDiameter(state.diamMm);
+        row = match.entry;
+        if (resLabel) {
+          resLabel.textContent = `Closest Ring Size (${state.diamMm.toFixed(2)} mm Diameter → ${RING_SYSTEM_LABELS[state.toSys]})`;
+        }
+      } else {
+        state.diamMm = calculateDiameterFromCircumference(state.circMm);
+        const match = findClosestRingByCircumference(state.circMm);
+        row = match.entry;
+        if (resLabel) {
+          resLabel.textContent = `Closest Ring Size (${state.circMm.toFixed(2)} mm Circumference → ${RING_SYSTEM_LABELS[state.toSys]})`;
+        }
+      }
+
+      const targetVal = row[state.toSys];
+      const shortTo = state.toSys === 'uk' ? 'UK / AU' : RING_SYSTEM_LABELS[state.toSys];
+
+      const approximate = state.fromSys !== state.toSys;
+      if (resPrimary) resPrimary.textContent = `${approximate ? '~' : ''}${targetVal} ${shortTo}`;
+      if (resDiam) resDiam.textContent = `Diameter: ${state.diamMm.toFixed(2)} mm`;
+      if (resCirc) {
+        const nominalNote = state.method === 'size' && state.fromSys === 'eu' ? ' (ISO nominal)' : '';
+        resCirc.textContent = `Circumference: ${state.circMm.toFixed(2)} mm${nominalNote}`;
+      }
+
+      if (svgDiam) svgDiam.textContent = `${state.diamMm.toFixed(2)} mm`;
+      if (svgCirc) svgCirc.textContent = `C = ${state.circMm.toFixed(2)} mm`;
+
+      if (tbody) {
+        const rowsData = [
+          ['US / Canada', row.us, 'Standard numeric scale'],
+          ['UK / Australia', `~${row.uk}`, 'Alphabetical scale + half sizes'],
+          ['Europe', state.fromSys === 'eu' ? row.eu : `~${row.eu}`, state.fromSys === 'eu' ? 'ISO nominal circumference (mm)' : 'Approximate ISO size equivalent'],
+          ['Japan', row.jp, 'Standard Japanese numeric scale'],
+          ['Switzerland', row.ch, 'Numeric + quarter fractions'],
+          ['Hong Kong', row.hk, 'Standard Hong Kong numeric scale'],
+          ['Inner diameter', `${state.diamMm.toFixed(2)} mm`, `${(state.diamMm / 25.4).toFixed(3)} in`],
+          ['Inner circumference', `${state.circMm.toFixed(2)} mm`, `${(state.circMm / 25.4).toFixed(3)} in`]
+        ];
+
+        tbody.innerHTML = rowsData.map(([sys, val, note]) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-2 px-3 font-medium text-slate-800 dark:text-slate-200">${sys}</td>
+            <td class="py-2 px-3 font-mono font-semibold text-blue-600 dark:text-blue-400 tabular-nums">${val}</td>
+            <td class="py-2 px-3 text-slate-500 dark:text-slate-400 text-right">${note}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderChart(filter = '') {
+      if (!chartTbody) return;
+      const q = filter.trim().toLowerCase();
+      const filtered = RING_SIZE_TABLE.filter(r =>
+        !q || Object.values(r).some(v => String(v).toLowerCase().includes(q))
+      );
+
+      chartTbody.innerHTML = filtered.map(r => {
+        const metrics = getRingMetricsForSize('eu', r.eu);
+        const diameterMm = metrics?.diameterMm ?? r.diamMm;
+        const circumferenceMm = metrics?.circumferenceMm ?? r.circMm;
+        return `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-1.5 px-3 font-semibold">${r.us}</td>
+          <td class="py-1.5 px-3">${r.uk}</td>
+          <td class="py-1.5 px-3">${r.eu}</td>
+          <td class="py-1.5 px-3">${r.jp}</td>
+          <td class="py-1.5 px-3">${r.ch}</td>
+          <td class="py-1.5 px-3">${r.hk}</td>
+          <td class="py-1.5 px-3">${diameterMm.toFixed(2)} mm</td>
+          <td class="py-1.5 px-3">${circumferenceMm.toFixed(2)} mm</td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    // Method Switcher
+    root.querySelectorAll('.method-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.method = (btn as HTMLElement).dataset.method as 'size' | 'diam' | 'circ';
+        root.querySelectorAll('.method-btn').forEach(b => {
+          const isActive = (b as HTMLElement).dataset.method === state.method;
+          b.className = isActive
+            ? 'method-btn py-1.5 px-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+            : 'method-btn py-1.5 px-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+        });
+
+        if (grpSize) grpSize.classList.toggle('hidden', state.method !== 'size');
+        if (grpMeasure) grpMeasure.classList.toggle('hidden', state.method === 'size');
+
+        if (measureLbl) {
+          measureLbl.textContent = state.method === 'diam' ? 'Inner Diameter' : 'Inner Circumference';
+        }
+        if (inMeasure) {
+          const val = state.method === 'diam' ? state.diamMm : state.circMm;
+          inMeasure.value = (state.mUnit === 'in' ? val / 25.4 : val).toFixed(2);
+        }
+        convert();
+      });
+    });
+
+    // Sizing System Changes
+    fromSysSelect?.addEventListener('change', () => {
+      state.fromSys = fromSysSelect.value as RingSystemKey;
+      populateSizes();
+      if (ringSizeSelect) state.sizeVal = ringSizeSelect.value;
+      convert();
+    });
+
+    toSysSelect?.addEventListener('change', () => {
+      state.toSys = toSysSelect.value as RingSystemKey;
+      convert();
+    });
+
+    ringSizeSelect?.addEventListener('change', () => {
+      state.sizeVal = ringSizeSelect.value;
+      convert();
+    });
+
+    // Swap Systems (Preserves equivalent size in the new system!)
+    root.querySelector('#btn-swap')?.addEventListener('click', () => {
+      // Find current row to preserve corresponding size
+      const currentRow = RING_SIZE_TABLE.find(r => r[state.fromSys] === state.sizeVal) || RING_SIZE_TABLE[8];
+      const newFromVal = currentRow[state.toSys];
+
+      const temp = state.fromSys;
+      state.fromSys = state.toSys;
+      state.toSys = temp;
+
+      if (fromSysSelect) fromSysSelect.value = state.fromSys;
+      if (toSysSelect) toSysSelect.value = state.toSys;
+
+      state.sizeVal = newFromVal;
+      populateSizes();
+      convert();
+    });
+
+    // Unit toggle in measurement mode
+    root.querySelectorAll('.munit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mUnit = (btn as HTMLElement).dataset.munit as 'mm' | 'in';
+        root.querySelectorAll('.munit-btn').forEach(b => {
+          const isActive = (b as HTMLElement).dataset.munit === state.mUnit;
+          b.className = isActive
+            ? 'munit-btn px-2 py-0.5 rounded text-[11px] bg-blue-600 text-white font-semibold'
+            : 'munit-btn px-2 py-0.5 rounded text-[11px] text-slate-600 dark:text-slate-400';
+        });
+        if (inMeasure) {
+          const val = state.method === 'diam' ? state.diamMm : state.circMm;
+          inMeasure.value = (state.mUnit === 'in' ? val / 25.4 : val).toFixed(2);
+        }
+      });
+    });
+
+    inMeasure?.addEventListener('input', () => {
+      const v = parseFloat(inMeasure.value);
+      if (Number.isFinite(v) && v > 0) {
+        const mm = state.mUnit === 'in' ? v * 25.4 : v;
+        if (state.method === 'diam') {
+          state.diamMm = mm;
+          state.circMm = calculateCircumferenceFromDiameter(mm);
+        } else {
+          state.circMm = mm;
+          state.diamMm = calculateDiameterFromCircumference(mm);
+        }
+        convert();
+      }
+    });
+
+    chartSearch?.addEventListener('input', () => {
+      renderChart(chartSearch.value);
+    });
+
+    root.querySelector('#btn-copy')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget as HTMLElement;
+      const text = `${resLabel?.textContent || ''}: ${resPrimary?.textContent || ''} | ${resDiam?.textContent || ''} | ${resCirc?.textContent || ''}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const labelSpan = btn.querySelector('span');
+      if (labelSpan) {
+        labelSpan.textContent = 'Copied!';
+        setTimeout(() => { labelSpan.textContent = 'Copy Results'; }, 1500);
+      }
+    });
+
+    root.querySelector('#btn-reset')?.addEventListener('click', () => {
+      state.method = 'size';
+      state.fromSys = 'us';
+      state.toSys = 'uk';
+      state.sizeVal = '7';
+      state.mUnit = 'mm';
+      state.diamMm = 17.30;
+      state.circMm = 54.35;
+
+      root.querySelectorAll('.method-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.method === 'size';
+        b.className = isActive
+          ? 'method-btn py-1.5 px-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+          : 'method-btn py-1.5 px-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      });
+
+      if (grpSize) grpSize.classList.remove('hidden');
+      if (grpMeasure) grpMeasure.classList.add('hidden');
+      if (fromSysSelect) fromSysSelect.value = 'us';
+      if (toSysSelect) toSysSelect.value = 'uk';
+      if (refProfile) refProfile.value = 'iso';
+
+      populateSizes();
+      convert();
+    });
+
+    const refProfile = root.querySelector('#ref-profile') as HTMLSelectElement | null;
+    refProfile?.addEventListener('change', () => {
+      convert();
+    });
+
+    populateSizes();
+    convert();
+    renderChart();
+  }
+
+  document.addEventListener('astro:page-load', initRingConverter);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRingConverter);
+  } else {
+    initRingConverter();
+  }
+</script>

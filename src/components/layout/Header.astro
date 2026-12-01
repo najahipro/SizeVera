@@ -1,0 +1,279 @@
+---
+import Logo from '../ui/Logo.astro';
+import MegaMenuAllTools from './MegaMenuAllTools.astro';
+import DropdownMenu from './DropdownMenu.astro';
+import MobileNavDrawer from './MobileNavDrawer.astro';
+import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-[#DDD8CD] dark:border-[#414D40] bg-white dark:bg-[#252E25] transition-colors">
+  <div class="w-full px-4 sm:px-6 lg:px-8 relative">
+    <div class="flex items-center justify-between h-16 gap-4">
+
+      <!-- Left: Logo & Streamlined Nav -->
+      <div class="flex items-center gap-6 lg:gap-8 flex-nowrap min-w-0">
+        <a href="/" class="flex-shrink-0 flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg">
+          <Logo />
+        </a>
+
+        <!-- Desktop Navigation: Exactly 4 primary items -->
+        <!-- 1. Online Ruler (Direct link) -->
+        <!-- 2. Ring Sizer (Direct link) -->
+        <!-- 3. Size Comparison (Dropdown) -->
+        <!-- 4. All Tools (Full-width mega menu) -->
+        <nav class="hidden md:flex items-center gap-1.5 lg:gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
+
+          <!-- Direct Page Link: Online Ruler -->
+          <a
+            href="/tools/online-ruler"
+            class="px-3.5 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition"
+          >
+            Online Ruler
+          </a>
+
+          <!-- Direct Page Link: Ring Sizer -->
+          <a
+            href="/tools/ring-sizer"
+            class="px-3.5 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition"
+          >
+            Ring Sizer
+          </a>
+
+          <!-- Dropdown: Size Comparison (3 columns) -->
+          <div class="nav-dropdown-wrapper relative">
+            <button
+              type="button"
+              class="nav-trigger-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition"
+              data-menu-id="menu-panel-comparison"
+              aria-expanded="false"
+              aria-haspopup="true"
+            >
+              <span>Size Comparison</span>
+              <svg class="chevron-icon w-3.5 h-3.5 text-slate-400 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <DropdownMenu
+              id="menu-panel-comparison"
+              sections={SIZE_COMPARISON_DROPDOWN}
+              columns={3}
+              pointerLeftPercent="24%"
+            />
+          </div>
+
+          <!-- Full-Width Mega Menu: All Tools -->
+          <div class="nav-dropdown-wrapper static">
+            <button
+              type="button"
+              class="nav-trigger-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition"
+              data-menu-id="menu-panel-all"
+              aria-expanded="false"
+              aria-haspopup="true"
+            >
+              <span>All Tools</span>
+              <svg class="chevron-icon w-3.5 h-3.5 text-slate-400 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <MegaMenuAllTools />
+          </div>
+
+        </nav>
+      </div>
+
+      <!-- Right: Utility Controls (Search Icon, Language, Theme, Mobile toggle) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+
+        <!-- Search Icon -->
+        <button
+          id="header-search-btn"
+          type="button"
+          aria-label="Search tools"
+          class="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </button>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle theme"
+          class="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
+        >
+          <svg id="theme-toggle-light-icon" class="hidden w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+          </svg>
+          <svg id="theme-toggle-dark-icon" class="w-5 h-5 text-slate-600" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+          </svg>
+        </button>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          class="md:hidden p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <MobileNavDrawer />
+</header>
+
+<script>
+  // Robust Dropdown & Mega Menu interaction engine for Size Comparison & All Tools
+  const wrappers = document.querySelectorAll<HTMLElement>('.nav-dropdown-wrapper');
+  let closeTimeout: number | undefined;
+
+  function closeAllDropdowns() {
+    wrappers.forEach(wrap => {
+      const btn = wrap.querySelector<HTMLButtonElement>('.nav-trigger-btn');
+      const panel = wrap.querySelector<HTMLElement>('.dropdown-panel');
+      const chevron = wrap.querySelector<SVGElement>('.chevron-icon');
+
+      btn?.setAttribute('aria-expanded', 'false');
+      btn?.classList.remove('text-blue-600', 'bg-slate-50', 'dark:bg-slate-800');
+      panel?.classList.add('hidden');
+      chevron?.classList.remove('rotate-180');
+    });
+  }
+
+  function openDropdown(wrap: HTMLElement) {
+    if (closeTimeout) {
+      clearTimeout(closeTimeout);
+      closeTimeout = undefined;
+    }
+
+    const btn = wrap.querySelector<HTMLButtonElement>('.nav-trigger-btn');
+    const panel = wrap.querySelector<HTMLElement>('.dropdown-panel');
+    const chevron = wrap.querySelector<SVGElement>('.chevron-icon');
+
+    if (!panel || !btn) return;
+
+    // Close other panels
+    wrappers.forEach(other => {
+      if (other !== wrap) {
+        const otherBtn = other.querySelector<HTMLButtonElement>('.nav-trigger-btn');
+        const otherPanel = other.querySelector<HTMLElement>('.dropdown-panel');
+        const otherChevron = other.querySelector<SVGElement>('.chevron-icon');
+        otherBtn?.setAttribute('aria-expanded', 'false');
+        otherBtn?.classList.remove('text-blue-600', 'bg-slate-50', 'dark:bg-slate-800');
+        otherPanel?.classList.add('hidden');
+        otherChevron?.classList.remove('rotate-180');
+      }
+    });
+
+    btn.setAttribute('aria-expanded', 'true');
+    btn.classList.add('text-blue-600');
+    panel.classList.remove('hidden');
+    chevron?.classList.add('rotate-180');
+  }
+
+  wrappers.forEach(wrap => {
+    const btn = wrap.querySelector<HTMLButtonElement>('.nav-trigger-btn');
+
+    // Desktop hover intent with slight grace period to prevent flickering
+    wrap.addEventListener('mouseenter', () => {
+      openDropdown(wrap);
+    });
+
+    wrap.addEventListener('mouseleave', () => {
+      closeTimeout = window.setTimeout(() => {
+        closeAllDropdowns();
+      }, 180);
+    });
+
+    // Click / Touch Toggle
+    btn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      if (isExpanded) {
+        closeAllDropdowns();
+      } else {
+        openDropdown(wrap);
+      }
+    });
+  });
+
+  // Close when clicking outside
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest('.nav-dropdown-wrapper')) {
+      closeAllDropdowns();
+    }
+  });
+
+  // Close when pressing Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllDropdowns();
+    }
+  });
+
+  // Mobile menu toggle
+  const mobileToggle = document.getElementById('mobile-menu-toggle');
+  const mobileDrawer = document.getElementById('mobile-navigation-drawer');
+  const hamburgerIcon = document.getElementById('hamburger-icon');
+  const closeIcon = document.getElementById('close-icon');
+
+  mobileToggle?.addEventListener('click', () => {
+    const isExpanded = mobileToggle.getAttribute('aria-expanded') === 'true';
+    mobileToggle.setAttribute('aria-expanded', String(!isExpanded));
+    mobileDrawer?.classList.toggle('hidden');
+    hamburgerIcon?.classList.toggle('hidden');
+    closeIcon?.classList.toggle('hidden');
+  });
+
+  // Theme Toggle logic
+  const themeToggle = document.getElementById('theme-toggle');
+  const lightIcon = document.getElementById('theme-toggle-light-icon');
+  const darkIcon = document.getElementById('theme-toggle-dark-icon');
+
+  function updateThemeIcons() {
+    const isDark = document.documentElement.classList.contains('dark');
+    if (isDark) {
+      lightIcon?.classList.remove('hidden');
+      darkIcon?.classList.add('hidden');
+    } else {
+      lightIcon?.classList.add('hidden');
+      darkIcon?.classList.remove('hidden');
+    }
+  }
+
+  themeToggle?.addEventListener('click', () => {
+    if (document.documentElement.classList.contains('dark')) {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('color-theme', 'light');
+    } else {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('color-theme', 'dark');
+    }
+    updateThemeIcons();
+  });
+  updateThemeIcons();
+
+  // Search trigger focus
+  const headerSearchBtn = document.getElementById('header-search-btn');
+  headerSearchBtn?.addEventListener('click', () => {
+    const searchInput = document.getElementById('tools-search-input') as HTMLInputElement | null;
+    if (searchInput) {
+      searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      searchInput.focus();
+    } else {
+      window.location.href = '/#search-section';
+    }
+  });
+</script>

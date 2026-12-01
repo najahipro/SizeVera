@@ -1,0 +1,794 @@
+---
+// SizeVera — Business Card Size Comparison Component (Tool 18)
+// Authoritative visual reference: sizevera_business_card_size_comparison.html
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Business Card Size Comparison Workspace"
+    id="card-comp-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+      <!-- Unit Selector -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Units</span>
+        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="mm" class="unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition">mm</button>
+          <button type="button" data-unit="cm" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">cm</button>
+          <button type="button" data-unit="in" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">inches</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Card Panels (Up to 4 cards) -->
+      <div id="cards-panel" class="flex flex-col gap-2.5"></div>
+
+      <!-- Add Card Button -->
+      <button
+        id="btn-add-card"
+        type="button"
+        class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-blue-600 dark:text-blue-400 text-xs font-medium transition"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Add Card (Max 4)</span>
+      </button>
+
+      <!-- Prepress Detail Settings -->
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Prepress Detail</span>
+          <select id="active-prepress" aria-label="Active prepress card" class="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] text-slate-900 dark:text-white focus:border-blue-500 outline-none"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500">Bleed (<span class="unit-lbl">mm</span>)</span>
+            <input id="in-bleed" type="number" step="0.5" min="0" value="3" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-500 outline-none">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500">Safe Margin (<span class="unit-lbl">mm</span>)</span>
+            <input id="in-safe" type="number" step="0.5" min="0" value="3" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-500 outline-none">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1 pt-1 text-[11px]">
+          <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300">
+            <input id="chk-trim" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Trim</span>
+          </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300">
+            <input id="chk-bleed" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Bleed</span>
+          </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300">
+            <input id="chk-safe" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Safe</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Visualization Area & Prepress Results -->
+    <div id="business-card-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- Visualization Toolbar -->
+      <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+        <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-0.5 shrink-0" role="group" aria-label="Layout mode">
+            <button id="layout-side" type="button" aria-pressed="true" class="h-8 px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold whitespace-nowrap transition">Side by Side</button>
+            <button id="layout-overlay" type="button" aria-pressed="false" class="h-8 px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap transition">Overlay</button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block shrink-0" aria-hidden="true"></span>
+
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+            <span>Dimensions</span>
+          </button>
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>Center View</span>
+          </button>
+          <button id="btn-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+            </svg>
+            <span class="fs-btn-text">Fullscreen</span>
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+          Common proportional scale
+        </div>
+      </div>
+
+      <!-- Top Canvas: Common-Scale Comparison -->
+      <div id="canvas-container" class="relative w-full h-[220px] canvas-grid-bg bg-slate-50/50 dark:bg-slate-950/40 flex items-center justify-center overflow-hidden border-b border-slate-200 dark:border-slate-800">
+        <svg id="cards-svg" viewBox="0 0 820 210" class="w-full h-full max-w-[820px] select-none" aria-label="Common-scale business card comparison">
+          <g id="cards-layer"></g>
+        </svg>
+      </div>
+
+      <!-- Separate Enlarged Active Prepress Detail -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="prepress-title" class="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">Enlarged Prepress Detail — Card A</span>
+            <span class="text-[11px] text-slate-500">(Enlarged detail view, not at common comparison scale)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 dark:text-slate-400 font-medium">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed border-amber-500"></span>Bleed</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-solid border-blue-600"></span>Trim</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-dotted border-teal-500"></span>Safe Area</span>
+          </div>
+        </div>
+
+        <!-- Safe Area Warning Banner (shown when invalid margin) -->
+        <div id="safe-area-error" class="hidden border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 rounded-lg p-2 text-xs text-amber-800 dark:text-amber-200"></div>
+
+        <div class="w-full h-[220px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
+          <svg id="prepress-svg" viewBox="0 0 640 210" class="w-full h-full max-w-[640px] select-none" aria-label="Enlarged prepress trim, bleed, and safe area diagram">
+            <g id="prepress-layer"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-800/30">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-medium">Trim Size</span>
+            <span id="res-trim" class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums">85 × 55 mm</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-medium">Bleed / Edge</span>
+            <span id="res-bleed" class="font-mono text-xs font-semibold text-slate-900 dark:text-white tabular-nums">3 mm</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-medium">Full Document</span>
+            <span id="res-full" class="font-mono text-xs font-semibold text-slate-900 dark:text-white tabular-nums">91 × 61 mm</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-medium">Safe Margin</span>
+            <span id="res-safe-m" class="font-mono text-xs font-semibold text-slate-900 dark:text-white tabular-nums">3 mm</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-medium">Safe Area</span>
+            <span id="res-safe-a" class="font-mono text-xs font-semibold text-slate-900 dark:text-white tabular-nums">79 × 49 mm</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-medium">Relative Area</span>
+            <span id="res-rel" class="font-mono text-xs font-semibold text-slate-900 dark:text-white tabular-nums">1.00× / 0.97×</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span>Confirm bleed and safe margins with your printing supplier.</span>
+          <button id="btn-copy" type="button" class="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy Dimensions</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Concise Usage Instructions -->
+  <section aria-label="How to compare business card sizes" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Select regional formats.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Compare European (85 × 55 mm), US/Canada (3.5 × 2 in), Japanese (91 × 55 mm), or ISO ID-1 dimensions side by side.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Set bleed and safe margins.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Enter your printer's per-edge bleed and safe-zone margin to inspect the full document size and safe text boundary.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Copy prepress dimensions.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Verify trim, bleed, and safe-area figures and confirm final file requirements with your printing supplier.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practical Example & Notes -->
+  <section aria-label="Business card printing example and formulas" class="text-center flex flex-col items-center gap-1.5 py-1">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-4xl text-pretty">
+      <strong class="font-semibold text-slate-900 dark:text-white">Example (85 × 55 mm European card with 3 mm bleed &amp; 3 mm safe margin):</strong>
+      Full document size is <span class="font-mono text-slate-900 dark:text-white font-medium">91 × 61 mm</span> (<span class="font-mono">Trim + 2 × Bleed</span>), and safe area is
+      <span class="font-mono text-slate-900 dark:text-white font-medium">79 × 49 mm</span> (<span class="font-mono">Trim − 2 × Safe Margin</span>).
+    </p>
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-3xl text-pretty">
+      Note: Commercial business card dimensions (85 × 55 mm, 88.9 × 50.8 mm) are regional conventions, distinct from the formal ISO/IEC 7810 ID-1 standard (85.60 × 53.98 mm).
+    </p>
+  </section>
+</div>
+
+<!-- CLIENT SCRIPT -->
+<script>
+  import { BUSINESS_CARD_REGISTRY, getBusinessCardById, type BusinessCardEntry } from '../../core/data/businessCardRegistry';
+  import { calculateBleedAndSafe } from '../../core/geometry/printGeometry';
+
+  interface CardSlot {
+    slotId: number;
+    cardId: string;
+    search: string;
+    isOpen: boolean;
+    isCustom: boolean;
+    name: string;
+    w: number; // in mm
+    h: number; // in mm
+  }
+
+  const COLORS = [
+    { stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.06)' },
+    { stroke: '#14B8A6', fill: 'rgba(20, 184, 166, 0.06)' },
+    { stroke: '#D97706', fill: 'rgba(217, 119, 6, 0.06)' },
+    { stroke: '#4F46E5', fill: 'rgba(79, 70, 229, 0.06)' }
+  ];
+
+  function makeSlot(id: string, slotId: number): CardSlot {
+    const c = getBusinessCardById(id) || BUSINESS_CARD_REGISTRY[0]; // EU default
+    return {
+      slotId,
+      cardId: c.id,
+      search: '',
+      isOpen: false,
+      isCustom: false,
+      name: c.name,
+      w: c.wMm,
+      h: c.hMm
+    };
+  }
+
+  const state = {
+    unit: 'mm' as 'mm' | 'cm' | 'in',
+    layout: 'side' as 'side' | 'overlay',
+    showDimensions: true,
+    activePrepressSlotId: 1, // Track by stable slot ID instead of fragile array index
+    bleedMm: 3,
+    safeMm: 3,
+    showTrim: true,
+    showBleed: true,
+    showSafe: true,
+    cards: [makeSlot('eu', 1), makeSlot('us', 2)]
+  };
+
+  function initBusinessCardComparison() {
+    const root = document.getElementById('card-comp-root');
+    if (!root) return;
+    const elPanel = root.querySelector('#cards-panel') as HTMLDivElement;
+    const elBtnAdd = root.querySelector('#btn-add-card') as HTMLButtonElement;
+    const elBtnReset = root.querySelector('#btn-reset') as HTMLButtonElement;
+    const elActivePrepress = root.querySelector('#active-prepress') as HTMLSelectElement;
+    const elInBleed = root.querySelector('#in-bleed') as HTMLInputElement;
+    const elInSafe = root.querySelector('#in-safe') as HTMLInputElement;
+    const elChkTrim = root.querySelector('#chk-trim') as HTMLInputElement;
+    const elChkBleed = root.querySelector('#chk-bleed') as HTMLInputElement;
+    const elChkSafe = root.querySelector('#chk-safe') as HTMLInputElement;
+    const elCardsLayer = root.querySelector('#cards-layer') as SVGGElement;
+    const elPrepressLayer = root.querySelector('#prepress-layer') as SVGGElement;
+    const elPrepressTitle = root.querySelector('#prepress-title') as HTMLSpanElement;
+    const elSafeError = root.querySelector('#safe-area-error') as HTMLDivElement;
+    const elResTrim = root.querySelector('#res-trim') as HTMLSpanElement;
+    const elResBleed = root.querySelector('#res-bleed') as HTMLSpanElement;
+    const elResFull = root.querySelector('#res-full') as HTMLSpanElement;
+    const elResSafeM = root.querySelector('#res-safe-m') as HTMLSpanElement;
+    const elResSafeA = root.querySelector('#res-safe-a') as HTMLSpanElement;
+    const elResRel = root.querySelector('#res-rel') as HTMLSpanElement;
+
+    function fmtDim(mm: number): string {
+      if (state.unit === 'cm') return (mm / 10).toFixed(2) + ' cm';
+      if (state.unit === 'in') return (mm / 25.4).toFixed(2) + ' in';
+      return Number(mm).toFixed(mm % 1 === 0 ? 0 : 2) + ' mm';
+    }
+
+    function fromMm(mm: number): number {
+      if (state.unit === 'cm') return Number((mm / 10).toFixed(2));
+      if (state.unit === 'in') return Number((mm / 25.4).toFixed(2));
+      return Number(mm.toFixed(2));
+    }
+
+    function toMm(val: number): number {
+      if (state.unit === 'cm') return val * 10;
+      if (state.unit === 'in') return val * 25.4;
+      return val;
+    }
+
+    function renderControls() {
+      if (!elPanel) return;
+      elPanel.innerHTML = state.cards.map((p, idx) => {
+        const c = COLORS[idx % COLORS.length];
+        const canRemove = state.cards.length > 2;
+        const filtered = BUSINESS_CARD_REGISTRY.filter(item => item.name.toLowerCase().includes(p.search.toLowerCase()));
+
+        return `
+          <div data-slot-id="${p.slotId}" class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-white dark:bg-slate-900 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.stroke}"></span>
+                <span class="text-xs font-semibold text-slate-900 dark:text-white">Card ${String.fromCharCode(65 + idx)}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="rotate" title="Rotate 90°" class="p-1 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                </button>
+                <button type="button" data-action="toggle-custom" class="text-[10px] px-1.5 py-0.5 rounded border ${p.isCustom ? 'border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+                  Custom
+                </button>
+                ${canRemove ? `
+                  <button type="button" data-action="remove" aria-label="Remove Card" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${!p.isCustom ? `
+              <button type="button" data-action="toggle-dropdown" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-slate-300 dark:hover:border-slate-600 flex items-center justify-between gap-1.5 text-left text-xs outline-none">
+                <span class="font-medium text-slate-900 dark:text-white truncate">${p.name}</span>
+              </button>
+              ${p.isOpen ? `
+                <div class="border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 p-1.5 flex flex-col gap-1.5 shadow-sm">
+                  <input type="text" data-action="search" value="${p.search}" placeholder="Search card format..." class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                  <div class="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map(item => `
+                      <button type="button" data-action="pick-card" data-card-id="${item.id}" class="w-full px-2 py-1.5 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 ${item.id === p.cardId ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'text-slate-800 dark:text-slate-200'}">
+                        <span class="text-xs truncate">${item.name}</span>
+                        <span class="font-mono text-[10px] text-slate-400 shrink-0">${item.standardType}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            ` : `
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500">W (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" data-action="custom-w" value="${fromMm(p.w)}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500">H (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" data-action="custom-h" value="${fromMm(p.h)}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                </label>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      if (elActivePrepress) {
+        elActivePrepress.innerHTML = state.cards.map((card, idx) =>
+          `<option value="${card.slotId}" ${card.slotId === state.activePrepressSlotId ? 'selected' : ''}>Card ${String.fromCharCode(65 + idx)}</option>`
+        ).join('');
+      }
+
+      if (elBtnAdd) {
+        elBtnAdd.disabled = state.cards.length >= 4;
+        elBtnAdd.classList.toggle('opacity-50', state.cards.length >= 4);
+      }
+    }
+
+    function renderCanvas() {
+      if (!elCardsLayer) return;
+      const items = state.cards.map((c, idx) => ({ ...c, color: COLORS[idx % COLORS.length] }));
+      const maxH = Math.max(...items.map(i => i.h), 1);
+      const totalW = state.layout === 'side' ? items.reduce((s, i) => s + i.w, 0) : Math.max(...items.map(i => i.w), 1);
+      const gapPx = state.layout === 'side' ? 64 : 0;
+      const availW = 540 - gapPx * (items.length - 1);
+      const availH = 110;
+      const scale = Math.min(availW / totalW, availH / maxH);
+      const baselineY = 160;
+
+      let svgHtml = `<line x1="40" y1="${baselineY}" x2="780" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" class="dark:stroke-slate-700" />`;
+
+      if (state.layout === 'side') {
+        const renderedW = items.reduce((s, i) => s + i.w * scale, 0) + gapPx * (items.length - 1);
+        let curX = (820 - renderedW) / 2;
+
+        items.forEach((item, idx) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const y = baselineY - hPx;
+          svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A" class="dark:fill-white">Card ${String.fromCharCode(65 + idx)} · ${fmtDim(item.w)} × ${fmtDim(item.h)}</text>`;
+
+          if (state.showDimensions) {
+            svgHtml += `
+              <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${curX + wPx / 2 - 28}" y="${y - 19}" width="56" height="16" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 7}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F172A" class="dark:fill-white">${fmtDim(item.w)}</text>
+            `;
+            const onLeft = idx === 0;
+            const hx = onLeft ? curX - 8 : curX + wPx + 8;
+            const badgeX = onLeft ? hx - 54 : hx + 4;
+            svgHtml += `
+              <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="50" height="16" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <text x="${badgeX + 25}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F172A" class="dark:fill-white">${fmtDim(item.h)}</text>
+            `;
+          }
+
+          curX += wPx + gapPx;
+        });
+      } else {
+        const cx = 410;
+        items.forEach(item => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          svgHtml += `<rect x="${cx - wPx / 2}" y="${baselineY - hPx}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+        });
+      }
+
+      elCardsLayer.innerHTML = svgHtml;
+      renderPrepressDetail(items);
+    }
+
+    function renderPrepressDetail(items: (CardSlot & { color: typeof COLORS[0] })[]) {
+      if (!elPrepressLayer) return;
+      const card = items.find(c => c.slotId === state.activePrepressSlotId) || items[0];
+      const cardIdx = items.findIndex(c => c.slotId === card.slotId);
+      const letter = String.fromCharCode(65 + Math.max(0, cardIdx));
+      if (elPrepressTitle) elPrepressTitle.textContent = `Enlarged Prepress Detail — Card ${letter}`;
+
+      // Genuine prepress calculations without arbitrary 1mm hiding
+      const prepress = calculateBleedAndSafe(card.w, card.h, state.bleedMm, state.safeMm);
+
+      if (elSafeError) {
+        if (!prepress.isValidSafe) {
+          elSafeError.classList.remove('hidden');
+          elSafeError.textContent = `Safe margin of ${fmtDim(state.safeMm)} per edge exceeds card boundaries: safe area width (${fmtDim(prepress.safeW)}) or height (${fmtDim(prepress.safeH)}) would be zero or negative.`;
+        } else {
+          elSafeError.classList.add('hidden');
+        }
+      }
+
+      const fullW = prepress.fullDocW;
+      const fullH = prepress.fullDocH;
+      const safeW = prepress.safeW;
+      const safeH = prepress.safeH;
+
+      const scale = Math.min(340 / fullW, 130 / fullH);
+      const cx = 320;
+      const cy = 108;
+
+      const fw = fullW * scale, fh = fullH * scale;
+      const tw = card.w * scale, th = card.h * scale;
+      const sw = safeW * scale, sh = safeH * scale;
+
+      let pHtml = '';
+      if (state.showBleed) {
+        pHtml += `<rect x="${cx - fw / 2}" y="${cy - fh / 2}" width="${fw}" height="${fh}" rx="2" fill="rgba(217, 119, 6, 0.05)" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5 3" />`;
+      }
+      if (state.showTrim) {
+        pHtml += `<rect x="${cx - tw / 2}" y="${cy - th / 2}" width="${tw}" height="${th}" rx="2" fill="rgba(37, 99, 235, 0.05)" stroke="#2563EB" stroke-width="1.75" />`;
+      }
+      if (state.showSafe && prepress.isValidSafe) {
+        pHtml += `<rect x="${cx - sw / 2}" y="${cy - sh / 2}" width="${sw}" height="${sh}" rx="2" fill="rgba(20, 184, 166, 0.06)" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="2 3" />`;
+      }
+
+      if (state.showDimensions) {
+        const topY = cy - fh / 2 - 14;
+        pHtml += `
+          <line x1="${cx - fw / 2}" y1="${topY}" x2="${cx + fw / 2}" y2="${topY}" stroke="#D97706" stroke-width="1.1" />
+          <rect x="${cx - 64}" y="${topY - 10}" width="128" height="18" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+          <text x="${cx}" y="${topY + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F172A" class="dark:fill-white">Full: ${fmtDim(fullW)} × ${fmtDim(fullH)}</text>
+          <text x="${cx}" y="${cy + fh / 2 + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#2563EB">Trim: ${fmtDim(card.w)} × ${fmtDim(card.h)}${prepress.isValidSafe ? `  ·  Safe: ${fmtDim(safeW)} × ${fmtDim(safeH)}` : '  ·  Safe: None'}</text>
+        `;
+      }
+
+      elPrepressLayer.innerHTML = pHtml;
+
+      // Update Results Bar
+      if (elResTrim) elResTrim.textContent = `${fmtDim(card.w)} × ${fmtDim(card.h)}`;
+      if (elResBleed) elResBleed.textContent = fmtDim(state.bleedMm);
+      if (elResFull) elResFull.textContent = `${fmtDim(fullW)} × ${fmtDim(fullH)}`;
+      if (elResSafeM) elResSafeM.textContent = fmtDim(state.safeMm);
+      if (elResSafeA) elResSafeA.textContent = prepress.isValidSafe ? `${fmtDim(safeW)} × ${fmtDim(safeH)}` : 'Invalid Margin';
+
+      const baseArea = items[0].w * items[0].h;
+      if (elResRel) elResRel.textContent = items.map(i => (i.w * i.h / baseArea).toFixed(2) + '×').join(' / ');
+    }
+
+    // Units
+    const updateUnitButtons = () => {
+      root.querySelectorAll('.unit-btn').forEach(b => {
+        const active = (b as HTMLElement).dataset.unit === state.unit;
+        b.className = active
+          ? 'unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition'
+          : 'unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+    };
+
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = (btn as HTMLElement).dataset.unit as 'mm' | 'cm' | 'in';
+        updateUnitButtons();
+        root.querySelectorAll('.unit-lbl').forEach(s => { s.textContent = state.unit; });
+        if (elInBleed) {
+          elInBleed.step = state.unit === 'mm' ? '0.5' : (state.unit === 'cm' ? '0.05' : '0.01');
+          elInBleed.value = String(fromMm(state.bleedMm));
+        }
+        if (elInSafe) {
+          elInSafe.step = state.unit === 'mm' ? '0.5' : (state.unit === 'cm' ? '0.05' : '0.01');
+          elInSafe.value = String(fromMm(state.safeMm));
+        }
+        renderControls();
+        renderCanvas();
+      });
+    });
+
+    // Panel delegated clicks
+    elPanel?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement | null;
+      if (!btn) return;
+      const card = btn.closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.cards.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+
+      const action = btn.dataset.action;
+      if (action === 'toggle-dropdown') {
+        state.cards.forEach(x => { if (x.slotId !== p.slotId) x.isOpen = false; });
+        p.isOpen = !p.isOpen;
+        renderControls();
+      } else if (action === 'pick-card') {
+        const item = getBusinessCardById(btn.dataset.cardId || '');
+        if (item) {
+          Object.assign(p, { cardId: item.id, name: item.name, w: item.wMm, h: item.hMm, isOpen: false, isCustom: false });
+          renderControls();
+          renderCanvas();
+        }
+      } else if (action === 'rotate') {
+        [p.w, p.h] = [p.h, p.w];
+        renderControls();
+        renderCanvas();
+      } else if (action === 'toggle-custom') {
+        p.isCustom = !p.isCustom;
+        p.isOpen = false;
+        if (p.isCustom) p.name = 'Custom Card';
+        renderControls();
+        renderCanvas();
+      } else if (action === 'remove' && state.cards.length > 2) {
+        state.cards = state.cards.filter(x => x.slotId !== p.slotId);
+        // Preserve active card unless it was the one removed
+        if (!state.cards.some(c => c.slotId === state.activePrepressSlotId)) {
+          state.activePrepressSlotId = state.cards[0].slotId;
+        }
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    // Panel delegated inputs
+    elPanel?.addEventListener('input', e => {
+      const card = (e.target as HTMLElement).closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.cards.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+      const target = e.target as HTMLInputElement;
+      const action = target.dataset.action;
+      if (action === 'search') {
+        p.search = target.value;
+        renderControls();
+        const newInput = elPanel.querySelector(`[data-slot-id="${p.slotId}"] [data-action="search"]`) as HTMLInputElement | null;
+        if (newInput) { newInput.focus(); newInput.setSelectionRange(p.search.length, p.search.length); }
+      } else {
+        const val = parseFloat(target.value);
+        if (action === 'custom-w' && Number.isFinite(val) && val > 0) p.w = toMm(val);
+        if (action === 'custom-h' && Number.isFinite(val) && val > 0) p.h = toMm(val);
+        renderCanvas();
+      }
+    });
+
+    elBtnAdd?.addEventListener('click', () => {
+      if (state.cards.length >= 4) return;
+      state.cards.push(makeSlot('91x55', Date.now()));
+      renderControls();
+      renderCanvas();
+    });
+
+    elActivePrepress?.addEventListener('change', () => {
+      state.activePrepressSlotId = Number(elActivePrepress.value);
+      renderCanvas();
+    });
+
+    elInBleed?.addEventListener('input', () => {
+      const v = parseFloat(elInBleed.value);
+      if (!isNaN(v) && v >= 0) {
+        state.bleedMm = toMm(v);
+        renderCanvas();
+      }
+    });
+
+    elInSafe?.addEventListener('input', () => {
+      const v = parseFloat(elInSafe.value);
+      if (!isNaN(v) && v >= 0) {
+        state.safeMm = toMm(v);
+        renderCanvas();
+      }
+    });
+
+    elChkTrim?.addEventListener('change', () => { state.showTrim = elChkTrim.checked; renderCanvas(); });
+    elChkBleed?.addEventListener('change', () => { state.showBleed = elChkBleed.checked; renderCanvas(); });
+    elChkSafe?.addEventListener('change', () => { state.showSafe = elChkSafe.checked; renderCanvas(); });
+
+    const setLayoutMode = (mode: 'side' | 'overlay') => {
+      state.layout = mode;
+      const sideBtn = root.querySelector('#layout-side') as HTMLElement | null;
+      const overBtn = root.querySelector('#layout-overlay') as HTMLElement | null;
+      if (sideBtn && overBtn) {
+        sideBtn.setAttribute('aria-pressed', String(mode === 'side'));
+        overBtn.setAttribute('aria-pressed', String(mode === 'overlay'));
+        sideBtn.className = mode === 'side'
+          ? 'h-7 px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition'
+          : 'h-7 px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+        overBtn.className = mode === 'overlay'
+          ? 'h-7 px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition'
+          : 'h-7 px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      }
+      renderCanvas();
+    };
+
+    root.querySelector('#layout-side')?.addEventListener('click', () => setLayoutMode('side'));
+    root.querySelector('#layout-overlay')?.addEventListener('click', () => setLayoutMode('overlay'));
+
+    root.querySelector('#toggle-dims')?.addEventListener('click', () => {
+      state.showDimensions = !state.showDimensions;
+      renderCanvas();
+    });
+
+    root.querySelector('#btn-center')?.addEventListener('click', renderCanvas);
+
+    const workspaceStage = root.querySelector('#business-card-workspace') as HTMLElement | null;
+    const fsBtn = root.querySelector('#btn-fullscreen');
+    const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+    const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+    const fsText = fsBtn?.querySelector('.fs-btn-text');
+
+    const updateFsIcons = () => {
+      const isFs = !!document.fullscreenElement;
+      enterIcon?.classList.toggle('hidden', isFs);
+      exitIcon?.classList.toggle('hidden', !isFs);
+      if (fsText) fsText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      if (fsBtn) {
+        fsBtn.setAttribute('title', isFs ? 'Exit Fullscreen (Esc)' : 'Toggle Fullscreen (Esc)');
+        fsBtn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen');
+      }
+    };
+
+    fsBtn?.addEventListener('click', () => {
+      const el = workspaceStage || root.querySelector('#canvas-container');
+      if (!document.fullscreenElement && el) el.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsIcons();
+      setTimeout(renderCanvas, 50);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    root.querySelector('#btn-copy')?.addEventListener('click', e => {
+      const card = state.cards.find(c => c.slotId === state.activePrepressSlotId) || state.cards[0];
+      const prepress = calculateBleedAndSafe(card.w, card.h, state.bleedMm, state.safeMm);
+      if (!prepress.isValidSafe) {
+        alert('Cannot copy dimensions with an invalid safe margin. Please adjust safe margin first.');
+        return;
+      }
+      const text = `Trim: ${fmtDim(card.w)} × ${fmtDim(card.h)} | Bleed: ${fmtDim(state.bleedMm)} | Full Doc: ${fmtDim(prepress.fullDocW)} × ${fmtDim(prepress.fullDocH)} | Safe Area: ${fmtDim(prepress.safeW)} × ${fmtDim(prepress.safeH)}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const span = (e.currentTarget as HTMLElement).querySelector('span:last-child');
+      if (span) {
+        span.textContent = 'Copied';
+        setTimeout(() => { span.textContent = 'Copy Dimensions'; }, 1500);
+      }
+    });
+
+    elBtnReset?.addEventListener('click', () => {
+      state.unit = 'mm';
+      state.bleedMm = 3;
+      state.safeMm = 3;
+      state.activePrepressSlotId = 1;
+      state.cards = [makeSlot('eu', 1), makeSlot('us', 2)];
+      if (elInBleed) {
+        elInBleed.step = '0.5';
+        elInBleed.value = '3';
+      }
+      if (elInSafe) {
+        elInSafe.step = '0.5';
+        elInSafe.value = '3';
+      }
+      root.querySelectorAll('.unit-lbl').forEach(s => { s.textContent = 'mm'; });
+      updateUnitButtons();
+      setLayoutMode('side');
+      renderControls();
+      renderCanvas();
+    });
+
+    renderControls();
+    renderCanvas();
+  }
+
+  // Initialize
+  initBusinessCardComparison();
+  document.addEventListener('astro:page-load', initBusinessCardComparison);
+</script>
+
+<style is:global>
+  #business-card-workspace:fullscreen {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    background-color: #ffffff;
+    overflow-y: auto;
+    padding: 1rem;
+    box-sizing: border-box;
+  }
+  :global(.dark) #business-card-workspace:fullscreen {
+    background-color: #0f172a;
+  }
+  #business-card-workspace:fullscreen svg:not(#cards-svg):not(#prepress-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    flex-shrink: 0 !important;
+  }
+  #business-card-workspace:fullscreen #canvas-container {
+    flex: 1 1 auto;
+    min-height: 240px;
+  }
+</style>

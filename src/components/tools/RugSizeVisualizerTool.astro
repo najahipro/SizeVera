@@ -1,0 +1,948 @@
+---
+// SizeVera — Rug Size Visualizer Component (Tool 23)
+// Authoritative visual reference: sizevera_rug_size_visualizer.html
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Rug Size Visualizer Workspace"
+    id="rug-visualizer-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col shadow-xs"
+  >
+    <!-- Top Visualization Mode Bar + Units -->
+    <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex flex-wrap items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1 gap-1" role="tablist" aria-label="Visualization modes">
+        <button id="mode-placement" type="button" role="tab" aria-selected="true" class="rug-vis-mode-btn px-3 py-1 rounded bg-blue-600 text-white text-xs font-semibold shadow-xs transition">Room Placement</button>
+        <button id="mode-side" type="button" role="tab" aria-selected="false" class="rug-vis-mode-btn px-3 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">Side by Side</button>
+        <button id="mode-overlay" type="button" role="tab" aria-selected="false" class="rug-vis-mode-btn px-3 py-1 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">Overlay Comparison</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Units</span>
+        <div class="inline-flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1 gap-1" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="cm" class="rug-unit-btn px-2.5 py-0.5 rounded bg-blue-600 text-white text-xs font-semibold shadow-xs transition">cm</button>
+          <button type="button" data-unit="m" class="rug-unit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">m</button>
+          <button type="button" data-unit="in" class="rug-unit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">in</button>
+          <button type="button" data-unit="ft" class="rug-unit-btn px-2.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white transition">ft</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace Columns -->
+    <div class="flex flex-col lg:flex-row">
+      <!-- Left Control Panel (336px wide on desktop) -->
+      <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+        <!-- Room Configuration -->
+        <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Room Configuration</span>
+            <span id="panel-room-area" class="font-mono text-xs text-blue-600 dark:text-blue-400 font-bold tabular-nums">20.00 m²</span>
+          </div>
+
+          <select id="in-room-type" aria-label="Room type" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+            <option value="living">Living Room (with Sofa)</option>
+            <option value="bedroom">Bedroom (with Queen Bed)</option>
+            <option value="dining">Dining Room (with Table)</option>
+            <option value="empty">Empty Room</option>
+          </select>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Room W (<span class="unit-lbl">cm</span>)</span>
+              <input id="in-room-w" type="number" min="100" step="10" value="400" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+            </label>
+            <label class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Room L (<span class="unit-lbl">cm</span>)</span>
+              <input id="in-room-l" type="number" min="100" step="10" value="500" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+            </label>
+          </div>
+
+          <div id="ref-furn-box" class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+            <label class="flex flex-col gap-0.5">
+              <span id="lbl-furn-w" class="text-[11px] text-slate-500 dark:text-slate-400">Sofa W (<span class="unit-lbl">cm</span>)</span>
+              <input id="in-furn-w" type="number" min="30" step="5" value="220" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+            </label>
+            <label class="flex flex-col gap-0.5">
+              <span id="lbl-furn-d" class="text-[11px] text-slate-500 dark:text-slate-400">Sofa D (<span class="unit-lbl">cm</span>)</span>
+              <input id="in-furn-d" type="number" min="30" step="5" value="90" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+            </label>
+          </div>
+        </div>
+
+        <!-- Rug Slots (1 to 4) -->
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Rug Sizes (1–4)</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Pick to compare</span>
+        </div>
+
+        <div id="rug-slots" class="flex flex-col gap-2 overflow-y-auto max-h-[380px] pr-1"></div>
+
+        <button id="btn-add-rug" type="button" class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-blue-600 dark:text-blue-400 text-xs font-medium transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Rug (Max 4)</span>
+        </button>
+
+        <!-- Reset Button -->
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+          <button id="btn-reset-rugs" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:white text-xs font-medium transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset Rugs</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Visualization & Results Area -->
+      <div class="order-1 lg:order-2 flex-1 flex flex-col bg-white dark:bg-slate-900 min-w-0" id="rug-workspace-stage">
+        <!-- Visualization Toolbar -->
+        <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-2.5 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <span id="vis-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+              Rug sits under reference furniture
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input id="chk-grid" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+              <span>Grid</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input id="chk-furniture" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+              <span>Show Furniture</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input id="chk-labels" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+              <span>Dimensions</span>
+            </label>
+            <button id="rug-btn-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shrink-0">
+              <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+              </svg>
+              <span class="fs-btn-text">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="rug-canvas-headline" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Comparing 3 standard rug sizes</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Proportional room scale preview</span>
+          </div>
+
+          <div id="vis-canvas-container" class="w-full h-[290px] sm:h-[340px] lg:h-[400px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center justify-center overflow-hidden p-2 select-none relative touch-none">
+            <svg id="rug-svg" viewBox="0 0 800 400" class="w-full h-full" aria-label="Rug Size Visualizer Canvas"></svg>
+          </div>
+        </div>
+
+        <!-- Rug Comparison Results Table -->
+        <div class="p-6 flex flex-col gap-4">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Rug Dimensions &amp; Room Coverage</h2>
+          <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th class="px-4 py-2.5 font-semibold">Rug</th>
+                  <th class="px-4 py-2.5 font-semibold">Shape</th>
+                  <th class="px-4 py-2.5 font-semibold">Dimensions</th>
+                  <th class="px-4 py-2.5 font-semibold">Area (m²)</th>
+                  <th class="px-4 py-2.5 font-semibold">Area (ft²)</th>
+                  <th class="px-4 py-2.5 font-semibold">Room Coverage</th>
+                  <th class="px-4 py-2.5 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody id="rug-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-slate-800 dark:text-slate-200 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Usage Instructions -->
+  <section aria-label="How to use the Rug Size Visualizer" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Set room &amp; furniture layout</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Select living, bedroom, or dining configuration to see how legs sit on or off the rug.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Switch visualization views</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Toggle between Room Placement, Side by Side, and Overlay Comparison to compare footprints.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Check perimeter borders</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Leave at least 20–45 cm of exposed bare floor around the edges of your room for balanced proportions.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { calculateClippedCircleRugArea } from '../../core/geometry/floorPlanGeometry';
+
+  function initRugVisualizer() {
+    const rootEl = document.getElementById('rug-visualizer-root') as HTMLElement | null;
+    if (!rootEl) return;
+    const root: HTMLElement = rootEl;
+
+    interface RugItem {
+      id: string;
+      name: string;
+      shape: 'rect' | 'circle';
+      w: number; // width in meters (or diameter if circle)
+      l: number; // length in meters (or diameter if circle)
+      visible: boolean;
+      color: string;
+      x: number; // placement in meters
+      y: number;
+    }
+
+    const RUG_PRESETS = [
+      { id: '160x230', name: '160 × 230 cm (approx 5×8 ft)', shape: 'rect', w: 1.6, l: 2.3 },
+      { id: '200x300', name: '200 × 300 cm (approx 6.5×10 ft)', shape: 'rect', w: 2.0, l: 3.0 },
+      { id: '240x340', name: '240 × 340 cm (approx 8×11 ft)', shape: 'rect', w: 2.4, l: 3.4 },
+      { id: '200round', name: '200 cm Round (Circle)', shape: 'circle', w: 2.0, l: 2.0 },
+      { id: '120x170', name: '120 × 170 cm (Small Accent)', shape: 'rect', w: 1.2, l: 1.7 },
+      { id: '80x250', name: '80 × 250 cm (Runner)', shape: 'rect', w: 0.8, l: 2.5 }
+    ];
+
+    const RUG_PALETTE = ['#2563EB', '#D97706', '#059669', '#7C3AED'];
+
+    const UNIT_MULT: Record<string, number> = { cm: 100, m: 1, in: 39.3701, ft: 3.28084 };
+    const UNIT_LBL: Record<string, string> = { cm: 'cm', m: 'm', in: 'in', ft: 'ft' };
+
+    const state = {
+      mode: 'placement', // 'placement' | 'side' | 'overlay'
+      unit: 'cm',
+      roomType: 'living',
+      room: { width: 4.0, length: 5.0 }, // meters
+      furn: { width: 2.2, depth: 0.9 }, // meters
+      rugs: [
+        { id: 'rug-1', name: 'Rug A (160×230)', shape: 'rect', w: 1.6, l: 2.3, visible: true, color: '#2563EB', x: 1.2, y: 1.35 },
+        { id: 'rug-2', name: 'Rug B (200×300)', shape: 'rect', w: 2.0, l: 3.0, visible: true, color: '#D97706', x: 1.0, y: 1.0 },
+        { id: 'rug-3', name: 'Rug C (240×340)', shape: 'rect', w: 2.4, l: 3.4, visible: true, color: '#059669', x: 0.8, y: 0.8 }
+      ] as RugItem[],
+      nextId: 4,
+      showGrid: true,
+      showFurniture: true,
+      showLabels: true,
+      selectedRugId: 'rug-2'
+    };
+
+    function fmtLen(m: number): string {
+      const v = m * UNIT_MULT[state.unit];
+      return state.unit === 'm' ? v.toFixed(2) : v.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function toMeters(val: number | string): number {
+      const n = typeof val === 'number' ? val : parseFloat(val);
+      if (isNaN(n) || n <= 0) return 1.0;
+      return n / UNIT_MULT[state.unit];
+    }
+
+    function updateUnitLabels() {
+      root.querySelectorAll('.unit-lbl').forEach(el => {
+        el.textContent = UNIT_LBL[state.unit];
+      });
+      const rw = root.querySelector('#in-room-w') as HTMLInputElement | null;
+      const rl = root.querySelector('#in-room-l') as HTMLInputElement | null;
+      const fw = root.querySelector('#in-furn-w') as HTMLInputElement | null;
+      const fd = root.querySelector('#in-furn-d') as HTMLInputElement | null;
+      if (rw) rw.value = (state.room.width * UNIT_MULT[state.unit]).toFixed(0);
+      if (rl) rl.value = (state.room.length * UNIT_MULT[state.unit]).toFixed(0);
+      if (fw) fw.value = (state.furn.width * UNIT_MULT[state.unit]).toFixed(0);
+      if (fd) fd.value = (state.furn.depth * UNIT_MULT[state.unit]).toFixed(0);
+    }
+
+    function renderRugSlots() {
+      const container = root.querySelector('#rug-slots') as HTMLElement | null;
+      const addBtn = root.querySelector('#btn-add-rug');
+      if (!container || !addBtn) return;
+
+      addBtn.classList.toggle('hidden', state.rugs.length >= 4);
+
+      container.innerHTML = state.rugs.map((rug, idx) => {
+        const u = UNIT_LBL[state.unit];
+        const isSel = rug.id === state.selectedRugId;
+        return `
+          <div data-rug-card="${rug.id}" class="border rounded-lg p-2.5 flex flex-col gap-2 transition cursor-pointer ${isSel ? 'border-blue-500 bg-blue-50/40 dark:bg-blue-950/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'}">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <input type="checkbox" data-rug-vis="${rug.id}" ${rug.visible ? 'checked' : ''} class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${rug.color};"></span>
+                <input type="text" data-rug-name="${rug.id}" value="${rug.name}" class="w-full text-xs font-semibold bg-transparent border-0 focus:ring-0 text-slate-900 dark:text-slate-100 p-0 outline-hidden">
+              </div>
+              <div class="flex items-center gap-1">
+                <select data-rug-shape="${rug.id}" class="text-[11px] py-0.5 px-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                  <option value="rect" ${rug.shape === 'rect' ? 'selected' : ''}>Rect</option>
+                  <option value="circle" ${rug.shape === 'circle' ? 'selected' : ''}>Circle</option>
+                </select>
+                ${state.rugs.length > 1 ? `<button type="button" data-rug-del="${rug.id}" class="p-1 text-slate-400 hover:text-rose-600 text-xs">&times;</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+              <label class="flex items-center gap-1">
+                <span>${rug.shape === 'circle' ? 'Dia:' : 'W:'}</span>
+                <input type="number" step="5" data-rug-w="${rug.id}" value="${(rug.w * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                <span>${u}</span>
+              </label>
+              ${rug.shape === 'rect' ? `
+                <label class="flex items-center gap-1">
+                  <span>L:</span>
+                  <input type="number" step="5" data-rug-l="${rug.id}" value="${(rug.l * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                  <span>${u}</span>
+                </label>
+              ` : `<span></span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-rug-card]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'SELECT' || (e.target as HTMLElement).closest('button')) return;
+          state.selectedRugId = (card as HTMLElement).dataset.rugCard || '';
+          renderRugSlots();
+          renderSvg();
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-rug-vis]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const r = state.rugs.find(x => x.id === chk.dataset.rugVis);
+          if (r) { r.visible = chk.checked; render(); }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-rug-name]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const r = state.rugs.find(x => x.id === inp.dataset.rugName);
+          if (r) { r.name = inp.value; renderSvg(); }
+        });
+      });
+
+      container.querySelectorAll<HTMLSelectElement>('[data-rug-shape]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const r = state.rugs.find(x => x.id === sel.dataset.rugShape);
+          if (r) {
+            r.shape = sel.value as 'rect' | 'circle';
+            if (r.shape === 'circle') r.l = r.w;
+            render();
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-rug-w]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const r = state.rugs.find(x => x.id === inp.dataset.rugW);
+          if (r) {
+            r.w = toMeters(inp.value);
+            if (r.shape === 'circle') r.l = r.w;
+            renderSvg();
+          }
+        });
+      });
+
+      container.querySelectorAll<HTMLInputElement>('[data-rug-l]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const r = state.rugs.find(x => x.id === inp.dataset.rugL);
+          if (r && r.shape === 'rect') {
+            r.l = toMeters(inp.value);
+            renderSvg();
+          }
+        });
+      });
+
+      container.onchange = event => {
+        const target = event.target;
+        if (target instanceof HTMLInputElement && (target.matches('[data-rug-w]') || target.matches('[data-rug-l]'))) {
+          renderRugSlots();
+        }
+      };
+
+      container.querySelectorAll<HTMLButtonElement>('[data-rug-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rugs = state.rugs.filter(x => x.id !== btn.dataset.rugDel);
+          if (state.selectedRugId === btn.dataset.rugDel) {
+            state.selectedRugId = state.rugs[0]?.id || '';
+          }
+          render();
+        });
+      });
+    }
+
+    let svgScale = 1;
+    let roomOriginX = 0;
+    let roomOriginY = 0;
+
+    function renderSvg() {
+      const svg = root.querySelector('#rug-svg') as SVGSVGElement | null;
+      const tbody = root.querySelector('#rug-tbody');
+      const headline = root.querySelector('#rug-canvas-headline');
+      if (!svg || !tbody || !headline) return;
+
+      const roomAreaM2 = state.room.width * state.room.length;
+      const roomAreaFt2 = roomAreaM2 * 10.7639;
+
+      const visibleRugs = state.rugs.filter(r => r.visible);
+
+      // Render Table
+      tbody.innerHTML = state.rugs.map(r => {
+        const u = UNIT_LBL[state.unit];
+        let areaM2 = 0;
+        let dimStr = '';
+        if (r.shape === 'rect') {
+          areaM2 = r.w * r.l;
+          dimStr = `${fmtLen(r.w)} × ${fmtLen(r.l)} ${u}`;
+        } else {
+          const rad = r.w / 2;
+          areaM2 = Math.PI * rad * rad;
+          dimStr = `Ø ${fmtLen(r.w)} ${u}`;
+        }
+        const areaFt2 = areaM2 * 10.7639;
+        const coveragePct = roomAreaM2 > 0 ? (areaM2 / roomAreaM2) * 100 : 0;
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+            <td class="px-4 py-2 font-medium flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${r.color};"></span>
+              <span>${r.name}</span>
+            </td>
+            <td class="px-4 py-2 capitalize">${r.shape}</td>
+            <td class="px-4 py-2">${dimStr}</td>
+            <td class="px-4 py-2 font-semibold text-blue-600 dark:text-blue-400">${areaM2.toFixed(2)} m²</td>
+            <td class="px-4 py-2 text-slate-500">${areaFt2.toFixed(1)} ft²</td>
+            <td class="px-4 py-2 font-semibold">${coveragePct.toFixed(1)}%</td>
+            <td class="px-4 py-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${r.visible ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}">
+                ${r.visible ? 'Visible' : 'Hidden'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const svgW = 800;
+      const svgH = 400;
+
+      // Handle Side by Side mode
+      if (state.mode === 'side') {
+        headline.textContent = `Side by Side comparison (${visibleRugs.length} visible rugs)`;
+        if (visibleRugs.length === 0) {
+          svg.innerHTML = `
+            <text x="${svgW / 2}" y="${svgH / 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#94A3B8">
+              No visible rugs selected. Check a rug's visibility box in the left panel to compare.
+            </text>
+          `;
+          return;
+        }
+
+        const slotW = svgW / visibleRugs.length;
+        const maxSpan = Math.max(...visibleRugs.map(r => Math.max(r.w, r.l)), 2.5);
+        const scale = (slotW * 0.7) / maxSpan;
+        let markup = '';
+
+        visibleRugs.forEach((r, idx) => {
+          const cx = slotW * (idx + 0.5);
+          const cy = svgH * 0.52;
+          const pixW = r.w * scale;
+          const pixL = r.l * scale;
+
+          if (r.shape === 'rect') {
+            markup += `<rect x="${cx - pixW / 2}" y="${cy - pixL / 2}" width="${pixW}" height="${pixL}" rx="4" fill="${r.color}22" stroke="${r.color}" stroke-width="2.5"/>`;
+          } else {
+            markup += `<circle cx="${cx}" cy="${cy}" r="${pixW / 2}" fill="${r.color}22" stroke="${r.color}" stroke-width="2.5"/>`;
+          }
+
+          markup += `<text x="${cx}" y="${cy - pixL / 2 - 14}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="${r.color}">${r.name}</text>`;
+          const u = UNIT_LBL[state.unit];
+          const dimLabel = r.shape === 'rect' ? `${fmtLen(r.w)} × ${fmtLen(r.l)} ${u}` : `Ø ${fmtLen(r.w)} ${u}`;
+          markup += `<text x="${cx}" y="${cy + pixL / 2 + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${dimLabel}</text>`;
+        });
+
+        svg.innerHTML = markup;
+        return;
+      }
+
+      // Handle Overlay mode
+      if (state.mode === 'overlay') {
+        headline.textContent = `Overlay comparison centered on room`;
+        const pad = 40;
+        const maxSpan = Math.max(state.room.width, state.room.length);
+        const scale = (svgH - 2 * pad) / maxSpan;
+        const cx = svgW / 2;
+        const cy = svgH / 2;
+
+        let markup = `
+          <rect x="${cx - (state.room.width * scale) / 2}" y="${cy - (state.room.length * scale) / 2}" width="${state.room.width * scale}" height="${state.room.length * scale}" fill="none" stroke="#0F172A" stroke-width="2" stroke-dasharray="4 4" rx="2"/>
+        `;
+
+        // Render visible rugs in reverse so smallest or largest don't hide each other
+        const sorted = [...visibleRugs].sort((a, b) => (b.w * b.l) - (a.w * a.l));
+        sorted.forEach((r, idx) => {
+          const pixW = r.w * scale;
+          const pixL = r.l * scale;
+          if (r.shape === 'rect') {
+            markup += `<rect x="${cx - pixW / 2}" y="${cy - pixL / 2}" width="${pixW}" height="${pixL}" rx="4" fill="${r.color}15" stroke="${r.color}" stroke-width="2"/>`;
+          } else {
+            markup += `<circle cx="${cx}" cy="${cy}" r="${pixW / 2}" fill="${r.color}15" stroke="${r.color}" stroke-width="2"/>`;
+          }
+          const offset = (idx - (sorted.length - 1) / 2) * 16;
+          markup += `
+            <g pointer-events="none">
+              <rect x="${cx - 50}" y="${cy - pixL / 2 + 6 + offset - 8}" width="100" height="16" rx="3" fill="#ffffff" fill-opacity="0.9" stroke="${r.color}" stroke-width="0.8"/>
+              <text x="${cx}" y="${cy - pixL / 2 + 6 + offset + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="${r.color}">${r.name}</text>
+            </g>
+          `;
+        });
+
+        svg.innerHTML = markup;
+        return;
+      }
+
+      // Handle Room Placement mode
+      headline.textContent = `Room Placement view (${state.room.width} × ${state.room.length} m)`;
+      const pad = 35;
+      svgScale = Math.min((svgW - 2 * pad) / state.room.width, (svgH - 2 * pad) / state.room.length);
+      const roomPixW = state.room.width * svgScale;
+      const roomPixH = state.room.length * svgScale;
+
+      roomOriginX = (svgW - roomPixW) / 2;
+      roomOriginY = (svgH - roomPixH) / 2;
+
+      let markup = '';
+
+      // Grid
+      if (state.showGrid) {
+        markup += `<defs>
+          <pattern id="rug-grid-pat" width="${svgScale * 0.5}" height="${svgScale * 0.5}" patternUnits="userSpaceOnUse">
+            <path d="M ${svgScale * 0.5} 0 L 0 0 0 ${svgScale * 0.5}" fill="none" stroke="rgba(226, 232, 240, 0.6)" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="url(#rug-grid-pat)" />`;
+      }
+
+      // Room border
+      markup += `
+        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="none" stroke="#0F172A" stroke-width="2.5" rx="2"/>
+        <text x="${roomOriginX + roomPixW / 2}" y="${roomOriginY - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${fmtLen(state.room.width)} ${UNIT_LBL[state.unit]}</text>
+        <text x="${roomOriginX - 8}" y="${roomOriginY + roomPixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]}</text>
+      `;
+
+      // 1. RENDER RUGS BEHIND FURNITURE!
+      visibleRugs.forEach((r, idx) => {
+        const pixX = roomOriginX + r.x * svgScale;
+        const pixY = roomOriginY + r.y * svgScale;
+        const pixW = r.w * svgScale;
+        const pixL = r.l * svgScale;
+        const isSel = r.id === state.selectedRugId;
+
+        markup += `<g data-rug-id="${r.id}" class="cursor-move" style="touch-action: none;">`;
+        if (r.shape === 'rect') {
+          markup += `<rect x="${pixX}" y="${pixY}" width="${pixW}" height="${pixL}" rx="4" fill="${r.color}25" stroke="${r.color}" stroke-width="${isSel ? '3' : '2'}"/>`;
+        } else {
+          markup += `<circle cx="${pixX + pixW / 2}" cy="${pixY + pixL / 2}" r="${pixW / 2}" fill="${r.color}25" stroke="${r.color}" stroke-width="${isSel ? '3' : '2'}"/>`;
+        }
+
+        // Smart Rug Labels with Pill Badge positioned at the bottom or offset to avoid furniture occlusion
+        if (state.showLabels) {
+          const badgeW = 96;
+          const badgeH = 18;
+          // Place label near bottom edge of rug so it is never covered by top-placed furniture
+          const badgeX = pixX + pixW / 2 - badgeW / 2;
+          const badgeY = pixY + pixL - badgeH - 6 - (idx * 20);
+          markup += `
+            <g pointer-events="none">
+              <rect x="${badgeX}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="${r.color}" stroke-width="1.2"/>
+              <text x="${pixX + pixW / 2}" y="${badgeY + 12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="${r.color}">${r.name}</text>
+            </g>
+          `;
+        }
+        markup += `</g>`;
+      });
+
+      // 2. RENDER ARCHITECTURAL REFERENCE FURNITURE ON TOP OF RUGS!
+      if (state.showFurniture && state.roomType !== 'empty') {
+        const furnPixW = state.furn.width * svgScale;
+        const furnPixD = state.furn.depth * svgScale;
+        const furnX = roomOriginX + (roomPixW - furnPixW) / 2;
+        const furnY = roomOriginY + (roomPixH * 0.22);
+
+        if (state.roomType === 'living') {
+          // Architectural Sofa with cushions + Coffee Table
+          const armW = furnPixW * 0.12;
+          const backD = furnPixD * 0.26;
+          const ctW = 1.2 * svgScale;
+          const ctD = 0.6 * svgScale;
+          const ctX = furnX + (furnPixW - ctW) / 2;
+          const ctY = furnY + furnPixD + 0.3 * svgScale;
+
+          markup += `
+            <g pointer-events="none">
+              <!-- Sofa Frame -->
+              <rect x="${furnX}" y="${furnY}" width="${furnPixW}" height="${furnPixD}" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" opacity="0.95"/>
+              <rect x="${furnX}" y="${furnY}" width="${furnPixW}" height="${backD}" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.2"/>
+              <rect x="${furnX}" y="${furnY}" width="${armW}" height="${furnPixD}" rx="2" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.2"/>
+              <rect x="${furnX + furnPixW - armW}" y="${furnY}" width="${armW}" height="${furnPixD}" rx="2" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.2"/>
+              <line x1="${furnX + furnPixW / 2}" y1="${furnY + backD}" x2="${furnX + furnPixW / 2}" y2="${furnY + furnPixD}" stroke="#94A3B8" stroke-width="1.2"/>
+              <text x="${furnX + furnPixW / 2}" y="${furnY + furnPixD * 0.68}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#0F172A">Sofa (${fmtLen(state.furn.width)} × ${fmtLen(state.furn.depth)} ${UNIT_LBL[state.unit]})</text>
+
+              <!-- Coffee Table -->
+              <rect x="${ctX}" y="${ctY}" width="${ctW}" height="${ctD}" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" opacity="0.95"/>
+              <rect x="${ctX + 3}" y="${ctY + 3}" width="${ctW - 6}" height="${ctD - 6}" rx="2" fill="none" stroke="#FDE68A" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="${ctX + ctW / 2}" y="${ctY + ctD / 2 + 3.5}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#B45309">Coffee Table</text>
+            </g>
+          `;
+        } else if (state.roomType === 'bedroom') {
+          // Queen Bed with Headboard, Pillows, Duvet, and 2 Nightstands
+          const headH = furnPixD * 0.12;
+          const pillowW = furnPixW * 0.38;
+          const pillowH = furnPixD * 0.2;
+          const nsW = 0.45 * svgScale;
+          const nsD = 0.4 * svgScale;
+
+          markup += `
+            <g pointer-events="none">
+              <!-- Bed Frame -->
+              <rect x="${furnX}" y="${furnY}" width="${furnPixW}" height="${furnPixD}" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" opacity="0.95"/>
+              <!-- Headboard -->
+              <rect x="${furnX}" y="${furnY}" width="${furnPixW}" height="${headH}" rx="1" fill="#334155"/>
+              <!-- Pillows -->
+              <rect x="${furnX + furnPixW * 0.08}" y="${furnY + headH + 4}" width="${pillowW}" height="${pillowH}" rx="3" fill="#FFFFFF" stroke="#64748B" stroke-width="1"/>
+              <rect x="${furnX + furnPixW * 0.54}" y="${furnY + headH + 4}" width="${pillowW}" height="${pillowH}" rx="3" fill="#FFFFFF" stroke="#64748B" stroke-width="1"/>
+              <!-- Duvet fold -->
+              <line x1="${furnX + 4}" y1="${furnY + furnPixD * 0.48}" x2="${furnX + furnPixW - 4}" y2="${furnY + furnPixD * 0.48}" stroke="#94A3B8" stroke-dasharray="3 2" stroke-width="1.2"/>
+              <text x="${furnX + furnPixW / 2}" y="${furnY + furnPixD * 0.74}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#0F172A">Queen Bed (${fmtLen(state.furn.width)} × ${fmtLen(state.furn.depth)} ${UNIT_LBL[state.unit]})</text>
+
+              <!-- Nightstands -->
+              <rect x="${furnX - nsW - 6}" y="${furnY}" width="${nsW}" height="${nsD}" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" opacity="0.95"/>
+              <text x="${furnX - nsW / 2 - 6}" y="${furnY + nsD / 2 + 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Stand</text>
+              <rect x="${furnX + furnPixW + 6}" y="${furnY}" width="${nsW}" height="${nsD}" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" opacity="0.95"/>
+              <text x="${furnX + furnPixW + nsW / 2 + 6}" y="${furnY + nsD / 2 + 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Stand</text>
+            </g>
+          `;
+        } else if (state.roomType === 'dining') {
+          // Dining Table with 6 Chairs
+          const chairW = furnPixW * 0.24;
+          const chairD = 0.35 * svgScale;
+
+          let chairsMarkup = '';
+          // Top chairs
+          for (let i = 0; i < 3; i++) {
+            const cx = furnX + (i + 0.5) * (furnPixW / 3) - chairW / 2;
+            chairsMarkup += `<rect x="${cx}" y="${furnY - chairD + 4}" width="${chairW}" height="${chairD}" rx="2" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>`;
+          }
+          // Bottom chairs
+          for (let i = 0; i < 3; i++) {
+            const cx = furnX + (i + 0.5) * (furnPixW / 3) - chairW / 2;
+            chairsMarkup += `<rect x="${cx}" y="${furnY + furnPixD - 4}" width="${chairW}" height="${chairD}" rx="2" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>`;
+          }
+
+          markup += `
+            <g pointer-events="none">
+              ${chairsMarkup}
+              <!-- Table Surface -->
+              <rect x="${furnX}" y="${furnY}" width="${furnPixW}" height="${furnPixD}" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="2" opacity="0.95"/>
+              <rect x="${furnX + 4}" y="${furnY + 4}" width="${furnPixW - 8}" height="${furnPixD - 8}" rx="2" fill="none" stroke="#A7F3D0" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="${furnX + furnPixW / 2}" y="${furnY + furnPixD / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#065F46">Dining Table (${fmtLen(state.furn.width)} × ${fmtLen(state.furn.depth)} ${UNIT_LBL[state.unit]})</text>
+            </g>
+          `;
+        }
+      }
+
+      svg.innerHTML = markup;
+      attachPointerHandlers();
+    }
+
+    let activeDrag: {
+      rugId: string;
+      startX: number;
+      startY: number;
+      origX: number;
+      origY: number;
+      element: SVGGElement;
+    } | null = null;
+
+    function attachPointerHandlers() {
+      if (state.mode !== 'placement') return;
+      const svg = root.querySelector('#rug-svg');
+      if (!svg) return;
+
+      svg.querySelectorAll<SVGGElement>('[data-rug-id]').forEach(g => {
+        g.addEventListener('pointerdown', (e: PointerEvent) => {
+          e.preventDefault();
+          const id = g.dataset.rugId;
+          if (!id) return;
+          const r = state.rugs.find(x => x.id === id);
+          if (!r) return;
+
+          state.selectedRugId = id;
+          g.setPointerCapture(e.pointerId);
+
+          activeDrag = {
+            rugId: id,
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: r.x,
+            origY: r.y,
+            element: g
+          };
+        });
+
+        g.addEventListener('pointermove', (e: PointerEvent) => {
+          if (!activeDrag || activeDrag.rugId !== g.dataset.rugId) return;
+          const dx = (e.clientX - activeDrag.startX) / svgScale;
+          const dy = (e.clientY - activeDrag.startY) / svgScale;
+
+          const r = state.rugs.find(x => x.id === activeDrag!.rugId);
+          if (r) {
+            r.x = Math.round((activeDrag.origX + dx) * 10) / 10;
+            r.y = Math.round((activeDrag.origY + dy) * 10) / 10;
+
+            const pixX = roomOriginX + r.x * svgScale;
+            const pixY = roomOriginY + r.y * svgScale;
+            const pixW = r.w * svgScale;
+            const pixL = r.l * svgScale;
+
+            const rect = g.querySelector('rect');
+            if (rect) {
+              rect.setAttribute('x', String(pixX));
+              rect.setAttribute('y', String(pixY));
+            }
+            const circle = g.querySelector('circle');
+            if (circle) {
+              circle.setAttribute('cx', String(pixX + pixW / 2));
+              circle.setAttribute('cy', String(pixY + pixL / 2));
+            }
+          }
+        });
+
+        const endDrag = (e: PointerEvent) => {
+          if (activeDrag && activeDrag.rugId === g.dataset.rugId) {
+            try { g.releasePointerCapture(e.pointerId); } catch (_) {}
+            activeDrag = null;
+            render();
+          }
+        };
+
+        g.addEventListener('pointerup', endDrag);
+        g.addEventListener('pointercancel', endDrag);
+      });
+    }
+
+    function render() {
+      renderRugSlots();
+      renderSvg();
+    }
+
+    // Event listeners
+    root.querySelectorAll('.rug-vis-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.id;
+        if (id === 'mode-placement') state.mode = 'placement';
+        else if (id === 'mode-side') state.mode = 'side';
+        else if (id === 'mode-overlay') state.mode = 'overlay';
+
+        root.querySelectorAll('.rug-vis-mode-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        renderSvg();
+      });
+    });
+
+    root.querySelectorAll('.rug-unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = (btn as HTMLElement).dataset.unit;
+        if (!u || u === state.unit) return;
+        state.unit = u;
+        root.querySelectorAll('.rug-unit-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-blue-600', 'text-white', 'font-semibold', 'shadow-xs');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        updateUnitLabels();
+        render();
+      });
+    });
+
+    root.querySelector('#in-room-type')?.addEventListener('change', (e) => {
+      state.roomType = (e.target as HTMLSelectElement).value;
+      const refBox = root.querySelector('#ref-furn-box');
+      const lblW = root.querySelector('#lbl-furn-w');
+      const lblD = root.querySelector('#lbl-furn-d');
+      if (state.roomType === 'empty') {
+        refBox?.classList.add('hidden');
+      } else {
+        refBox?.classList.remove('hidden');
+        if (state.roomType === 'living') {
+          state.furn = { width: 2.2, depth: 0.9 };
+          if (lblW) lblW.textContent = `Sofa W (${UNIT_LBL[state.unit]})`;
+          if (lblD) lblD.textContent = `Sofa D (${UNIT_LBL[state.unit]})`;
+        } else if (state.roomType === 'bedroom') {
+          state.furn = { width: 1.6, depth: 2.0 };
+          if (lblW) lblW.textContent = `Bed W (${UNIT_LBL[state.unit]})`;
+          if (lblD) lblD.textContent = `Bed L (${UNIT_LBL[state.unit]})`;
+        } else if (state.roomType === 'dining') {
+          state.furn = { width: 1.6, depth: 0.9 };
+          if (lblW) lblW.textContent = `Table W (${UNIT_LBL[state.unit]})`;
+          if (lblD) lblD.textContent = `Table L (${UNIT_LBL[state.unit]})`;
+        }
+        updateUnitLabels();
+      }
+      renderSvg();
+    });
+
+    root.querySelector('#in-room-w')?.addEventListener('input', (e) => {
+      state.room.width = toMeters((e.target as HTMLInputElement).value);
+      renderSvg();
+    });
+    root.querySelector('#in-room-l')?.addEventListener('input', (e) => {
+      state.room.length = toMeters((e.target as HTMLInputElement).value);
+      renderSvg();
+    });
+    root.querySelector('#in-furn-w')?.addEventListener('input', (e) => {
+      state.furn.width = toMeters((e.target as HTMLInputElement).value);
+      renderSvg();
+    });
+    root.querySelector('#in-furn-d')?.addEventListener('input', (e) => {
+      state.furn.depth = toMeters((e.target as HTMLInputElement).value);
+      renderSvg();
+    });
+
+    // Add rug
+    root.querySelector('#btn-add-rug')?.addEventListener('click', () => {
+      if (state.rugs.length >= 4) return;
+      const idx = state.rugs.length;
+      const letter = String.fromCharCode(65 + idx);
+      const col = RUG_PALETTE[idx % RUG_PALETTE.length];
+      state.rugs.push({
+        id: `rug-${state.nextId++}`,
+        name: `Rug ${letter}`,
+        shape: 'rect',
+        w: 1.8,
+        l: 2.5,
+        visible: true,
+        color: col,
+        x: 1.1,
+        y: 1.2
+      });
+      render();
+    });
+
+    // Checkboxes
+    root.querySelector('#chk-grid')?.addEventListener('change', (e) => {
+      state.showGrid = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+    root.querySelector('#chk-furniture')?.addEventListener('change', (e) => {
+      state.showFurniture = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+    root.querySelector('#chk-labels')?.addEventListener('change', (e) => {
+      state.showLabels = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+
+    // Fullscreen Handling
+    const fsBtn = root.querySelector('#rug-btn-fullscreen');
+    const stage = root.querySelector('#rug-workspace-stage') as HTMLElement | null;
+
+    function updateFsBtn() {
+      const isFs = !!document.fullscreenElement;
+      const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+      const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+      const text = fsBtn?.querySelector('.fs-btn-text');
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (text) text.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      renderSvg();
+    }
+
+    fsBtn?.addEventListener('click', () => {
+      if (!stage) return;
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsBtn();
+    });
+
+    // Reset rugs
+    root.querySelector('#btn-reset-rugs')?.addEventListener('click', () => {
+      state.unit = 'cm';
+      state.mode = 'placement';
+      state.roomType = 'living';
+      state.room = { width: 4.0, length: 5.0 };
+      state.furn = { width: 2.2, depth: 0.9 };
+      state.rugs = [
+        { id: 'rug-1', name: 'Rug A (160×230)', shape: 'rect', w: 1.6, l: 2.3, visible: true, color: '#2563EB', x: 1.2, y: 1.35 },
+        { id: 'rug-2', name: 'Rug B (200×300)', shape: 'rect', w: 2.0, l: 3.0, visible: true, color: '#D97706', x: 1.0, y: 1.0 },
+        { id: 'rug-3', name: 'Rug C (240×340)', shape: 'rect', w: 2.4, l: 3.4, visible: true, color: '#059669', x: 0.8, y: 0.8 }
+      ];
+      state.selectedRugId = 'rug-2';
+      updateUnitLabels();
+      render();
+    });
+
+    // Init
+    updateUnitLabels();
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRugVisualizer);
+  } else {
+    initRugVisualizer();
+  }
+  document.addEventListener('astro:page-load', initRugVisualizer);
+</script>
+
+<style is:global>
+  #rug-workspace-stage:fullscreen {
+    background-color: #ffffff !important;
+    padding: 1.5rem !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+  .dark #rug-workspace-stage:fullscreen {
+    background-color: #0f172a !important;
+  }
+  :fullscreen #rug-workspace-stage svg:not(#rug-svg) {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+  }
+  #rug-workspace-stage:fullscreen #vis-canvas-container {
+    height: calc(100vh - 240px) !important;
+    min-height: 480px !important;
+  }
+</style>

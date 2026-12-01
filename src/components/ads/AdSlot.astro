@@ -1,0 +1,38 @@
+---
+interface Props {
+  slotId?: string;
+  format?: 'horizontal' | 'sidebar' | 'in-feed';
+  className?: string;
+}
+
+const {
+  slotId = "default-slot",
+  format = "horizontal",
+  className = ""
+} = Astro.props;
+
+// Ads are disabled until AdSense credentials and verification are active.
+// Kept completely hidden on public site to prevent empty placeholder boxes or CLS.
+const ADS_ACTIVE = false;
+
+const formatClasses = {
+  'horizontal': 'w-full min-h-[90px] sm:min-h-[100px] max-w-4xl mx-auto my-6',
+  'sidebar': 'w-[300px] min-h-[250px] mx-auto',
+  'in-feed': 'w-full min-h-[120px] my-8',
+}[format];
+---
+
+{ADS_ACTIVE ? (
+  <div
+    class={`ad-slot-container ${formatClasses} ${className}`}
+    data-ad-slot={slotId}
+    aria-hidden="true"
+  >
+  </div>
+) : (
+  <div
+    class={`hidden ad-slot-reserved ${className}`}
+    data-ad-slot={slotId}
+    aria-hidden="true"
+  ></div>
+)}

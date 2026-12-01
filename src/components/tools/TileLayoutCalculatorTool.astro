@@ -1,0 +1,641 @@
+---
+// SizeVera — Tile Layout Calculator Component (Tool 25)
+// Authoritative visual reference: sizevera_tile_layout_calculator.html
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Tile Layout Calculator Workspace"
+    id="tile-layout-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+      <!-- Surface Dimensions -->
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Surface</span>
+          <div class="inline-flex items-center bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded p-0.5 gap-0.5" role="group">
+            <button id="surf-floor" type="button" class="px-2 py-0.5 rounded text-xs bg-blue-600 text-white font-medium">Floor</button>
+            <button id="surf-wall" type="button" class="px-2 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white">Wall</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-1">
+          <span id="panel-surf-area" class="font-mono text-xs text-blue-600 dark:text-blue-400 font-bold tabular-nums">20.00 m²</span>
+          <div class="inline-flex items-center bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded p-0.5 gap-0.5" role="group">
+            <button type="button" data-sunit="cm" class="tile-sunit-btn px-1.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300">cm</button>
+            <button type="button" data-sunit="m" class="tile-sunit-btn px-1.5 py-0.5 rounded text-xs bg-blue-600 text-white font-semibold">m</button>
+            <button type="button" data-sunit="in" class="tile-sunit-btn px-1.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300">in</button>
+            <button type="button" data-sunit="ft" class="tile-sunit-btn px-1.5 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300">ft</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Width (<span class="sunit-lbl">m</span>)</span>
+            <input id="in-surf-w" type="number" min="0.2" step="0.1" value="4" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span id="lbl-surf-l" class="text-[11px] text-slate-500 dark:text-slate-400">Length (<span class="sunit-lbl">m</span>)</span>
+            <input id="in-surf-l" type="number" min="0.2" step="0.1" value="5" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+        </div>
+      </div>
+
+      <!-- Tile Dimensions -->
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Tile Size (cm)</span>
+          <button id="btn-rot-tile" type="button" class="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline">
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Rotate 90°</span>
+          </button>
+        </div>
+
+        <select id="in-tile-preset" aria-label="Tile size presets" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          <option value="20x20">20 × 20 cm (Small Wall / Mosaics)</option>
+          <option value="30x30">30 × 30 cm (Standard Square)</option>
+          <option value="30x60">30 × 60 cm (Rectangular Subway/Wall)</option>
+          <option value="45x45">45 × 45 cm (Medium Floor)</option>
+          <option value="60x60" selected>60 × 60 cm (Popular Modern Floor)</option>
+          <option value="60x120">60 × 120 cm (Large Format Slab)</option>
+          <option value="80x80">80 × 80 cm (Large Square)</option>
+          <option value="custom">Custom Dimensions</option>
+        </select>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Tile W (cm)</span>
+            <input id="in-tile-w" type="number" min="2" step="0.5" value="60" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Tile L (cm)</span>
+            <input id="in-tile-l" type="number" min="2" step="0.5" value="60" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Grout Joint (mm)</span>
+            <input id="in-grout" type="number" min="0" max="25" step="0.5" value="3" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Border Gap (mm)</span>
+            <input id="in-gap" type="number" min="0" max="100" step="1" value="10" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-1 pt-1">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Tile Alignment</span>
+          <div class="inline-flex items-center bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded p-0.5 gap-0.5" role="group">
+            <button id="align-edge" type="button" class="px-2 py-0.5 rounded text-xs bg-blue-600 text-white font-medium">Edge</button>
+            <button id="align-center" type="button" class="px-2 py-0.5 rounded text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:white">Centered</button>
+          </div>
+        </div>
+
+        <div id="tile-error-msg" class="hidden text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2 rounded border border-amber-200 dark:border-amber-900/50"></div>
+      </div>
+
+      <!-- Packaging & Cost -->
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Packaging &amp; Cost Estimation</span>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Waste Margin</span>
+            <select id="in-waste-pct" class="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+              <option value="5">5% (Simple)</option>
+              <option value="10" selected>10% (Standard)</option>
+              <option value="15">15% (Diagonal)</option>
+              <option value="20">20% (Complex Cuts)</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Tiles / Box</span>
+            <input id="in-tiles-per-box" type="number" min="1" step="1" value="4" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Currency</span>
+            <select id="in-currency" class="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+              <option value="$">$ (USD / CAD / AUD)</option>
+              <option value="€">€ (EUR)</option>
+              <option value="£">£ (GBP)</option>
+              <option value="¥">¥ (JPY / CNY)</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Price / Box</span>
+            <input id="in-price-per-box" type="number" min="0" step="5" value="45" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100">
+          </label>
+        </div>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+        <button id="btn-reset-tile" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:white text-xs font-medium transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Calculator</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Visualization & Results Area -->
+    <div class="order-1 lg:order-2 flex-1 flex flex-col bg-white dark:bg-slate-900 min-w-0" id="tile-workspace-stage">
+      <!-- Toolbar -->
+      <div class="border-b border-slate-200 dark:border-slate-800 px-5 py-2.5 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <span id="vis-quick-summary" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+            Conservative: 70 tiles (18 boxes)
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+            <input id="chk-highlight-cuts" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Highlight Cuts</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+            <input id="chk-dims" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500">
+            <span>Dimensions</span>
+          </label>
+          <button id="tile-btn-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shrink-0">
+            <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+            </svg>
+            <span class="fs-btn-text">Fullscreen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SVG Layout Canvas -->
+      <div class="p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="canvas-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Straight Grid Layout (63 positions: 48 full, 15 cut)</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Scale drawing</span>
+        </div>
+
+        <div id="vis-canvas-container" class="w-full h-[270px] sm:h-[330px] lg:h-[380px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center justify-center overflow-hidden p-4 select-none relative">
+          <svg id="tile-svg" viewBox="0 0 800 380" class="w-full h-full" aria-label="Tile layout grid diagram"></svg>
+        </div>
+      </div>
+
+      <!-- Estimation Comparison Cards -->
+      <div class="p-6 flex flex-col gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Area-based estimate -->
+          <div class="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-900 dark:text-slate-100">Method A: Area-Based (+ Waste)</span>
+              <span class="text-[11px] text-slate-500">Surface Area / Tile Area</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="res-area-tiles" class="font-mono text-2xl font-bold text-blue-600 dark:text-blue-400">62 tiles</span>
+              <span id="res-area-boxes" class="font-mono text-xs text-slate-500">(16 boxes)</span>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
+              <span>Estimated Cost:</span>
+              <span id="res-area-cost" class="font-mono font-semibold text-slate-800 dark:text-slate-200">$720.00</span>
+            </div>
+          </div>
+
+          <!-- Conservative Layout estimate -->
+          <div class="border border-blue-200 dark:border-blue-900/60 rounded-lg p-4 bg-blue-50/30 dark:bg-blue-950/20 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-blue-950 dark:text-blue-200">Method B: Conservative Layout (Recommended)</span>
+              <span class="text-[11px] text-blue-600 dark:text-blue-400 font-medium">Counts all cuts</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="res-cons-tiles" class="font-mono text-2xl font-bold text-blue-600 dark:text-blue-400">70 tiles</span>
+              <span id="res-cons-boxes" class="font-mono text-xs text-slate-500">(18 boxes)</span>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between pt-1 border-t border-blue-200 dark:border-blue-900/50">
+              <span>Estimated Cost:</span>
+              <span id="res-cons-cost" class="font-mono font-semibold text-blue-600 dark:text-blue-400">$810.00</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Method B accounts for waste created by partial cuts along walls where offcuts may not be reusable. Ordering according to Method B prevents mid-job shortages.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Usage Instructions -->
+  <section aria-label="How to use the Tile Layout Calculator" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Set surface &amp; tile size</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Input width and length for your wall or floor, then pick standard 30×60, 60×60 cm or custom tiles.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Configure joints &amp; alignment</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Specify grout thickness (1.5–5 mm) and boundary gap, then compare Edge-aligned vs Centered layouts.</p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-start gap-3">
+      <span class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Order by full boxes</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Check total tiles and upward box rounding with recommended 10% wastage to ensure sufficient tiles for installation.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { calculateTileLayout, type TileAlignment } from '../../core/geometry/tileGeometry';
+
+  function initTileCalculator() {
+    const rootEl = document.getElementById('tile-layout-root') as HTMLElement | null;
+    if (!rootEl) return;
+    const root: HTMLElement = rootEl;
+
+    const UNIT_TO_MM: Record<string, number> = {
+      cm: 10,
+      m: 1000,
+      in: 25.4,
+      ft: 304.8
+    };
+
+    const state = {
+      sunit: 'm',
+      surfType: 'floor',
+      surfW: 4, // in state.sunit
+      surfL: 5, // in state.sunit
+      tileW: 60, // cm
+      tileL: 60, // cm
+      groutMm: 3,
+      gapMm: 10,
+      align: 'edge' as TileAlignment,
+      rotated90: false,
+      wastePct: 10,
+      tilesPerBox: 4,
+      currency: '$',
+      pricePerBox: 45,
+      highlightCuts: true,
+      showDims: true
+    };
+
+    function updateUnitLabels() {
+      root.querySelectorAll('.sunit-lbl').forEach(el => {
+        el.textContent = state.sunit;
+      });
+      const lblL = root.querySelector('#lbl-surf-l');
+      if (lblL) {
+        lblL.textContent = `${state.surfType === 'floor' ? 'Length' : 'Height'} (${state.sunit})`;
+      }
+    }
+
+    function renderSvg() {
+      const svg = root.querySelector('#tile-svg') as SVGSVGElement | null;
+      const errEl = root.querySelector('#tile-error-msg');
+      const surfAreaEl = root.querySelector('#panel-surf-area');
+      const quickSummary = root.querySelector('#vis-quick-summary');
+      const canvasTitle = root.querySelector('#canvas-title');
+      const resAreaTiles = root.querySelector('#res-area-tiles');
+      const resAreaBoxes = root.querySelector('#res-area-boxes');
+      const resAreaCost = root.querySelector('#res-area-cost');
+      const resConsTiles = root.querySelector('#res-cons-tiles');
+      const resConsBoxes = root.querySelector('#res-cons-boxes');
+      const resConsCost = root.querySelector('#res-cons-cost');
+
+      if (!svg || !errEl || !surfAreaEl || !quickSummary || !canvasTitle || !resAreaTiles || !resAreaBoxes || !resAreaCost || !resConsTiles || !resConsBoxes || !resConsCost) return;
+
+      const surfWMm = state.surfW * UNIT_TO_MM[state.sunit];
+      const surfLMm = state.surfL * UNIT_TO_MM[state.sunit];
+      const tileWMm = state.tileW * 10;
+      const tileLMm = state.tileL * 10;
+
+      const res = calculateTileLayout({
+        surfaceWidthMm: surfWMm,
+        surfaceLengthMm: surfLMm,
+        tileWidthMm: tileWMm,
+        tileLengthMm: tileLMm,
+        groutWidthMm: state.groutMm,
+        perimeterGapMm: state.gapMm,
+        alignment: state.align,
+        rotated90: state.rotated90,
+        wastagePercent: state.wastePct,
+        tilesPerBox: state.tilesPerBox,
+        pricePerBox: state.pricePerBox
+      });
+
+      surfAreaEl.textContent = `${res.surfaceAreaM2.toFixed(2)} m²`;
+
+      if (!res.isValid) {
+        errEl.textContent = res.validationError || 'Invalid tile or perimeter dimensions.';
+        errEl.classList.remove('hidden');
+        svg.innerHTML = `
+          <text x="400" y="190" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#EF4444">
+            ${res.validationError || 'Invalid dimensions'}
+          </text>
+        `;
+        return;
+      }
+
+      errEl.classList.add('hidden');
+
+      // Update text outputs
+      quickSummary.textContent = `Conservative: ${res.conservativeEstimateTiles} tiles (${res.boxesNeededConservative} boxes)`;
+      canvasTitle.textContent = `Straight Grid Layout (${res.totalPositions} positions: ${res.fullTilesCount} full, ${res.cutTilesCount} cut)`;
+
+      resAreaTiles.textContent = `${res.areaEstimateTiles} tiles`;
+      resAreaBoxes.textContent = `(${res.boxesNeededArea} boxes)`;
+      resAreaCost.textContent = `${state.currency}${res.totalCostArea.toFixed(2)}`;
+
+      resConsTiles.textContent = `${res.conservativeEstimateTiles} tiles`;
+      resConsBoxes.textContent = `(${res.boxesNeededConservative} boxes)`;
+      resConsCost.textContent = `${state.currency}${res.totalCostConservative.toFixed(2)}`;
+
+      // Render SVG
+      const svgW = 800;
+      const svgH = 380;
+      const pad = 40;
+
+      const scale = Math.min((svgW - 2 * pad) / surfWMm, (svgH - 2 * pad) / surfLMm);
+      const pixW = surfWMm * scale;
+      const pixH = surfLMm * scale;
+      const rx = (svgW - pixW) / 2;
+      const ry = (svgH - pixH) / 2;
+
+      let markup = `
+        <rect x="${rx}" y="${ry}" width="${pixW}" height="${pixH}" fill="#F8FAFC" stroke="#0F172A" stroke-width="2" rx="2"/>
+      `;
+
+      // Bounded SVG rendering: if positions > 800, render representative grid pattern to prevent DOM freezing
+      if (res.totalPositions > 800) {
+        markup += `
+          <rect x="${rx}" y="${ry}" width="${pixW}" height="${pixH}" fill="rgba(37, 99, 235, 0.12)" stroke="#2563EB" stroke-width="1.5"/>
+          <text x="${rx + pixW / 2}" y="${ry + pixH / 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Dense Layout (${res.totalPositions} Tiles)</text>
+          <text x="${rx + pixW / 2}" y="${ry + pixH / 2 + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#2563EB">${res.columnsCount} columns × ${res.rowsCount} rows</text>
+        `;
+      } else {
+        const gapPix = state.gapMm * scale;
+        const uRx = rx + gapPix;
+        const uRy = ry + gapPix;
+
+        res.xAxis.positions.forEach(col => {
+          const colX = uRx + col.startMm * scale;
+          const colW = col.sizeMm * scale;
+
+          res.yAxis.positions.forEach(row => {
+            const rowY = uRy + row.startMm * scale;
+            const rowH = row.sizeMm * scale;
+            const isCut = col.isCut || row.isCut;
+
+            const fill = isCut && state.highlightCuts ? 'rgba(217, 119, 6, 0.22)' : 'rgba(37, 99, 235, 0.12)';
+            const stroke = isCut && state.highlightCuts ? '#D97706' : '#2563EB';
+
+            markup += `
+              <rect x="${colX}" y="${rowY}" width="${colW}" height="${rowH}" fill="${fill}" stroke="${stroke}" stroke-width="0.8" rx="0.5"/>
+            `;
+          });
+        });
+      }
+
+      if (state.showDims) {
+        markup += `
+          <text x="${rx + pixW / 2}" y="${ry - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${state.surfW} ${state.sunit}</text>
+          <text x="${rx - 10}" y="${ry + pixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${state.surfL} ${state.sunit}</text>
+        `;
+      }
+
+      svg.innerHTML = markup;
+    }
+
+    // Event Listeners
+    root.querySelector('#surf-floor')?.addEventListener('click', () => {
+      state.surfType = 'floor';
+      root.querySelector('#surf-floor')?.classList.add('bg-blue-600', 'text-white');
+      root.querySelector('#surf-wall')?.classList.remove('bg-blue-600', 'text-white');
+      updateUnitLabels();
+      renderSvg();
+    });
+
+    root.querySelector('#surf-wall')?.addEventListener('click', () => {
+      state.surfType = 'wall';
+      root.querySelector('#surf-wall')?.classList.add('bg-blue-600', 'text-white');
+      root.querySelector('#surf-floor')?.classList.remove('bg-blue-600', 'text-white');
+      updateUnitLabels();
+      renderSvg();
+    });
+
+    root.querySelectorAll('.tile-sunit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const u = (btn as HTMLElement).dataset.sunit;
+        if (!u || u === state.sunit) return;
+        state.sunit = u;
+        root.querySelectorAll('.tile-sunit-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'font-semibold');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-blue-600', 'text-white', 'font-semibold');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        updateUnitLabels();
+        renderSvg();
+      });
+    });
+
+    root.querySelector('#in-surf-w')?.addEventListener('input', (e) => {
+      state.surfW = Math.max(0.1, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-surf-l')?.addEventListener('input', (e) => {
+      state.surfL = Math.max(0.1, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+
+    root.querySelector('#in-tile-preset')?.addEventListener('change', (e) => {
+      const val = (e.target as HTMLSelectElement).value;
+      if (val === 'custom') return;
+      const [w, l] = val.split('x').map(Number);
+      if (w && l) {
+        state.tileW = w;
+        state.tileL = l;
+        const wInp = root.querySelector('#in-tile-w') as HTMLInputElement | null;
+        const lInp = root.querySelector('#in-tile-l') as HTMLInputElement | null;
+        if (wInp) wInp.value = String(w);
+        if (lInp) lInp.value = String(l);
+        renderSvg();
+      }
+    });
+
+    root.querySelector('#btn-rot-tile')?.addEventListener('click', () => {
+      state.rotated90 = !state.rotated90;
+      renderSvg();
+    });
+
+    root.querySelector('#in-tile-w')?.addEventListener('input', (e) => {
+      state.tileW = Math.max(1, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-tile-l')?.addEventListener('input', (e) => {
+      state.tileL = Math.max(1, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-grout')?.addEventListener('input', (e) => {
+      state.groutMm = Math.max(0, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+    root.querySelector('#in-gap')?.addEventListener('input', (e) => {
+      state.gapMm = Math.max(0, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+
+    root.querySelector('#align-edge')?.addEventListener('click', () => {
+      state.align = 'edge';
+      root.querySelector('#align-edge')?.classList.add('bg-blue-600', 'text-white');
+      root.querySelector('#align-center')?.classList.remove('bg-blue-600', 'text-white');
+      renderSvg();
+    });
+    root.querySelector('#align-center')?.addEventListener('click', () => {
+      state.align = 'center';
+      root.querySelector('#align-center')?.classList.add('bg-blue-600', 'text-white');
+      root.querySelector('#align-edge')?.classList.remove('bg-blue-600', 'text-white');
+      renderSvg();
+    });
+
+    root.querySelector('#in-waste-pct')?.addEventListener('change', (e) => {
+      state.wastePct = parseFloat((e.target as HTMLSelectElement).value) || 10;
+      renderSvg();
+    });
+    root.querySelector('#in-tiles-per-box')?.addEventListener('input', (e) => {
+      state.tilesPerBox = Math.max(1, parseInt((e.target as HTMLInputElement).value) || 1);
+      renderSvg();
+    });
+    root.querySelector('#in-currency')?.addEventListener('change', (e) => {
+      state.currency = (e.target as HTMLSelectElement).value;
+      renderSvg();
+    });
+    root.querySelector('#in-price-per-box')?.addEventListener('input', (e) => {
+      state.pricePerBox = Math.max(0, parseFloat((e.target as HTMLInputElement).value) || 0);
+      renderSvg();
+    });
+
+    // Checkboxes
+    root.querySelector('#chk-highlight-cuts')?.addEventListener('change', (e) => {
+      state.highlightCuts = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+    root.querySelector('#chk-dims')?.addEventListener('change', (e) => {
+      state.showDims = (e.target as HTMLInputElement).checked;
+      renderSvg();
+    });
+
+    // Fullscreen Handling
+    const fsBtn = root.querySelector('#tile-btn-fullscreen');
+    const stage = root.querySelector('#tile-workspace-stage') as HTMLElement | null;
+
+    function updateFsBtn() {
+      const isFs = !!document.fullscreenElement;
+      const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+      const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+      const text = fsBtn?.querySelector('.fs-btn-text');
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      if (text) text.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      renderSvg();
+    }
+
+    fsBtn?.addEventListener('click', () => {
+      if (!stage) return;
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsBtn();
+    });
+
+    // Reset
+    root.querySelector('#btn-reset-tile')?.addEventListener('click', () => {
+      state.sunit = 'm';
+      state.surfType = 'floor';
+      state.surfW = 4;
+      state.surfL = 5;
+      state.tileW = 60;
+      state.tileL = 60;
+      state.groutMm = 3;
+      state.gapMm = 10;
+      state.align = 'edge';
+      state.rotated90 = false;
+      state.wastePct = 10;
+      state.tilesPerBox = 4;
+      state.pricePerBox = 45;
+      state.highlightCuts = true;
+      state.showDims = true;
+
+      const wInp = root.querySelector('#in-tile-w') as HTMLInputElement | null;
+      const lInp = root.querySelector('#in-tile-l') as HTMLInputElement | null;
+      const gInp = root.querySelector('#in-grout') as HTMLInputElement | null;
+      const pInp = root.querySelector('#in-gap') as HTMLInputElement | null;
+      const swInp = root.querySelector('#in-surf-w') as HTMLInputElement | null;
+      const slInp = root.querySelector('#in-surf-l') as HTMLInputElement | null;
+      if (wInp) wInp.value = '60';
+      if (lInp) lInp.value = '60';
+      if (gInp) gInp.value = '3';
+      if (pInp) pInp.value = '10';
+      if (swInp) swInp.value = '4';
+      if (slInp) slInp.value = '5';
+
+      updateUnitLabels();
+      renderSvg();
+    });
+
+    // Init
+    updateUnitLabels();
+    renderSvg();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTileCalculator);
+  } else {
+    initTileCalculator();
+  }
+  document.addEventListener('astro:page-load', initTileCalculator);
+</script>
+
+<style is:global>
+  #tile-workspace-stage:fullscreen {
+    background-color: #ffffff !important;
+    padding: 1.5rem !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+  .dark #tile-workspace-stage:fullscreen {
+    background-color: #0f172a !important;
+  }
+  :fullscreen #tile-workspace-stage svg:not(#tile-svg) {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+  }
+  #tile-workspace-stage:fullscreen #vis-canvas-container {
+    height: calc(100vh - 240px) !important;
+    min-height: 480px !important;
+  }
+</style>

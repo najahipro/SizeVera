@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Screen Calibration Guide — SizeVera"
+  description="A practical guide to calibrating browser measurement tools with a bank card or physical ruler."
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <nav class="text-xs text-slate-500 dark:text-slate-400 mb-6" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-blue-600">Home</a> / <span class="text-slate-900 dark:text-white">Screen Calibration Guide</span>
+    </nav>
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-4">Screen Calibration Guide</h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-8">Use a physical reference and a consistent browser state to estimate CSS pixels per inch for on-screen 1:1 measurements.</p>
+
+    <div class="space-y-8 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Why calibration is necessary</h2>
+        <p>Displays have different physical pixel densities. A browser cannot reliably infer the physical distance represented by a CSS pixel from device specifications alone. The default estimate is useful for layout, but it is not a verified physical scale.</p>
+        <p>Calibrate at normal browser zoom, with the window on the same display and the operating-system display scale unchanged. Recalibrate after moving between monitors or changing zoom or display scaling.</p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calibrate with a standard bank card</h2>
+        <ol class="list-decimal list-inside space-y-2">
+          <li>Open <a href="/tools/online-ruler" class="font-semibold underline">Online Ruler</a> and choose Calibrate.</li>
+          <li>Select Bank Card and open it at 100% browser zoom.</li>
+          <li>Hold a standard ID-1 card against the screen and adjust the candidate width until the outline matches the physical card.</li>
+          <li>Save Calibration to apply and persist the resulting CSS pixel density.</li>
+        </ol>
+        <p>The verified reference size is 85.60 × 53.98 mm. This method is supported only in the Online Ruler calibration dialog.</p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Calibrate with a physical ruler</h2>
+        <ol class="list-decimal list-inside space-y-2">
+          <li>Open the Online Ruler calibration dialog and select Physical Ruler.</li>
+          <li>Place a physical ruler against the visible 100 mm reference line.</li>
+          <li>Adjust the slider until the on-screen line spans exactly 100 mm.</li>
+          <li>Save Calibration. Cancel or close the dialog to discard temporary changes.</li>
+        </ol>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">PPI, CSS pixel density, and DPI</h2>
+        <ul class="list-disc list-inside space-y-2">
+          <li><strong>Hardware PPI</strong> is the physical density of the display panel.</li>
+          <li><strong>CSS pixel density</strong> is the browser's logical scale used by SizeVera. It is the displayed CSS pixels per inch converted to CSS pixels per millimeter.</li>
+          <li><strong>DPI</strong> is commonly used for printing and image resolution, and should not be substituted for calibrated on-screen CSS density.</li>
+          <li><strong>devicePixelRatio</strong> describes raster scaling on a device and does not establish the physical scale of a CSS inch.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Browser zoom and display scaling</h2>
+        <p>Browser zoom changes the rendering relationship on the page. Operating-system display scaling can also change logical pixels. Set both to their intended values, then calibrate and keep them unchanged while measuring.</p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Actual size and proportional visualizations</h2>
+        <p><strong>Actual size</strong> means a feature uses a calibrated CSS scale. Use <a href="/tools/actual-size-visualizer" class="font-semibold underline">Actual Size Visualizer</a> or <a href="/tools/online-ruler" class="font-semibold underline">Online Ruler</a> only after calibration.</p>
+        <p>Most comparison diagrams are proportional visualizations. They preserve relative dimensions but may be fitted into the available viewport and are not intended for physical measurement.</p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">When recalibration is necessary</h2>
+        <p>Recalibrate after changing monitor, display resolution, operating-system scaling, browser zoom, browser window position across screens, or after a display reset. Browser refresh preserves a saved calibration, but it does not verify that the display environment remains unchanged.</p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Accuracy and limitations</h2>
+        <p>Calibration improves everyday reference measurements but cannot eliminate errors caused by poor alignment, panel curvature, reflections, browser zoom, scaling, or an approximate physical reference. SizeVera does not claim laboratory-certified or guaranteed physical accuracy.</p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Verified references and sources</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-200 dark:border-slate-800 rounded-lg">
+            <thead class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800"><tr><th class="p-3">Reference</th><th class="p-3">Verified dimension</th><th class="p-3">Source</th></tr></thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tr><td class="p-3 font-medium">Bank / ID card</td><td class="p-3">85.60 × 53.98 mm</td><td class="p-3"><a class="underline" href="https://www.iso.org/standard/70480.html">ISO/IEC 7810 ID-1</a></td></tr>
+              <tr><td class="p-3 font-medium">Physical ruler length</td><td class="p-3">100.00 mm</td><td class="p-3">Direct 100 mm physical reference</td></tr>
+              <tr><td class="p-3 font-medium">Inch conversion</td><td class="p-3">1 inch = 25.4 mm</td><td class="p-3"><a class="underline" href="https://www.nist.gov/pml/special-publication-330">NIST SI reference</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Continue measuring</h2>
+        <div class="flex flex-wrap gap-3">
+          <a href="/tools/online-ruler" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold hover:border-[#394638]">Online Ruler</a>
+          <a href="/tools/actual-size-visualizer" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold hover:border-[#394638]">Actual Size Visualizer</a>
+          <a href="/tools/ring-sizer" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold hover:border-[#394638]">Ring Sizer</a>
+          <a href="/editorial-policy" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold hover:border-[#394638]">Methodology & Accuracy Policy</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

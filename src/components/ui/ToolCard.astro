@@ -1,0 +1,40 @@
+---
+import ToolIllustration from './ToolIllustration.astro';
+import type { ToolItem } from '../../data/tools';
+
+interface Props {
+  tool: ToolItem;
+}
+
+const { tool } = Astro.props;
+---
+
+<div
+  class="tool-card group relative h-full min-h-[220px] sm:min-h-[244px] flex flex-col justify-start rounded-2xl bg-white dark:bg-[#252E25] border border-[#DDD8CD] dark:border-[#414D40] p-5 sm:p-6 lg:p-7 transition-colors duration-200 hover:border-[#394638]/60 dark:hover:border-[#D5A84B]/50 hover:shadow-sm"
+  data-category={tool.category}
+  data-name={tool.name.toLowerCase()}
+  data-description={tool.tagline.toLowerCase()}
+  data-keywords={tool.keywords.join(' ').toLowerCase()}
+>
+  <!-- Custom 64px Tool SVG Icon -->
+  <div class="mb-4 sm:mb-5">
+    <ToolIllustration
+      toolId={tool.id}
+      iconName={tool.iconName}
+      category={tool.category}
+      className="w-14 h-14 sm:w-16 sm:h-16"
+    />
+  </div>
+
+  <!-- Tool Title -->
+  <h3 class="text-lg sm:text-[20px] xl:text-[21px] font-semibold text-[#20251F] dark:text-[#F2EBDD] group-hover:text-[#394638] dark:group-hover:text-[#D5A84B] transition-colors tracking-tight leading-snug">
+    <a href={tool.path} class="after:absolute after:inset-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-2xl">
+      {tool.name}
+    </a>
+  </h3>
+
+  <!-- Concise, fully-visible description without truncation -->
+  <p class="mt-2.5 text-sm sm:text-[15px] text-slate-500 dark:text-slate-400 leading-[1.45] font-normal">
+    {tool.tagline}
+  </p>
+</div>

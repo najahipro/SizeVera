@@ -1,0 +1,872 @@
+---
+// SizeVera — Online Protractor Tool Component
+// Faithfully reproducing sizevera_online_protractor.html
+---
+
+<div id="online-protractor-root" class="w-full space-y-6">
+
+  <!-- UNIFIED WORKSPACE (ONE CONNECTED CONTAINER) -->
+  <section aria-label="Online Protractor Workspace" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs">
+
+    <!-- LEFT CONTROL PANEL (312px WIDE ON DESKTOP) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[312px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col gap-4 sm:gap-5">
+
+      <!-- 1. PROTRACTOR MODE -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Protractor Mode</span>
+        <div class="grid grid-cols-2 gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-lg border border-slate-200 dark:border-slate-700" role="radiogroup" aria-label="Protractor mode">
+          <button type="button" data-mode="180" aria-pressed="true" class="mode-btn py-1 px-2.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors">180° Semicircle</button>
+          <button type="button" data-mode="360" aria-pressed="false" class="mode-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">360° Full Circle</button>
+        </div>
+      </div>
+
+      <!-- 2. MEASUREMENT DIRECTION -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Measurement Direction</span>
+        <div class="grid grid-cols-2 gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-lg border border-slate-200 dark:border-slate-700" role="radiogroup" aria-label="Measurement direction">
+          <button type="button" data-dir="ccw" aria-pressed="true" class="dir-btn py-1 px-2.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60 text-xs font-semibold shadow-xs transition-colors">Counterclockwise</button>
+          <button type="button" data-dir="cw" aria-pressed="false" class="dir-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 border border-transparent hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors">Clockwise</button>
+        </div>
+      </div>
+
+      <!-- 3. EXACT ANGLE NUMERIC INPUT + ADJUSTMENT -->
+      <div class="flex flex-col gap-1.5">
+        <label for="input-angle" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Exact Angle (°)</label>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-angle-minus" type="button" aria-label="Decrease angle" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-base text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors shadow-2xs">−</button>
+          <input
+            id="input-angle"
+            type="number"
+            step="0.5"
+            min="0"
+            max="360"
+            value="45.0"
+            class="flex-1 min-w-0 h-9 px-3 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-center text-slate-900 dark:text-white font-mono text-sm tabular-nums focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
+          >
+          <button id="btn-angle-plus" type="button" aria-label="Increase angle" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-base text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors shadow-2xs">+</button>
+        </div>
+      </div>
+
+      <!-- 4. COMMON ANGLE PRESETS -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Angle Presets</span>
+        <div class="grid grid-cols-3 gap-1">
+          <button type="button" data-angle="30" class="angle-preset py-1 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">30°</button>
+          <button type="button" data-angle="45" class="angle-preset py-1 px-2 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold transition-colors">45°</button>
+          <button type="button" data-angle="60" class="angle-preset py-1 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">60°</button>
+          <button type="button" data-angle="90" class="angle-preset py-1 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">90°</button>
+          <button type="button" data-angle="120" class="angle-preset py-1 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">120°</button>
+          <button type="button" data-angle="180" class="angle-preset py-1 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors">180°</button>
+        </div>
+      </div>
+
+      <!-- 5. ANGLE SNAPPING -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Angle Snapping</span>
+        <div class="grid grid-cols-4 gap-1 bg-slate-50 dark:bg-slate-800/60 p-1 rounded-lg border border-slate-200 dark:border-slate-700" role="radiogroup" aria-label="Angle snapping">
+          <button type="button" data-snap="0" aria-pressed="true" class="snap-btn py-1 rounded-md bg-blue-600 text-white text-xs font-semibold">Off</button>
+          <button type="button" data-snap="1" aria-pressed="false" class="snap-btn py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-mono text-xs">1°</button>
+          <button type="button" data-snap="5" aria-pressed="false" class="snap-btn py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-mono text-xs">5°</button>
+          <button type="button" data-snap="15" aria-pressed="false" class="snap-btn py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-mono text-xs">15°</button>
+        </div>
+      </div>
+
+      <!-- 6. SIZE & ROTATION SLIDERS -->
+      <div class="flex flex-col gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <label class="flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Protractor Size</span>
+            <span id="size-readout" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">100%</span>
+          </div>
+          <input id="slider-size" type="range" min="65" max="125" value="100" class="w-full accent-blue-600 cursor-pointer">
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Protractor Rotation</span>
+            <span id="rot-readout" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">0°</span>
+          </div>
+          <input id="slider-rot" type="range" min="-180" max="180" value="0" class="w-full accent-blue-600 cursor-pointer">
+        </label>
+      </div>
+
+      <!-- 7. LOCAL IMAGE UPLOAD -->
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <input id="file-upload" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
+        <button
+          id="btn-upload"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white text-xs font-semibold transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <span>Upload Image</span>
+        </button>
+
+        <div id="image-controls" class="hidden flex-col gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+          <label class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-600 dark:text-slate-400">Image Opacity</span>
+              <span id="opacity-readout" class="font-mono text-xs text-slate-900 dark:text-white tabular-nums">85%</span>
+            </div>
+            <input id="slider-opacity" type="range" min="15" max="100" value="85" class="w-full accent-blue-600 cursor-pointer">
+          </label>
+          <button
+            id="btn-remove-image"
+            type="button"
+            class="w-full py-1 px-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-medium transition-colors"
+          >
+            Remove Image
+          </button>
+        </div>
+      </div>
+
+      <!-- 8. RESET PROTRACTOR BUTTON -->
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors shadow-2xs"
+        >
+          <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          <span>Reset Protractor</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT VISUALIZATION CANVAS -->
+    <div id="protractor-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- TOOLBAR -->
+      <div class="protractor-toolbar px-4 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900 text-xs shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="3" width="7" height="7" stroke-width="2"></rect>
+              <rect x="14" y="3" width="7" height="7" stroke-width="2"></rect>
+              <rect x="14" y="14" width="7" height="7" stroke-width="2"></rect>
+              <rect x="3" y="14" width="7" height="7" stroke-width="2"></rect>
+            </svg>
+            <span>Grid</span>
+          </button>
+
+          <button id="toggle-guides" type="button" aria-pressed="false" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            <span>Guides</span>
+          </button>
+
+          <button id="btn-appearance" type="button" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <span>Appearance</span>
+          </button>
+
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="3" stroke-width="2"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v4m0 12v4M2 12h4m12 0h4"></path>
+            </svg>
+            <span>Center</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-fullscreen"
+            type="button"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen workspace"
+            class="h-8 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors shadow-2xs text-xs font-medium shrink-0 whitespace-nowrap"
+          >
+            <svg class="w-4 h-4 fullscreen-enter-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            <span id="btn-fullscreen-label" class="hidden">Exit Fullscreen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SPATIOUS ENGINEERING CANVAS WITH SVG PROTRACTOR -->
+      <div
+        id="canvas-stage"
+        class="relative flex-1 min-h-[320px] sm:min-h-[420px] lg:min-h-[540px] bg-slate-50/50 dark:bg-[#070B14] canvas-grid-bg overflow-hidden flex items-center justify-center p-3 sm:p-6"
+      >
+        <!-- Local Photo Layer -->
+        <img id="uploaded-photo" alt="Uploaded reference for angle measurement" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none select-none z-0" />
+
+        <svg
+          id="protractor-svg"
+          class="relative z-10 w-full h-full max-w-[840px] max-h-[500px] overflow-visible select-none"
+          viewBox="0 0 800 480"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Interactive digital protractor measuring 45.0 degrees"
+        >
+          <g id="protractor-root"></g>
+        </svg>
+      </div>
+
+      <!-- COMPACT HORIZONTAL MEASUREMENT RESULTS BAR -->
+      <div id="protractor-results-bar" class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-4 text-xs shrink-0">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Angle:</span>
+            <span id="res-angle" class="font-mono text-sm text-blue-600 dark:text-blue-400 font-bold tabular-nums">45.0°</span>
+          </div>
+
+          <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Inner angle:</span>
+            <span id="res-inner" class="font-mono text-sm text-slate-900 dark:text-white font-semibold tabular-nums">45.0°</span>
+          </div>
+
+          <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+          <div class="flex items-center gap-1.5">
+            <span id="res-supp-label" class="text-slate-500 dark:text-slate-400">Supplementary angle:</span>
+            <span id="res-supp" class="font-mono text-sm text-slate-900 dark:text-white font-semibold tabular-nums">135.0°</span>
+          </div>
+
+          <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Radians:</span>
+            <span id="res-rad" class="font-mono text-sm text-slate-900 dark:text-white font-semibold tabular-nums">0.7854 rad</span>
+          </div>
+
+          <span class="h-3.5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 dark:text-slate-400">Classification:</span>
+            <span id="res-class" class="font-semibold text-slate-900 dark:text-white">Acute</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- 3 COMPACT USAGE INSTRUCTION CARDS + PRIVACY/ACCURACY NOTE -->
+  <section aria-label="How to use Online Protractor" class="flex flex-col gap-3">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">1</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Position the protractor.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Drag the center vertex over any corner or upload a local photo to measure directly.</p>
+        </div>
+      </article>
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">2</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Align the measurement arms.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Adjust the slate baseline and blue measurement arm, or enter an exact degree value.</p>
+        </div>
+      </article>
+
+      <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 flex items-start gap-3 shadow-2xs">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0 border border-blue-100 dark:border-blue-900/40">3</span>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Read the angle.</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">View exact degrees, supplementary or reflex angles, radians, and angle classification.</p>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="text-center text-xs text-slate-500 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
+      Privacy &amp; accuracy note: Uploaded photographs remain strictly inside your browser and are never sent to a server. Perspective distortion in angled photos may affect photo-based measurements.
+    </p>
+  </section>
+
+</div>
+
+<script>
+  import {
+    normalizeAngle,
+    calculateSweepAngle,
+    applyAngleSnapping,
+    polarToSvg,
+    svgToAngle,
+    getProtractorStats,
+    validateImageFile,
+    type ProtractorMode,
+    type MeasurementDirection
+  } from '../../core/geometry/protractorEngine';
+
+  function initProtractor() {
+    const root = document.getElementById('online-protractor-root');
+    if (!root) return;
+
+    let mode: ProtractorMode = '180';
+    let dir: MeasurementDirection = 'ccw';
+    let angle = 45.0;
+    let baseAngle = 0.0;
+    let snap = 0;
+    let sizePct = 100;
+    let rotation = 0;
+    let cx = 400;
+    let cy = 340;
+    let showGrid = true;
+    let showGuides = false;
+    let highContrast = false;
+    let objectUrl: string | null = null;
+
+    const elSvg = document.getElementById('protractor-svg') as SVGSVGElement | null;
+    const elProtRoot = document.getElementById('protractor-root') as SVGGElement | null;
+    const elStage = document.getElementById('canvas-stage') as HTMLElement | null;
+    const elInputAngle = document.getElementById('input-angle') as HTMLInputElement | null;
+    const elSliderSize = document.getElementById('slider-size') as HTMLInputElement | null;
+    const elSliderRot = document.getElementById('slider-rot') as HTMLInputElement | null;
+    const elSizeReadout = document.getElementById('size-readout') as HTMLElement | null;
+    const elRotReadout = document.getElementById('rot-readout') as HTMLElement | null;
+    const elResAngle = document.getElementById('res-angle') as HTMLElement | null;
+    const elResInner = document.getElementById('res-inner') as HTMLElement | null;
+    const elResSuppLabel = document.getElementById('res-supp-label') as HTMLElement | null;
+    const elResSupp = document.getElementById('res-supp') as HTMLElement | null;
+    const elResRad = document.getElementById('res-rad') as HTMLElement | null;
+    const elResClass = document.getElementById('res-class') as HTMLElement | null;
+    const elPhoto = document.getElementById('uploaded-photo') as HTMLImageElement | null;
+    const elFileInput = document.getElementById('file-upload') as HTMLInputElement | null;
+    const elImgControls = document.getElementById('image-controls') as HTMLElement | null;
+    const elSliderOpacity = document.getElementById('slider-opacity') as HTMLInputElement | null;
+    const elOpacityReadout = document.getElementById('opacity-readout') as HTMLElement | null;
+
+    if (!elSvg || !elProtRoot || !elStage || !elInputAngle) return;
+
+    function renderProtractor() {
+      if (!elProtRoot) return;
+
+      const is360 = mode === '360';
+      const actualCy = is360 ? 240 : cy;
+      const R = (is360 ? 185 : 245) * (sizePct / 100);
+
+      const bodyFill = highContrast ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.94)';
+      const ringStroke = highContrast ? '#0F172A' : '#CBD5E1';
+      const tickColor = highContrast ? '#0F172A' : '#64748B';
+      const majorTickColor = '#0F172A';
+
+      let html = '';
+
+      // Protractor Body
+      if (is360) {
+        html += `<circle cx="${cx}" cy="${actualCy}" r="${R}" fill="${bodyFill}" stroke="${ringStroke}" stroke-width="1.5" />`;
+        html += `<circle cx="${cx}" cy="${actualCy}" r="${R * 0.72}" fill="none" stroke="#E2E8F0" class="dark:stroke-slate-700" stroke-width="1" />`;
+      } else {
+        const pLeft = polarToSvg(cx, actualCy, R, 180 + rotation);
+        const pRight = polarToSvg(cx, actualCy, R, 0 + rotation);
+        // Semi-circular arc in SVG
+        html += `<path d="M ${pLeft.x} ${pLeft.y} A ${R} ${R} 0 0 1 ${pRight.x} ${pRight.y} Z" fill="${bodyFill}" stroke="${ringStroke}" stroke-width="1.5" />`;
+        const rInner = R * 0.72;
+        const pInL = polarToSvg(cx, actualCy, rInner, 180 + rotation);
+        const pInR = polarToSvg(cx, actualCy, rInner, 0 + rotation);
+        html += `<path d="M ${pInL.x} ${pInL.y} A ${rInner} ${rInner} 0 0 1 ${pInR.x} ${pInR.y}" fill="none" stroke="#E2E8F0" class="dark:stroke-slate-700" stroke-width="1" />`;
+      }
+
+      // Dial Degree Graduations
+      const maxDeg = is360 ? 359 : 180;
+      for (let d = 0; d <= maxDeg; d++) {
+        const isMajor = d % 10 === 0;
+        const isMed = d % 5 === 0 && !isMajor;
+        const tickLen = isMajor ? 14 : (isMed ? 9 : 5);
+        const worldDeg = (dir === 'ccw' ? d : (is360 ? 360 - d : 180 - d)) + rotation;
+
+        const pOut = polarToSvg(cx, actualCy, R, worldDeg);
+        const pIn = polarToSvg(cx, actualCy, R - tickLen, worldDeg);
+        html += `<line x1="${pOut.x}" y1="${pOut.y}" x2="${pIn.x}" y2="${pIn.y}" stroke="${isMajor ? majorTickColor : tickColor}" stroke-width="${isMajor ? 1.4 : (isMed ? 1.1 : 0.75)}" />`;
+
+        if (isMajor && !(is360 && d === 360)) {
+          const pLbl = polarToSvg(cx, actualCy, R - 26, worldDeg);
+          html += `<text x="${pLbl.x}" y="${pLbl.y + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500" fill="#0F172A">${d}°</text>`;
+        }
+      }
+
+      // Measurement Arms & World Ray Positions
+      const baseWorld = (dir === 'ccw' ? baseAngle : (is360 ? 360 - baseAngle : 180 - baseAngle)) + rotation;
+      const sweepSigned = dir === 'ccw' ? angle : -angle;
+      const measWorld = baseWorld + sweepSigned;
+
+      const armLen = R + 24;
+      const pBase = polarToSvg(cx, actualCy, armLen, baseWorld);
+      const pMeas = polarToSvg(cx, actualCy, armLen, measWorld);
+
+      // Shaded Angle Sector
+      if (angle > 0 && angle < 360) {
+        const secR = R * 0.56;
+        const s1 = polarToSvg(cx, actualCy, secR, baseWorld);
+        const s2 = polarToSvg(cx, actualCy, secR, measWorld);
+        const largeArc = angle > 180 ? 1 : 0;
+        const sweepFlag = dir === 'ccw' ? 0 : 1;
+        html += `<path d="M ${cx} ${actualCy} L ${s1.x} ${s1.y} A ${secR} ${secR} 0 ${largeArc} ${sweepFlag} ${s2.x} ${s2.y} Z" fill="rgba(37, 99, 235, 0.12)" stroke="rgba(37, 99, 235, 0.4)" stroke-width="1.2" />`;
+      }
+
+      // Optional Extended Guide Lines
+      if (showGuides) {
+        const gBase = polarToSvg(cx, actualCy, armLen + 140, baseWorld);
+        const gMeas = polarToSvg(cx, actualCy, armLen + 140, measWorld);
+        html += `<line x1="${cx}" y1="${actualCy}" x2="${gBase.x}" y2="${gBase.y}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 4" />`;
+        html += `<line x1="${cx}" y1="${actualCy}" x2="${gMeas.x}" y2="${gMeas.y}" stroke="#2563EB" stroke-width="1" stroke-dasharray="4 4" opacity="0.65" />`;
+      }
+
+      // Baseline Arm (Neutral Slate)
+      html += `<line x1="${cx}" y1="${actualCy}" x2="${pBase.x}" y2="${pBase.y}" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" />`;
+      html += `<circle cx="${pBase.x}" cy="${pBase.y}" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="2" class="cursor-grab hover:stroke-slate-900 transition-colors" data-handle="base" role="button" aria-label="Drag baseline arm" />`;
+
+      // Measurement Arm (Royal Blue)
+      html += `<line x1="${cx}" y1="${actualCy}" x2="${pMeas.x}" y2="${pMeas.y}" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" />`;
+      html += `<circle cx="${pMeas.x}" cy="${pMeas.y}" r="7" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" class="cursor-grab hover:scale-110 transition-transform" data-handle="meas" role="button" aria-label="Drag measurement arm" />`;
+
+      // Readout Badge along the Bisector
+      const midWorld = baseWorld + sweepSigned / 2;
+      const pRead = polarToSvg(cx, actualCy, R * 0.44, midWorld);
+      html += `
+        <rect x="${pRead.x - 28}" y="${pRead.y - 11}" width="56" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#BFDBFE" stroke-width="1" />
+        <text x="${pRead.x}" y="${pRead.y + 4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2563EB">${angle.toFixed(1)}°</text>
+      `;
+
+      // Movable Center Point Vertex Handle
+      html += `<circle cx="${cx}" cy="${actualCy}" r="6" fill="#0F172A" stroke="#FFFFFF" stroke-width="2" class="cursor-move hover:scale-110 transition-transform" data-handle="center" role="button" aria-label="Drag protractor center vertex" />`;
+
+      elProtRoot.innerHTML = html;
+      updateStats();
+    }
+
+    function updateStats() {
+      const stats = getProtractorStats(angle, mode);
+      if (elResAngle) elResAngle.textContent = `${stats.angle.toFixed(1)}°`;
+      if (elResInner) elResInner.textContent = `${stats.innerAngle.toFixed(1)}°`;
+
+      if (elResSuppLabel && elResSupp) {
+        if (mode === '360' && stats.isReflex) {
+          elResSuppLabel.textContent = 'Reflex angle:';
+          elResSupp.textContent = `${stats.angle.toFixed(1)}°`;
+        } else {
+          elResSuppLabel.textContent = 'Supplementary angle:';
+          elResSupp.textContent = `${stats.supplementaryAngle.toFixed(1)}°`;
+        }
+      }
+
+      if (elResRad) elResRad.textContent = `${stats.radians.toFixed(4)} rad`;
+      if (elResClass) elResClass.textContent = stats.classification;
+    }
+
+    function setAngle(val: number) {
+      const max = mode === '180' ? 180 : 360;
+      let clamped = Math.max(0, Math.min(max, val));
+      if (snap > 0) {
+        clamped = applyAngleSnapping(clamped, snap);
+        clamped = Math.max(0, Math.min(max, clamped));
+      }
+      angle = Math.round(clamped * 10) / 10;
+      if (elInputAngle) elInputAngle.value = angle.toFixed(1);
+
+      root?.querySelectorAll('.angle-preset').forEach(btn => {
+        const active = Number((btn as HTMLElement).dataset.angle) === angle;
+        btn.className = active
+          ? 'angle-preset py-1 px-2 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold transition-colors'
+          : 'angle-preset py-1 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors';
+      });
+
+      renderProtractor();
+    }
+
+    // Pointer Drag Interaction on SVG Handles
+    let draggingHandle: string | null = null;
+
+    elSvg.addEventListener('pointerdown', e => {
+      const target = e.target as HTMLElement | null;
+      const handle = target?.dataset?.handle;
+      if (handle) {
+        draggingHandle = handle;
+        elSvg.setPointerCapture(e.pointerId);
+      }
+    });
+
+    elSvg.addEventListener('pointermove', e => {
+      if (!draggingHandle) return;
+
+      const pt = elSvg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const svgPt = pt.matrixTransform(elSvg.getScreenCTM()?.inverse());
+      const is360 = mode === '360';
+      const actualCy = is360 ? 240 : cy;
+
+      if (draggingHandle === 'center') {
+        cx = Math.max(120, Math.min(680, svgPt.x));
+        if (!is360) {
+          cy = Math.max(180, Math.min(420, svgPt.y));
+        }
+        renderProtractor();
+      } else if (draggingHandle === 'meas') {
+        const rawDeg = svgToAngle(cx, actualCy, svgPt.x, svgPt.y);
+        const corrected = normalizeAngle(rawDeg - rotation);
+        const sweep = calculateSweepAngle(baseAngle, corrected, dir, mode);
+        setAngle(sweep);
+      } else if (draggingHandle === 'base') {
+        const rawDeg = svgToAngle(cx, actualCy, svgPt.x, svgPt.y);
+        baseAngle = Math.round(normalizeAngle(rawDeg - rotation) * 10) / 10;
+        renderProtractor();
+      }
+    });
+
+    const releasePointer = (e: PointerEvent) => {
+      if (draggingHandle) {
+        if (elSvg.hasPointerCapture(e.pointerId)) {
+          elSvg.releasePointerCapture(e.pointerId);
+        }
+        draggingHandle = null;
+      }
+    };
+    elSvg.addEventListener('pointerup', releasePointer);
+    elSvg.addEventListener('pointercancel', releasePointer);
+
+    // Mode Selector
+    root.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = (btn as HTMLElement).dataset.mode as ProtractorMode;
+        if (!m) return;
+        mode = m;
+        root.querySelectorAll('.mode-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.mode === mode;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'mode-btn py-1 px-2.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors'
+            : 'mode-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
+        });
+        if (mode === '180' && angle > 180) {
+          setAngle(180);
+        } else {
+          renderProtractor();
+        }
+      });
+    });
+
+    // Direction Selector
+    root.querySelectorAll('.dir-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = (btn as HTMLElement).dataset.dir as MeasurementDirection;
+        if (!d) return;
+        dir = d;
+        root.querySelectorAll('.dir-btn').forEach(b => {
+          const active = (b as HTMLElement).dataset.dir === dir;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'dir-btn py-1 px-2.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60 text-xs font-semibold shadow-xs transition-colors'
+            : 'dir-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 border border-transparent hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
+        });
+        renderProtractor();
+      });
+    });
+
+    // Exact Angle Input & Adjustment
+    elInputAngle.addEventListener('input', () => {
+      const val = parseFloat(elInputAngle.value);
+      if (Number.isFinite(val)) {
+        setAngle(val);
+      }
+    });
+
+    const btnMinus = document.getElementById('btn-angle-minus');
+    if (btnMinus) {
+      btnMinus.addEventListener('click', () => {
+        setAngle(angle - (snap > 0 ? snap : 1));
+      });
+    }
+
+    const btnPlus = document.getElementById('btn-angle-plus');
+    if (btnPlus) {
+      btnPlus.addEventListener('click', () => {
+        setAngle(angle + (snap > 0 ? snap : 1));
+      });
+    }
+
+    // Presets
+    root.querySelectorAll('.angle-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const a = Number((btn as HTMLElement).dataset.angle);
+        if (Number.isFinite(a)) {
+          setAngle(a);
+        }
+      });
+    });
+
+    // Snapping
+    root.querySelectorAll('.snap-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        snap = Number((btn as HTMLElement).dataset.snap);
+        root.querySelectorAll('.snap-btn').forEach(b => {
+          const active = Number((b as HTMLElement).dataset.snap) === snap;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'snap-btn py-1 rounded-md bg-blue-600 text-white text-xs font-semibold'
+            : 'snap-btn py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-mono text-xs';
+        });
+        if (snap > 0) {
+          setAngle(angle);
+        }
+      });
+    });
+
+    // Size & Rotation Sliders
+    if (elSliderSize && elSizeReadout) {
+      elSliderSize.addEventListener('input', () => {
+        sizePct = Number(elSliderSize.value);
+        elSizeReadout.textContent = `${sizePct}%`;
+        renderProtractor();
+      });
+    }
+
+    if (elSliderRot && elRotReadout) {
+      elSliderRot.addEventListener('input', () => {
+        rotation = Number(elSliderRot.value);
+        elRotReadout.textContent = `${rotation}°`;
+        renderProtractor();
+      });
+    }
+
+    // Local Image Upload (Safe browser-only processing, no network calls)
+    const btnUpload = document.getElementById('btn-upload');
+    if (btnUpload && elFileInput) {
+      btnUpload.addEventListener('click', () => elFileInput.click());
+    }
+
+    if (elFileInput && elPhoto && elImgControls && elSliderOpacity && elOpacityReadout) {
+      elFileInput.addEventListener('change', e => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+
+        const validation = validateImageFile(file);
+        if (!validation.valid) {
+          alert(validation.error || 'Invalid image file.');
+          return;
+        }
+
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+        }
+
+        objectUrl = URL.createObjectURL(file);
+        elPhoto.src = objectUrl;
+        elPhoto.classList.remove('hidden');
+        elPhoto.style.opacity = String(Number(elSliderOpacity.value) / 100);
+        elImgControls.classList.remove('hidden');
+        elImgControls.classList.add('flex');
+      });
+
+      elSliderOpacity.addEventListener('input', () => {
+        const pct = Number(elSliderOpacity.value);
+        elOpacityReadout.textContent = `${pct}%`;
+        elPhoto.style.opacity = String(pct / 100);
+      });
+
+      const btnRemoveImg = document.getElementById('btn-remove-image');
+      if (btnRemoveImg) {
+        btnRemoveImg.addEventListener('click', () => {
+          if (objectUrl) {
+            URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+          }
+          elPhoto.src = '';
+          elPhoto.classList.add('hidden');
+          elImgControls.classList.add('hidden');
+          elImgControls.classList.remove('flex');
+          elFileInput.value = '';
+        });
+      }
+    }
+
+    // Toolbar Toggles
+    const btnGrid = document.getElementById('toggle-grid');
+    if (btnGrid) {
+      btnGrid.addEventListener('click', () => {
+        showGrid = !showGrid;
+        btnGrid.setAttribute('aria-pressed', String(showGrid));
+        elStage.classList.toggle('canvas-grid-bg', showGrid);
+        btnGrid.className = showGrid
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      });
+    }
+
+    const btnGuides = document.getElementById('toggle-guides');
+    if (btnGuides) {
+      btnGuides.addEventListener('click', () => {
+        showGuides = !showGuides;
+        btnGuides.setAttribute('aria-pressed', String(showGuides));
+        btnGuides.className = showGuides
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+        renderProtractor();
+      });
+    }
+
+    const btnAppearance = document.getElementById('btn-appearance');
+    if (btnAppearance) {
+      btnAppearance.addEventListener('click', () => {
+        highContrast = !highContrast;
+        renderProtractor();
+      });
+    }
+
+    const btnCenter = document.getElementById('btn-center');
+    if (btnCenter) {
+      btnCenter.addEventListener('click', () => {
+        cx = 400;
+        cy = 340;
+        renderProtractor();
+      });
+    }
+
+    // Fullscreen handling
+    const btnFullscreen = document.getElementById('btn-fullscreen') as HTMLButtonElement | null;
+    const btnFullscreenLabel = document.getElementById('btn-fullscreen-label') as HTMLElement | null;
+    const enterIcon = btnFullscreen?.querySelector('.fullscreen-enter-icon') as HTMLElement | null;
+    const exitIcon = btnFullscreen?.querySelector('.fullscreen-exit-icon') as HTMLElement | null;
+
+    function updateFullscreenUI() {
+      const isFs = document.fullscreenElement === document.getElementById('protractor-workspace');
+      if (btnFullscreen) {
+        btnFullscreen.setAttribute('aria-label', isFs ? 'Exit fullscreen' : 'Toggle fullscreen');
+        btnFullscreen.title = isFs ? 'Exit fullscreen' : 'Fullscreen workspace';
+        if (isFs) {
+          btnFullscreen.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'border-slate-300', 'dark:border-slate-600');
+          btnFullscreen.classList.remove('text-slate-600', 'dark:text-slate-400');
+        } else {
+          btnFullscreen.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'border-slate-300', 'dark:border-slate-600');
+          btnFullscreen.classList.add('text-slate-600', 'dark:text-slate-400');
+        }
+      }
+      if (btnFullscreenLabel) {
+        btnFullscreenLabel.classList.toggle('hidden', !isFs);
+        btnFullscreenLabel.classList.toggle('inline', isFs);
+      }
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+      renderProtractor();
+    }
+
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', () => {
+        const stage = document.getElementById('protractor-workspace');
+        if (!stage) return;
+        if (!document.fullscreenElement) {
+          stage.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.fullscreenElement === document.getElementById('protractor-workspace')) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+    }
+
+    // Reset Protractor
+    const btnReset = document.getElementById('btn-reset');
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        mode = '180';
+        dir = 'ccw';
+        baseAngle = 0;
+        snap = 0;
+        sizePct = 100;
+        rotation = 0;
+        cx = 400;
+        cy = 340;
+        if (elSliderSize) elSliderSize.value = '100';
+        if (elSizeReadout) elSizeReadout.textContent = '100%';
+        if (elSliderRot) elSliderRot.value = '0';
+        if (elRotReadout) elRotReadout.textContent = '0°';
+
+        const mode180Btn = root.querySelector('.mode-btn[data-mode="180"]') as HTMLElement | null;
+        if (mode180Btn) mode180Btn.click();
+        const dirCcwBtn = root.querySelector('.dir-btn[data-dir="ccw"]') as HTMLElement | null;
+        if (dirCcwBtn) dirCcwBtn.click();
+        const snapOffBtn = root.querySelector('.snap-btn[data-snap="0"]') as HTMLElement | null;
+        if (snapOffBtn) snapOffBtn.click();
+
+        setAngle(45.0);
+      });
+    }
+
+    renderProtractor();
+  }
+
+  // Initialize on load and view transitions
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initProtractor);
+  } else {
+    initProtractor();
+  }
+  document.addEventListener('astro:page-load', initProtractor);
+</script>
+
+<style is:global>
+  #protractor-workspace:fullscreen {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: #FFFFFF !important;
+    color: #20251F !important;
+    overflow: hidden !important;
+    z-index: 99999 !important;
+  }
+
+  html.dark #protractor-workspace:fullscreen,
+  .dark #protractor-workspace:fullscreen {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+  }
+
+  /* Strictly constrain all toolbar and UI icons to 14-16px */
+  #protractor-workspace svg:not(#protractor-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1.25rem !important;
+    max-height: 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Visualization SVG scaling inside canvas without distortion */
+  #protractor-workspace #protractor-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 860px !important;
+    max-height: 500px !important;
+    display: block !important;
+  }
+
+  #protractor-workspace:fullscreen #protractor-svg {
+    max-width: 1100px !important;
+    max-height: 72vh !important;
+    margin: auto !important;
+  }
+
+  #protractor-workspace:fullscreen #canvas-stage {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+  }
+
+  #protractor-workspace:fullscreen #protractor-results-bar {
+    flex-shrink: 0 !important;
+  }
+</style>

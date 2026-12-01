@@ -1,0 +1,853 @@
+---
+// SizeVera — Photo Size Visualizer Component (Tool 17)
+// Authoritative visual reference: sizevera_photo_size_visualizer.html
+---
+
+<div class="w-full flex flex-col gap-8">
+  <!-- Unified White Workspace -->
+  <section
+    aria-label="Photo Size Visualizer Workspace"
+    id="photo-vis-root"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-xs"
+  >
+    <!-- Left Control Panel (336px wide on desktop) -->
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-4">
+
+      <!-- Unit Selector -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Units</span>
+        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="mm" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">mm</button>
+          <button type="button" data-unit="cm" class="unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition">cm</button>
+          <button type="button" data-unit="in" class="unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">inches</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Photo Panels (Up to 4 photos) -->
+      <div id="photos-panel" class="flex flex-col gap-2.5"></div>
+
+      <!-- Add Photo Button -->
+      <button
+        id="btn-add-photo"
+        type="button"
+        class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-blue-600 dark:text-blue-400 text-xs font-medium transition"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Add Photo (Max 4)</span>
+      </button>
+
+      <!-- Image & Fit/Fill Controls -->
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-200">Preview Artwork</span>
+          <span class="text-[10px] text-slate-500">Your image stays on your device.</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <label class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 text-slate-700 dark:text-slate-200 text-xs cursor-pointer transition shadow-2xs">
+            <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Choose Image</span>
+            <input id="file-image" type="file" accept="image/*" class="hidden">
+          </label>
+          <button id="btn-remove-img" type="button" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 text-xs transition">Remove</button>
+        </div>
+
+        <!-- Fit vs Fill -->
+        <div class="grid grid-cols-2 gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1 mt-1" role="group" aria-label="Fit or Fill mode">
+          <button type="button" id="mode-fit" class="fit-mode-btn py-1 rounded text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition">Fit — Keep All</button>
+          <button type="button" id="mode-fill" class="fit-mode-btn py-1 rounded bg-blue-600 text-white text-[11px] font-semibold shadow-xs transition">Fill — Crop</button>
+        </div>
+
+        <!-- Crop Position Sliders (for Fill mode) -->
+        <div id="crop-pos-wrap" class="grid grid-cols-2 gap-2 pt-1">
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500">Crop X (%)</span>
+            <input id="in-crop-x" type="range" min="0" max="100" value="50" class="w-full accent-blue-600 cursor-pointer">
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500">Crop Y (%)</span>
+            <input id="in-crop-y" type="range" min="0" max="100" value="50" class="w-full accent-blue-600 cursor-pointer">
+          </label>
+        </div>
+      </div>
+
+      <!-- Reset Comparison Button -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+        <button
+          id="btn-reset"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset Comparison</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Visualization Canvas & Results Table -->
+    <div id="photo-visualizer-workspace" class="order-1 lg:order-2 flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-900">
+
+      <!-- Visualization Toolbar -->
+      <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+        <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-0.5 shrink-0" role="group" aria-label="Layout mode">
+            <button id="layout-side" type="button" aria-pressed="true" class="h-8 px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold whitespace-nowrap transition">Side by Side</button>
+            <button id="layout-overlay" type="button" aria-pressed="false" class="h-8 px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap transition">Overlay</button>
+          </div>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:inline-block shrink-0" aria-hidden="true"></span>
+
+          <button id="toggle-dims" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+            <span>Dimensions</span>
+          </button>
+          <button id="toggle-grid" type="button" aria-pressed="true" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Grid</span>
+          </button>
+          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>Center View</span>
+          </button>
+          <button id="btn-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen (Esc)" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 fullscreen-enter-icon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11v4m0 0H4m0 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <svg class="w-3.5 h-3.5 fullscreen-exit-icon hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9L4 4m0 0h4m-4 0v4m11 1l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11-1l5 5m0 0h-4m4 0v-4" />
+            </svg>
+            <span class="fs-btn-text">Fullscreen</span>
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+          Shared proportional scale
+        </div>
+      </div>
+
+      <!-- Proportional Visualization Canvas -->
+      <div id="canvas-container" class="relative w-full h-[260px] sm:h-[320px] lg:h-[380px] canvas-grid-bg bg-slate-50/50 dark:bg-slate-950/40 flex items-center justify-center overflow-hidden border-b border-slate-200 dark:border-slate-800">
+        <svg id="photo-svg" viewBox="0 0 820 360" class="w-full h-full max-w-[820px] select-none" aria-label="Proportional photo print size comparison diagram">
+          <defs id="photo-defs"></defs>
+          <g id="photos-layer"></g>
+        </svg>
+      </div>
+
+      <!-- Compact Comparison Results Table -->
+      <div class="p-5">
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 font-semibold text-slate-700 dark:text-slate-300">
+                <th class="py-2.5 px-3">Print Format</th>
+                <th class="py-2.5 px-3">Dimensions</th>
+                <th class="py-2.5 px-3">Aspect Ratio</th>
+                <th class="py-2.5 px-3">Surface Area</th>
+                <th class="py-2.5 px-3">Relative</th>
+                <th class="py-2.5 px-3">Retained</th>
+                <th class="py-2.5 px-3">Cropped</th>
+                <th class="py-2.5 px-3 text-right">Unused Area</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Concise Usage Instructions -->
+  <section aria-label="How to compare photo print sizes" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Pick print formats.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Choose up to four metric or inch-based photo print sizes, or enter custom width and height dimensions.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Switch between Fit and Fill.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Use Fill to preview edge cropping without stretching, or Fit to keep the entire composition with unused margins.
+        </p>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 shadow-2xs">
+      <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Check retained and cropped percentages.</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-pretty">
+          Compare exact surface area, aspect ratio, and cropped image percentage across all selected frames.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practical Example & Accuracy Note -->
+  <section aria-label="Fit vs Fill example and print conventions" class="text-center flex flex-col items-center gap-1.5 py-1">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-4xl text-pretty">
+      <strong class="font-semibold text-slate-900 dark:text-white">Fit vs Fill (3:2 image on 13 × 18 cm):</strong>
+      A <span class="font-mono text-slate-900 dark:text-white font-medium">3:2</span> photo (<span class="font-mono">10 × 15 cm</span>, <span class="font-mono">150 cm²</span>) fills
+      <span class="font-mono text-slate-900 dark:text-white font-medium">100%</span> of a <span class="font-mono">20 × 30 cm</span> (<span class="font-mono">600 cm²</span>) sheet, while printing on
+      <span class="font-mono text-slate-900 dark:text-white font-medium">13 × 18 cm</span> (<span class="font-mono">234 cm²</span>) crops <span class="font-mono text-slate-900 dark:text-white font-medium">7.7%</span> in Fill mode or leaves <span class="font-mono text-slate-900 dark:text-white font-medium">7.7%</span> unused margin in Fit mode.
+    </p>
+    <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-3xl text-pretty">
+      Print conventions: Metric lab formats (e.g. 10 × 15 cm = 100 × 150 mm) and inch formats (e.g. 4 × 6 in = 101.6 × 152.4 mm) differ slightly in physical dimension. References: ISO 1008 &amp; standard photographic lab cut specifications.
+    </p>
+  </section>
+</div>
+
+<!-- CLIENT SCRIPT -->
+<script>
+  import { PHOTO_REGISTRY, getPhotoById, type PhotoSizeEntry } from '../../core/data/photoRegistry';
+  import { calculateImageCrop } from '../../core/geometry/printGeometry';
+
+  interface PhotoSlot {
+    slotId: number;
+    photoId: string;
+    groupFilter: string;
+    search: string;
+    isOpen: boolean;
+    isCustom: boolean;
+    name: string;
+    w: number; // in cm
+    h: number; // in cm
+  }
+
+  const COLORS = [
+    { stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.06)' },
+    { stroke: '#14B8A6', fill: 'rgba(20, 184, 166, 0.06)' },
+    { stroke: '#D97706', fill: 'rgba(217, 119, 6, 0.06)' },
+    { stroke: '#4F46E5', fill: 'rgba(79, 70, 229, 0.06)' }
+  ];
+
+  function makeSlot(id: string, slotId: number): PhotoSlot {
+    const p = getPhotoById(id) || PHOTO_REGISTRY[1]; // 10x15 default
+    return {
+      slotId,
+      photoId: p.id,
+      groupFilter: 'All',
+      search: '',
+      isOpen: false,
+      isCustom: false,
+      name: p.name,
+      w: p.wCm,
+      h: p.hCm
+    };
+  }
+
+  const state = {
+    unit: 'cm' as 'mm' | 'cm' | 'in',
+    layout: 'side' as 'side' | 'overlay',
+    fitMode: 'fill' as 'fit' | 'fill',
+    cropX: 50,
+    cropY: 50,
+    showDimensions: true,
+    showGrid: true,
+    imageRatio: 1.5, // 3:2 default minimal landscape artwork
+    customImageUrl: null as string | null,
+    photos: [makeSlot('10x15', 1), makeSlot('13x18', 2), makeSlot('20x30', 3)]
+  };
+
+  function initPhotoVisualizer() {
+    const root = document.getElementById('photo-vis-root');
+    if (!root) return;
+    const elPanel = root.querySelector('#photos-panel') as HTMLDivElement;
+    const elBtnAdd = root.querySelector('#btn-add-photo') as HTMLButtonElement;
+    const elBtnReset = root.querySelector('#btn-reset') as HTMLButtonElement;
+    const elLayer = root.querySelector('#photos-layer') as SVGGElement;
+    const elDefs = root.querySelector('#photo-defs') as SVGDefsElement;
+    const elTbody = root.querySelector('#results-tbody') as HTMLTableSectionElement;
+    const elCanvas = root.querySelector('#canvas-container') as HTMLDivElement;
+    const elFileImg = root.querySelector('#file-image') as HTMLInputElement;
+    const elBtnRemImg = root.querySelector('#btn-remove-img') as HTMLButtonElement;
+    const elCropWrap = root.querySelector('#crop-pos-wrap') as HTMLDivElement;
+
+    function cleanupObjectUrl() {
+      if (state.customImageUrl) {
+        URL.revokeObjectURL(state.customImageUrl);
+        state.customImageUrl = null;
+      }
+    }
+
+    function fmtDim(cm: number): string {
+      if (state.unit === 'mm') return (cm * 10).toFixed(0) + ' mm';
+      if (state.unit === 'in') return (cm / 2.54).toFixed(2) + ' in';
+      return Number(cm).toFixed(cm % 1 === 0 ? 0 : 2) + ' cm';
+    }
+
+    function fromCm(cm: number): number {
+      if (state.unit === 'mm') return Number((cm * 10).toFixed(1));
+      if (state.unit === 'in') return Number((cm / 2.54).toFixed(2));
+      return Number(cm.toFixed(2));
+    }
+
+    function toCm(val: number): number {
+      if (state.unit === 'mm') return val / 10;
+      if (state.unit === 'in') return val * 2.54;
+      return val;
+    }
+
+    function renderControls() {
+      if (!elPanel) return;
+      elPanel.innerHTML = state.photos.map((p, idx) => {
+        const c = COLORS[idx % COLORS.length];
+        const canRemove = state.photos.length > 2;
+        const filtered = PHOTO_REGISTRY.filter(item =>
+          (p.groupFilter === 'All' || item.group === p.groupFilter) &&
+          item.name.toLowerCase().includes(p.search.toLowerCase())
+        );
+
+        return `
+          <div data-slot-id="${p.slotId}" class="border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 bg-white dark:bg-slate-900 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.stroke}"></span>
+                <span class="text-xs font-semibold text-slate-900 dark:text-white">Photo ${String.fromCharCode(65 + idx)}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="rotate" title="Rotate 90°" class="p-1 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                </button>
+                <button type="button" data-action="toggle-custom" class="text-[10px] px-1.5 py-0.5 rounded border ${p.isCustom ? 'border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+                  Custom
+                </button>
+                ${canRemove ? `
+                  <button type="button" data-action="remove" aria-label="Remove Photo" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${!p.isCustom ? `
+              <button type="button" data-action="toggle-dropdown" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-slate-300 dark:hover:border-slate-600 flex items-center justify-between gap-1.5 text-left text-xs outline-none">
+                <span class="font-medium text-slate-900 dark:text-white truncate">${p.name}</span>
+                <span class="font-mono text-[11px] text-slate-500 shrink-0">${fmtDim(p.w)} × ${fmtDim(p.h)}</span>
+              </button>
+
+              ${p.isOpen ? `
+                <div class="border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 p-1.5 flex flex-col gap-1.5 shadow-sm">
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" data-action="search" value="${p.search}" placeholder="Search print..." class="flex-1 min-w-0 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                    <select data-action="group" aria-label="Format group" class="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                      ${['All', 'Metric', 'Imperial'].map(g => `<option value="${g}" ${p.groupFilter === g ? 'selected' : ''}>${g}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map(item => `
+                      <button type="button" data-action="pick-photo" data-photo-id="${item.id}" class="w-full px-2 py-1.5 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 ${item.id === p.photoId ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'text-slate-800 dark:text-slate-200'}">
+                        <span class="text-xs">${item.name}</span>
+                        <span class="font-mono text-[10px] text-slate-400">${item.group}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            ` : `
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500">W (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" data-action="custom-w" value="${fromCm(p.w)}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-slate-500">H (${state.unit})</span>
+                  <input type="number" step="0.1" min="1" data-action="custom-h" value="${fromCm(p.h)}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums focus:border-blue-500 outline-none text-slate-900 dark:text-white">
+                </label>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      if (elBtnAdd) {
+        elBtnAdd.disabled = state.photos.length >= 4;
+        elBtnAdd.classList.toggle('opacity-50', state.photos.length >= 4);
+      }
+    }
+
+    function renderArtwork(x: number, y: number, w: number, h: number, clipId: string): string {
+      const imgW = state.fitMode === 'fill'
+        ? (w / h > state.imageRatio ? w : h * state.imageRatio)
+        : (w / h > state.imageRatio ? h * state.imageRatio : w);
+      const imgH = state.fitMode === 'fill'
+        ? (w / h > state.imageRatio ? w / state.imageRatio : h)
+        : (w / h > state.imageRatio ? h : w / state.imageRatio);
+
+      const ix = x + (w - imgW) * (state.cropX / 100);
+      const iy = y + (h - imgH) * (state.cropY / 100);
+
+      const art = state.customImageUrl
+        ? `<image href="${state.customImageUrl}" x="${ix}" y="${iy}" width="${imgW}" height="${imgH}" preserveAspectRatio="none" />`
+        : `
+          <rect x="${ix}" y="${iy}" width="${imgW}" height="${imgH}" fill="#EFF6FF" />
+          <circle cx="${ix + imgW * 0.72}" cy="${iy + imgH * 0.28}" r="${Math.min(imgW, imgH) * 0.11}" fill="#93C5FD" />
+          <polygon points="${ix},${iy + imgH} ${ix + imgW * 0.34},${iy + imgH * 0.42} ${ix + imgW * 0.68},${iy + imgH}" fill="#BFDBFE" />
+          <polygon points="${ix + imgW * 0.28},${iy + imgH} ${ix + imgW * 0.64},${iy + imgH * 0.34} ${ix + imgW},${iy + imgH}" fill="#60A5FA" />
+          <rect x="${ix}" y="${iy + imgH * 0.82}" width="${imgW}" height="${imgH * 0.18}" fill="#1E3A8A" opacity="0.14" />
+        `;
+
+      return `<g clip-path="url(#${clipId})">${art}</g>`;
+    }
+
+    function renderCanvas() {
+      if (!elLayer || !elDefs) return;
+      const items = state.photos.map((p, idx) => ({ ...p, color: COLORS[idx % COLORS.length] }));
+      const maxH = Math.max(...items.map(i => i.h), 1);
+      const totalW = state.layout === 'side'
+        ? items.reduce((s, i) => s + i.w, 0)
+        : Math.max(...items.map(i => i.w), 1);
+
+      const gapPx = state.layout === 'side' ? (items.length > 2 ? 40 : 54) : 0;
+      const availW = 720 - gapPx * (items.length - 1);
+      const availH = 210;
+      const scale = Math.min(availW / totalW, availH / maxH);
+
+      const baselineY = 290;
+      let defsHtml = '';
+      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" class="dark:stroke-slate-700" />`;
+
+      if (state.layout === 'side') {
+        const renderedW = items.reduce((s, i) => s + i.w * scale, 0) + gapPx * (items.length - 1);
+        let curX = (820 - renderedW) / 2;
+
+        items.forEach((item, idx) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const y = baselineY - hPx;
+          const clipId = `clip-photo-${idx}`;
+          defsHtml += `<clipPath id="${clipId}"><rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" /></clipPath>`;
+
+          // Unused area background
+          svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="#F8FAFC" class="dark:fill-slate-900" />`;
+          svgHtml += renderArtwork(curX, y, wPx, hPx, clipId);
+          svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="none" stroke="${item.color.stroke}" stroke-width="2" />`;
+
+          // External labels below baseline
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0F172A" class="dark:fill-white">${item.name}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 34}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B" class="dark:fill-slate-400">${fmtDim(item.w)} × ${fmtDim(item.h)}</text>`;
+
+          if (state.showDimensions) {
+            // Top width arrow
+            svgHtml += `
+              <line x1="${curX}" y1="${y - 12}" x2="${curX + wPx}" y2="${y - 12}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX}" y1="${y - 16}" x2="${curX}" y2="${y - 8}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX + wPx}" y1="${y - 16}" x2="${curX + wPx}" y2="${y - 8}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${curX + wPx / 2 - 28}" y="${y - 21}" width="56" height="18" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#0F172A" class="dark:fill-white">${fmtDim(item.w)}</text>
+            `;
+
+            // Height indicator alongside vertical dimension line (rotated so it never collides with adjacent photo frames)
+            const hx = curX - 8;
+            svgHtml += `
+              <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <text x="${hx - 4}" y="${y + hPx / 2}" transform="rotate(-90, ${hx - 4}, ${y + hPx / 2})" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500" fill="#0F172A" class="dark:fill-white">${fmtDim(item.h)}</text>
+            `;
+          }
+
+          curX += wPx + gapPx;
+        });
+      } else {
+        // Meaningful Overlay Mode: renders concentric/overlaid frames with artwork preview
+        const cx = 410;
+        const maxItem = items.reduce((prev, curr) => (curr.w * curr.h > prev.w * prev.h ? curr : prev), items[0]);
+        const maxWPx = maxItem.w * scale;
+        const maxHPx = maxItem.h * scale;
+        const baseY = baselineY;
+        const maxClipId = 'clip-photo-overlay-max';
+
+        defsHtml += `<clipPath id="${maxClipId}"><rect x="${cx - maxWPx / 2}" y="${baseY - maxHPx}" width="${maxWPx}" height="${maxHPx}" rx="2" /></clipPath>`;
+        svgHtml += renderArtwork(cx - maxWPx / 2, baseY - maxHPx, maxWPx, maxHPx, maxClipId);
+
+        const maxRightX = cx + maxWPx / 2;
+        const calloutX = Math.min(680, maxRightX + 16);
+
+        items.forEach((item, i) => {
+          const wPx = item.w * scale;
+          const hPx = item.h * scale;
+          const x = cx - wPx / 2;
+          const y = baseY - hPx;
+          svgHtml += `<rect x="${x}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="2" />`;
+          if (state.showDimensions) {
+            svgHtml += `<text x="${calloutX}" y="${y + 14 + i * 14}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="${item.color.stroke}">${item.name}: ${fmtDim(item.w)} × ${fmtDim(item.h)}</text>`;
+          }
+        });
+      }
+
+      elDefs.innerHTML = defsHtml;
+      elLayer.innerHTML = svgHtml;
+      renderTable(items);
+    }
+
+    function fmtArea(wCm: number, hCm: number): string {
+      if (state.unit === 'mm') {
+        const mm2 = (wCm * 10) * (hCm * 10);
+        return mm2.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mm²';
+      }
+      if (state.unit === 'in') {
+        const in2 = (wCm / 2.54) * (hCm / 2.54);
+        return in2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' in²';
+      }
+      const cm2 = wCm * hCm;
+      return cm2.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' cm²';
+    }
+
+    function renderTable(items: (PhotoSlot & { color: typeof COLORS[0] })[]) {
+      if (!elTbody) return;
+      const baseArea = items[0].w * items[0].h;
+      elTbody.innerHTML = items.map(item => {
+        const area = item.w * item.h;
+        const rel = area / baseArea;
+        const frameRatio = item.w / item.h;
+
+        // Use mathematical image crop calculations
+        const geom = calculateImageCrop(item.w, item.h, state.imageRatio, 1, state.fitMode);
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color.stroke}"></span>
+                <span class="font-medium font-sans text-slate-900 dark:text-white">${item.name}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${fmtDim(item.w)} × ${fmtDim(item.h)}</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${frameRatio.toFixed(2)}:1</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${fmtArea(item.w, item.h)}</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${rel.toFixed(2)}×</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${geom.retainedPercent.toFixed(1)}%</td>
+            <td class="py-2.5 px-3 tabular-nums text-slate-700 dark:text-slate-300">${geom.croppedPercent.toFixed(1)}%</td>
+            <td class="py-2.5 px-3 tabular-nums text-right text-slate-700 dark:text-slate-300">${geom.unusedPercent.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Units
+    const updateUnitButtons = () => {
+      root.querySelectorAll('.unit-btn').forEach(b => {
+        const active = (b as HTMLElement).dataset.unit === state.unit;
+        b.className = active
+          ? 'unit-btn h-7 px-3 text-xs font-semibold rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 transition'
+          : 'unit-btn h-7 px-3 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+    };
+
+    root.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = (btn as HTMLElement).dataset.unit as 'mm' | 'cm' | 'in';
+        updateUnitButtons();
+        renderControls();
+        renderCanvas();
+      });
+    });
+
+    // Delegated click
+    elPanel?.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('[data-action]') as HTMLElement | null;
+      if (!btn) return;
+      const card = btn.closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.photos.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+
+      const action = btn.dataset.action;
+      if (action === 'toggle-dropdown') {
+        state.photos.forEach(x => { if (x.slotId !== p.slotId) x.isOpen = false; });
+        p.isOpen = !p.isOpen;
+        renderControls();
+      } else if (action === 'pick-photo') {
+        const item = getPhotoById(btn.dataset.photoId || '');
+        if (item) {
+          Object.assign(p, { photoId: item.id, name: item.name, w: item.wCm, h: item.hCm, isOpen: false, isCustom: false });
+          renderControls();
+          renderCanvas();
+        }
+      } else if (action === 'rotate') {
+        [p.w, p.h] = [p.h, p.w];
+        renderControls();
+        renderCanvas();
+      } else if (action === 'toggle-custom') {
+        p.isCustom = !p.isCustom;
+        p.isOpen = false;
+        if (p.isCustom) p.name = 'Custom Print';
+        renderControls();
+        renderCanvas();
+      } else if (action === 'remove' && state.photos.length > 2) {
+        state.photos = state.photos.filter(x => x.slotId !== p.slotId);
+        renderControls();
+        renderCanvas();
+      }
+    });
+
+    // Delegated input
+    elPanel?.addEventListener('input', e => {
+      const card = (e.target as HTMLElement).closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.photos.find(x => x.slotId === Number(card.dataset.slotId));
+      if (!p) return;
+      const target = e.target as HTMLInputElement;
+      const action = target.dataset.action;
+
+      if (action === 'search') {
+        p.search = target.value;
+        renderControls();
+        const newInput = elPanel.querySelector(`[data-slot-id="${p.slotId}"] [data-action="search"]`) as HTMLInputElement | null;
+        if (newInput) { newInput.focus(); newInput.setSelectionRange(p.search.length, p.search.length); }
+      } else {
+        const val = parseFloat(target.value);
+        if (action === 'custom-w' && Number.isFinite(val) && val > 0) p.w = toCm(val);
+        if (action === 'custom-h' && Number.isFinite(val) && val > 0) p.h = toCm(val);
+        renderCanvas();
+      }
+    });
+
+    // Delegated change
+    elPanel?.addEventListener('change', e => {
+      const card = (e.target as HTMLElement).closest('[data-slot-id]') as HTMLElement | null;
+      if (!card) return;
+      const p = state.photos.find(x => x.slotId === Number(card.dataset.slotId));
+      const target = e.target as HTMLSelectElement;
+      if (p && target.dataset.action === 'group') {
+        p.groupFilter = target.value;
+        renderControls();
+      }
+    });
+
+    // Add photo
+    elBtnAdd?.addEventListener('click', () => {
+      if (state.photos.length >= 4) return;
+      state.photos.push(makeSlot('8x10', Date.now()));
+      renderControls();
+      renderCanvas();
+    });
+
+    // Local image loader with clean Object URL lifecycle
+    let currentImageToken = 0;
+    elFileImg?.addEventListener('change', () => {
+      const file = elFileImg.files?.[0];
+      if (!file) return;
+
+      // Validate format and size (max 25MB)
+      if (!file.type.startsWith('image/') || file.size > 25 * 1024 * 1024) {
+        alert('Please select a valid image file under 25MB.');
+        return;
+      }
+
+      cleanupObjectUrl();
+      const thisToken = ++currentImageToken;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+
+      img.onload = () => {
+        if (thisToken !== currentImageToken) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        state.imageRatio = img.naturalWidth / Math.max(img.naturalHeight, 1);
+        state.customImageUrl = url;
+        elBtnRemImg?.classList.remove('hidden');
+        renderCanvas();
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        alert('Could not decode the selected image file locally.');
+      };
+
+      img.src = url;
+    });
+
+    elBtnRemImg?.addEventListener('click', () => {
+      cleanupObjectUrl();
+      currentImageToken++;
+      state.imageRatio = 1.5;
+      if (elFileImg) elFileImg.value = '';
+      elBtnRemImg.classList.add('hidden');
+      renderCanvas();
+    });
+
+    // Fit/Fill toggles
+    const setFitMode = (mode: 'fit' | 'fill') => {
+      state.fitMode = mode;
+      const isFit = mode === 'fit';
+      const btnFit = root.querySelector('#mode-fit');
+      const btnFill = root.querySelector('#mode-fill');
+
+      if (btnFit && btnFill) {
+        btnFit.className = isFit
+          ? 'fit-mode-btn py-1 rounded bg-blue-600 text-white text-[11px] font-semibold shadow-xs transition'
+          : 'fit-mode-btn py-1 rounded text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition';
+        btnFill.className = !isFit
+          ? 'fit-mode-btn py-1 rounded bg-blue-600 text-white text-[11px] font-semibold shadow-xs transition'
+          : 'fit-mode-btn py-1 rounded text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition';
+      }
+      elCropWrap?.classList.toggle('hidden', isFit);
+      renderCanvas();
+    };
+
+    root.querySelector('#mode-fit')?.addEventListener('click', () => setFitMode('fit'));
+    root.querySelector('#mode-fill')?.addEventListener('click', () => setFitMode('fill'));
+
+    root.querySelector('#in-crop-x')?.addEventListener('input', e => {
+      state.cropX = Number((e.target as HTMLInputElement).value);
+      renderCanvas();
+    });
+
+    root.querySelector('#in-crop-y')?.addEventListener('input', e => {
+      state.cropY = Number((e.target as HTMLInputElement).value);
+      renderCanvas();
+    });
+
+    // Toolbar Layout Mode
+    const setLayoutMode = (mode: 'side' | 'overlay') => {
+      state.layout = mode;
+      const sideBtn = root.querySelector('#layout-side') as HTMLElement | null;
+      const overBtn = root.querySelector('#layout-overlay') as HTMLElement | null;
+      if (sideBtn && overBtn) {
+        sideBtn.setAttribute('aria-pressed', String(mode === 'side'));
+        overBtn.setAttribute('aria-pressed', String(mode === 'overlay'));
+        sideBtn.className = mode === 'side'
+          ? 'h-7 px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition'
+          : 'h-7 px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+        overBtn.className = mode === 'overlay'
+          ? 'h-7 px-3 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60 text-xs font-semibold transition'
+          : 'h-7 px-3 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      }
+      renderCanvas();
+    };
+
+    root.querySelector('#layout-side')?.addEventListener('click', () => setLayoutMode('side'));
+    root.querySelector('#layout-overlay')?.addEventListener('click', () => setLayoutMode('overlay'));
+
+    root.querySelector('#toggle-dims')?.addEventListener('click', e => {
+      state.showDimensions = !state.showDimensions;
+      (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(state.showDimensions));
+      renderCanvas();
+    });
+
+    root.querySelector('#toggle-grid')?.addEventListener('click', () => {
+      state.showGrid = !state.showGrid;
+      elCanvas?.classList.toggle('canvas-grid-bg', state.showGrid);
+    });
+
+    root.querySelector('#btn-center')?.addEventListener('click', renderCanvas);
+
+    const workspaceStage = root.querySelector('#photo-visualizer-workspace') as HTMLElement | null;
+    const fsBtn = root.querySelector('#btn-fullscreen');
+    const enterIcon = fsBtn?.querySelector('.fullscreen-enter-icon');
+    const exitIcon = fsBtn?.querySelector('.fullscreen-exit-icon');
+    const fsText = fsBtn?.querySelector('.fs-btn-text');
+
+    const updateFsIcons = () => {
+      const isFs = !!document.fullscreenElement;
+      enterIcon?.classList.toggle('hidden', isFs);
+      exitIcon?.classList.toggle('hidden', !isFs);
+      if (fsText) fsText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      if (fsBtn) {
+        fsBtn.setAttribute('title', isFs ? 'Exit Fullscreen (Esc)' : 'Toggle Fullscreen (Esc)');
+        fsBtn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen');
+      }
+    };
+
+    fsBtn?.addEventListener('click', () => {
+      const targetEl = workspaceStage || elCanvas;
+      if (!document.fullscreenElement && targetEl) {
+        targetEl.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      updateFsIcons();
+      setTimeout(renderCanvas, 50);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    // Reset
+    elBtnReset?.addEventListener('click', () => {
+      cleanupObjectUrl();
+      currentImageToken++;
+      state.unit = 'cm';
+      state.layout = 'side';
+      state.fitMode = 'fill';
+      state.cropX = 50;
+      state.cropY = 50;
+      state.imageRatio = 1.5;
+      if (elFileImg) elFileImg.value = '';
+      elBtnRemImg?.classList.add('hidden');
+      state.photos = [makeSlot('10x15', 1), makeSlot('13x18', 2), makeSlot('20x30', 3)];
+
+      updateUnitButtons();
+      setLayoutMode('side');
+      setFitMode('fill');
+      renderControls();
+      renderCanvas();
+    });
+
+    renderControls();
+    renderCanvas();
+  }
+
+  // Initialize
+  initPhotoVisualizer();
+  document.addEventListener('astro:page-load', initPhotoVisualizer);
+</script>
+
+<style is:global>
+  #photo-visualizer-workspace:fullscreen {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    background-color: #ffffff;
+    overflow-y: auto;
+    padding: 1rem;
+    box-sizing: border-box;
+  }
+  :global(.dark) #photo-visualizer-workspace:fullscreen {
+    background-color: #0f172a;
+  }
+  #photo-visualizer-workspace:fullscreen svg:not(#photo-svg) {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    flex-shrink: 0 !important;
+  }
+  #photo-visualizer-workspace:fullscreen #canvas-container {
+    flex: 1 1 auto;
+    min-height: 380px;
+  }
+</style>
