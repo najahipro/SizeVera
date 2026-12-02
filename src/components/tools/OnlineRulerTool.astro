@@ -352,7 +352,9 @@
           Screen Size Calibration
         </h3>
         <button type="button" id="btn-close-modal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-          ✕
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
@@ -571,6 +573,11 @@
 
     // Dynamic SVG elements string
     let svgContent = '';
+    const isDark = document.documentElement.classList.contains('dark');
+    const majorColor = isDark ? '#F1F5F9' : '#0F172A';
+    const mediumColor = isDark ? '#94A3B8' : '#64748B';
+    const minorColor = isDark ? '#64748B' : '#94A3B8';
+    const legendColor = isDark ? '#60A5FA' : '#2563EB';
 
     // Show Metric (Top / Primary)
     if (currentUnit === 'cm' || currentUnit === 'dual') {
@@ -579,34 +586,34 @@
         const pos = mm * pxPerMm;
         let lineLen = 12; // 1mm mark
         let strokeWidth = 1.0;
-        let strokeColor = '#94A3B8';
+        let strokeColor = minorColor;
 
         if (mm % 10 === 0) {
           lineLen = 28; // 1cm mark
           strokeWidth = 2.0;
-          strokeColor = '#0F172A';
+          strokeColor = majorColor;
         } else if (mm % 5 === 0) {
           lineLen = 20; // 5mm mark
           strokeWidth = 1.5;
-          strokeColor = '#64748B';
+          strokeColor = mediumColor;
         }
 
         if (isVertical) {
           svgContent += `<line x1="${topOffset}" y1="${pos}" x2="${topOffset + lineLen}" y2="${pos}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
           if (mm % 10 === 0 && mm > 0) {
-            svgContent += `<text x="${topOffset + lineLen + 5}" y="${pos + 4}" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${mm / 10}</text>`;
+            svgContent += `<text x="${topOffset + lineLen + 5}" y="${pos + 4}" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${majorColor}">${mm / 10}</text>`;
           }
         } else {
           svgContent += `<line x1="${pos}" y1="${topOffset}" x2="${pos}" y2="${topOffset + lineLen}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
           if (mm % 10 === 0 && mm > 0) {
-            svgContent += `<text x="${pos}" y="${topOffset + lineLen + 14}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${mm / 10}</text>`;
+            svgContent += `<text x="${pos}" y="${topOffset + lineLen + 14}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${majorColor}">${mm / 10}</text>`;
           }
         }
       }
 
       // Unit Legend
       if (!isVertical) {
-        svgContent += `<text x="14" y="22" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#2563EB">CM / MM</text>`;
+        svgContent += `<text x="14" y="64" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="${legendColor}">CM / MM</text>`;
       }
     }
 
@@ -619,16 +626,16 @@
         const pos = s * (pxPerInch / 16);
         let lineLen = 10;
         let strokeWidth = 1.0;
-        let strokeColor = '#94A3B8';
+        let strokeColor = minorColor;
 
         if (s % 16 === 0) {
           lineLen = 28; // 1 inch
           strokeWidth = 2.0;
-          strokeColor = '#0F172A';
+          strokeColor = majorColor;
         } else if (s % 8 === 0) {
           lineLen = 22; // 1/2 inch
           strokeWidth = 1.5;
-          strokeColor = '#475569';
+          strokeColor = mediumColor;
         } else if (s % 4 === 0) {
           lineLen = 16; // 1/4 inch
           strokeWidth = 1.2;
@@ -637,18 +644,18 @@
         if (isVertical) {
           svgContent += `<line x1="${baseline - lineLen}" y1="${pos}" x2="${baseline}" y2="${pos}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
           if (s % 16 === 0 && s > 0) {
-            svgContent += `<text x="${baseline - lineLen - 6}" y="${pos + 4}" text-anchor="end" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${s / 16}</text>`;
+            svgContent += `<text x="${baseline - lineLen - 6}" y="${pos + 4}" text-anchor="end" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${majorColor}">${s / 16}</text>`;
           }
         } else {
           svgContent += `<line x1="${pos}" y1="${baseline - lineLen}" x2="${pos}" y2="${baseline}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
           if (s % 16 === 0 && s > 0) {
-            svgContent += `<text x="${pos}" y="${baseline - lineLen - 8}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">${s / 16}</text>`;
+            svgContent += `<text x="${pos}" y="${baseline - lineLen - 8}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${majorColor}">${s / 16}</text>`;
           }
         }
       }
 
       if (!isVertical) {
-        svgContent += `<text x="14" y="${baseline - 14}" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#2563EB">INCH (1/16)</text>`;
+        svgContent += `<text x="14" y="${Math.max(78, baseline - 52)}" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="${legendColor}">INCH (1/16)</text>`;
       }
     }
 
@@ -863,12 +870,22 @@
       markerLeft?.classList.remove('cursor-not-allowed', 'opacity-80');
       markerRight?.classList.remove('cursor-not-allowed', 'opacity-80');
     }
+    // Clear any stale validation banners
+    if (exactMeasurementMessage) {
+      exactMeasurementMessage.textContent = '';
+      exactMeasurementMessage.classList.add('hidden');
+    }
+    const ppiMsg = document.getElementById('ppi-validation-message');
+    if (ppiMsg) {
+      ppiMsg.textContent = '';
+      ppiMsg.classList.add('hidden');
+    }
     // Reset unit to centimeters & mm
     const btnUnitCm = document.getElementById('btn-unit-cm');
     btnUnitCm?.click();
-    // Default marker span: 100 mm (10 cm)
+    // Default marker span: 85.60 mm (standard ID-1 card width)
     leftMarkerPx = 30;
-    rightMarkerPx = 30 + mmToPixels(100, calibrationState.ppi);
+    rightMarkerPx = 30 + mmToPixels(STANDARD_ID_CARD_WIDTH_MM, calibrationState.ppi);
     setOrientation(false);
     updateMarkers();
     // Visual feedback rotation
@@ -965,6 +982,38 @@
   });
 
   // Calibration Modal Interactions
+  function updateModalPreviewVisual(refPx: number) {
+    const bankCardOutline = document.getElementById('cal-bank-card-outline');
+    const rulerRef = document.getElementById('cal-ruler-reference');
+    const rulerLine = document.getElementById('cal-ruler-line');
+    const instructions = document.getElementById('cal-reference-instructions');
+    const fitMsg = document.getElementById('cal-reference-fit-message');
+    const cardContainer = document.getElementById('cal-card-reference');
+    const maxW = (cardContainer?.clientWidth || 440) - 24;
+
+    if (activeCalMethod === 'card') {
+      bankCardOutline?.classList.remove('hidden');
+      rulerRef?.classList.add('hidden');
+      const cardH = refPx * (53.98 / STANDARD_ID_CARD_WIDTH_MM);
+      if (bankCardOutline) {
+        bankCardOutline.style.width = `${Math.round(refPx)}px`;
+        bankCardOutline.style.height = `${Math.round(cardH)}px`;
+      }
+      if (instructions) {
+        instructions.textContent = 'Hold a physical bank card behind or against the outline and adjust the slider until the edges match.';
+      }
+    } else {
+      bankCardOutline?.classList.add('hidden');
+      rulerRef?.classList.remove('hidden');
+      if (rulerRef) rulerRef.style.width = `${Math.round(refPx)}px`;
+      if (rulerLine) rulerLine.style.width = '100%';
+      if (instructions) {
+        instructions.textContent = 'Hold a physical millimeter ruler against the 100 mm calibration bar and adjust the slider until both end marks align with 0 and 100 mm.';
+      }
+    }
+    if (fitMsg) fitMsg.classList.toggle('hidden', refPx <= maxW);
+  }
+
   function syncModalMethodUI() {
     if (activeCalMethod === 'card') {
       calMethodCard?.classList.add('border-blue-600', 'bg-blue-50/50', 'dark:bg-blue-950/40');
@@ -990,6 +1039,7 @@
     if (modalComputedPpi) {
       modalComputedPpi.textContent = `~${modalActivePpi.toFixed(1)} PPI`;
     }
+    updateModalPreviewVisual(refPx);
 
     leftMarkerPx = 30;
     rightMarkerPx = 30 + refPx;
@@ -1025,12 +1075,19 @@
   btnOpenCalibration?.addEventListener('click', openModal);
   btnCloseModal?.addEventListener('click', closeModal);
   btnCancelModal?.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && calibrationModal && !calibrationModal.classList.contains('hidden')) {
+      closeModal();
+    }
+  });
+  new MutationObserver(() => renderRulerGraduations()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   modalCalSlider?.addEventListener('input', (e) => {
     const px = parseFloat((e.target as HTMLInputElement).value);
     modalActivePpi = calculatePpiFromMm(px, activeRefDimensionMm);
     if (modalCardPxReadout) modalCardPxReadout.textContent = `${px.toFixed(1)} px (${activeRefDimensionMm.toFixed(2)} mm)`;
     if (modalComputedPpi) modalComputedPpi.textContent = `~${modalActivePpi.toFixed(1)} PPI`;
+    updateModalPreviewVisual(px);
 
     // Live preview on ruler
     leftMarkerPx = 30;

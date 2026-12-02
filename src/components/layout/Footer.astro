@@ -22,17 +22,13 @@ const { variant = 'full' } = Astro.props;
           <a href="/contact" class="hover:text-[#E2AA42] transition">Contact</a>
           <a href="mailto:contact@sizevera.com" class="hover:text-[#E2AA42] transition">contact@sizevera.com</a>
         </nav>
-        <label class="relative inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[#F2EBDD] transition focus-within:ring-2 focus-within:ring-[#D5A84B]">
+        <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[#F2EBDD]">
           <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke-width="1.75" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12h18M12 3c2.25 2.45 3.25 5.45 3.25 9S14.25 18.55 12 21c-2.25-2.45-3.25-5.45-3.25-9S9.75 5.45 12 3z" />
           </svg>
           <span class="text-xs font-semibold">English</span>
-          <svg class="h-3 w-3 text-[#DDD8CD]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
-          <select aria-label="Language" class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
-            <option selected>English</option>
-          </select>
-        </label>
+        </span>
       </div>
     </div>
   </footer>
@@ -48,9 +44,9 @@ const { variant = 'full' } = Astro.props;
         </a>
 
         <!-- Tagline -->
-        <h4 class="text-sm font-bold text-white tracking-tight">
+        <p class="text-sm font-bold text-white tracking-tight">
           Measure Anything. Compare Everything.
-        </h4>
+        </p>
 
         <p class="text-[#A3A3A3] text-xs leading-relaxed max-w-sm font-normal">
           Free online measurement and size comparison tools for everyday life.
@@ -79,7 +75,7 @@ const { variant = 'full' } = Astro.props;
         <ul class="space-y-2 text-xs">
           <li><a href="/calibration-standards" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Screen Calibration Guide</a></li>
           <li><a href="/tools/print-size-dpi-calculator" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">DPI & PPI Calculators</a></li>
-          <li><a href="/?category=everyday#tools-grid" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Unit Conversion Tables</a></li>
+          <li><a href="/?category=everyday#tools-grid" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Everyday Measurement Tools</a></li>
           <li><a href="/blog" class="text-[#D4D4D4] hover:text-[#E2AA42] transition">Blog</a></li>
         </ul>
       </div>
@@ -111,17 +107,13 @@ const { variant = 'full' } = Astro.props;
           <a href="/security" class="text-[#A3A3A3] hover:text-[#E2AA42] transition">Security</a>
           <a href="/editorial-policy" class="text-[#A3A3A3] hover:text-[#E2AA42] transition">Measurement Disclaimer</a>
         </nav>
-        <label class="relative inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[#F2EBDD] transition focus-within:ring-2 focus-within:ring-[#D5A84B]">
+        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[#F2EBDD]">
           <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke-width="1.75" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12h18M12 3c2.25 2.45 3.25 5.45 3.25 9S14.25 18.55 12 21c-2.25-2.45-3.25-5.45-3.25-9S9.75 5.45 12 3z" />
           </svg>
           <span class="text-xs font-semibold">English</span>
-          <svg class="h-3 w-3 text-[#DDD8CD]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
-          <select aria-label="Language" class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
-            <option selected>English</option>
-          </select>
-        </label>
+        </span>
       </div>
     </div>
   </div>

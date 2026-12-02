@@ -37,15 +37,26 @@
 }
 
 /* Golden Hour brand utility overrides for existing components */
-.bg-blue-600, .bg-blue-700, .bg-blue-500 { background-color: #394638 !important; }
+.bg-blue-600, .bg-blue-700, .bg-blue-500 { background-color: #394638 !important; color: #FFFFFF !important; }
 .hover\:bg-blue-700:hover, .hover\:bg-blue-600:hover { background-color: #2D392C !important; }
 .text-blue-600, .text-blue-700, .text-blue-500, .text-blue-400 { color: #394638 !important; }
-.dark .text-blue-400, .dark .text-blue-300 { color: #D5A84B !important; }
+.dark .text-blue-600, .dark .text-blue-700, .dark .text-blue-500, .dark .text-blue-400, .dark .text-blue-300 { color: #E2BE6E !important; }
+.bg-blue-600.text-blue-600, .dark .bg-blue-600, .dark .bg-blue-700 { color: #FFFFFF !important; }
 .border-blue-600, .border-blue-500 { border-color: #394638 !important; }
+.dark .border-blue-600, .dark .border-blue-500 { border-color: #D5A84B !important; }
 .ring-blue-600, .focus\:ring-blue-600:focus, .focus\:ring-blue-100:focus { --tw-ring-color: #394638 !important; }
 .bg-blue-50, .bg-blue-100 { background-color: #E7EBE3 !important; }
-.dark .bg-blue-950\/40, .dark .bg-blue-900\/40 { background-color: #252E25 !important; }
+.dark .bg-blue-50, .dark .bg-blue-100, .dark .bg-blue-950\/40, .dark .bg-blue-950\/50, .dark .bg-blue-900\/40 { background-color: #252E25 !important; }
 .selection\:bg-blue-600::selection { background-color: #394638; }
+
+/* Dark mode table header contrast fix (ISS-016 / ISS-017) */
+html.dark thead,
+html.dark thead tr,
+html.dark thead th {
+  background-color: #1E293B !important;
+  color: #E2E8F0 !important;
+  border-color: #334155 !important;
+}
 
 /* Warm ivory page foundation */
 body { background-color: var(--color-bg); }

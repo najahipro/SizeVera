@@ -20,8 +20,8 @@
           <label class="text-xs text-slate-500">Height<input id="custom-height" type="number" min="20" max="1500" step="0.1" value="297" class="mt-1 w-full border px-2 py-1.5 text-sm"></label>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-xs text-slate-500">Spacing X<input id="spacing-x" type="number" min="0.25" max="100" step="0.25" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
-          <label class="text-xs text-slate-500">Spacing Y<input id="spacing-y" type="number" min="0.25" max="100" step="0.25" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Spacing X<input id="spacing-x" type="number" min="0.01" max="100" step="any" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Spacing Y<input id="spacing-y" type="number" min="0.01" max="100" step="any" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <label class="text-xs text-slate-500">Line weight (mm)<input id="line-weight" type="number" min="0.1" max="2" step="0.05" value="0.25" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
@@ -92,7 +92,7 @@
       settings.gridColor = (($("grid-color") as HTMLInputElement)?.value || '#64748b'); settings.backgroundColor = (($("background-color") as HTMLInputElement)?.value || '#ffffff');
       settings.inkSaver = (($('ink-saver') as HTMLInputElement)?.checked || false); settings.showRulers = (($('edge-rulers') as HTMLInputElement)?.checked || false);
       settings.copies = Math.round(readNumber('copies', 1));
-      settings.spacingX = displayToMm(readNumber('spacing-x', 5), settings.unit); settings.spacingY = displayToMm(readNumber('spacing-y', 5), settings.unit);
+      settings.spacingX = readNumber('spacing-x', 5); settings.spacingY = readNumber('spacing-y', 5);
     }
 
     function setError(text: string) { const el = $('graph-error'); if (el) el.textContent = text; }
@@ -134,19 +134,25 @@
       renderPreview();
     }
 
-    root.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',renderPreview));
+    root.querySelectorAll('input,select').forEach(el=>{if(el.id!=='unit')el.addEventListener('input',renderPreview);});
     (($('ink-saver') as HTMLInputElement|null)?.addEventListener('change',(event)=>{const checked=(event.target as HTMLInputElement).checked;if(checked){customColorBeforeInkSaver=String((($('grid-color') as HTMLInputElement)?.value||customColorBeforeInkSaver));}else{const color=$('grid-color') as HTMLInputElement|null;if(color)color.value=customColorBeforeInkSaver;}renderPreview();}));
     (($('unit') as HTMLSelectElement|null)?.addEventListener('change',()=>{
+      const prevUnit=settings.unit;
       const unit=(($('unit') as HTMLSelectElement)?.value||'mm') as GraphSettings['unit'];
+      const sxMm=displayToMm(readNumber('spacing-x',5),prevUnit);
+      const syMm=displayToMm(readNumber('spacing-y',5),prevUnit);
+      const cwMm=displayToMm(readNumber('custom-width',210),prevUnit);
+      const chMm=displayToMm(readNumber('custom-height',297),prevUnit);
       settings.unit=unit;
+      const fmt=(v:number)=>Number(v.toFixed(unit==='in'?3:2));
       const sxEl=$('spacing-x') as HTMLInputElement|null;
       const syEl=$('spacing-y') as HTMLInputElement|null;
       const cwEl=$('custom-width') as HTMLInputElement|null;
       const chEl=$('custom-height') as HTMLInputElement|null;
-      if(sxEl)sxEl.value=String(mmToDisplay(settings.spacingX,unit));
-      if(syEl)syEl.value=String(mmToDisplay(settings.spacingY,unit));
-      if(cwEl)cwEl.value=String(mmToDisplay(settings.customWidth,unit));
-      if(chEl)chEl.value=String(mmToDisplay(settings.customHeight,unit));
+      if(sxEl)sxEl.value=String(fmt(mmToDisplay(sxMm,unit)));
+      if(syEl)syEl.value=String(fmt(mmToDisplay(syMm,unit)));
+      if(cwEl)cwEl.value=String(fmt(mmToDisplay(cwMm,unit)));
+      if(chEl)chEl.value=String(fmt(mmToDisplay(chMm,unit)));
       renderPreview();
     }));
     (($('graph-reset') as HTMLElement|null)?.addEventListener('click',()=>{settings={...defaults};applySettings();}));

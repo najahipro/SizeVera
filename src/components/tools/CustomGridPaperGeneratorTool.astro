@@ -20,8 +20,8 @@
           <label class="text-xs text-slate-500">Height<input id="custom-page-height" type="number" min="20" max="1500" step="0.1" value="297" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
         </div>
         <div id="custom-spacing-fields" class="grid grid-cols-2 gap-2">
-          <label class="text-xs text-slate-500">Cell width<input id="custom-spacing-x" type="number" min="0.25" max="200" step="0.25" value="20" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
-          <label class="text-xs text-slate-500">Cell height<input id="custom-spacing-y" type="number" min="0.25" max="200" step="0.25" value="10" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Cell width<input id="custom-spacing-x" type="number" min="0.01" max="200" step="any" value="20" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-500">Cell height<input id="custom-spacing-y" type="number" min="0.01" max="200" step="any" value="10" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
         </div>
         <div id="custom-count-fields" class="hidden grid grid-cols-2 gap-2">
           <label class="text-xs text-slate-500">Columns<input id="custom-columns" type="number" min="1" max="100" value="9" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
@@ -87,7 +87,7 @@
     let settings: CustomSettings={...defaults};
 
     function readNumber(id:string,fallback:number){const el=$(id) as HTMLInputElement|null;const n=Number(el?.value);return Number.isFinite(n)?n:fallback}
-    function syncFromControls(){settings.paperId=(($('custom-paper-size') as HTMLSelectElement)?.value||'a4');settings.orientation=(($('custom-orientation') as HTMLSelectElement)?.value||'portrait') as 'portrait'|'landscape';settings.customWidth=displayToMm(readNumber('custom-page-width',210),settings.unit);settings.customHeight=displayToMm(readNumber('custom-page-height',297),settings.unit);settings.margin=readNumber('custom-margin',10);settings.mode=(($('custom-mode') as HTMLSelectElement)?.value||'spacing') as CustomSettings['mode'];settings.unit=(($('custom-unit') as HTMLSelectElement)?.value||'mm') as CustomSettings['unit'];settings.columns=Math.round(readNumber('custom-columns',9));settings.rows=Math.round(readNumber('custom-rows',27));settings.gridWidth=displayToMm(readNumber('custom-grid-width',180),settings.unit);settings.gridHeight=displayToMm(readNumber('custom-grid-height',270),settings.unit);settings.alignment=(($('custom-alignment') as HTMLSelectElement)?.value||'center') as 'start'|'center';settings.lineWeight=readNumber('custom-line-weight',.25);settings.gridColor=(($('custom-grid-color') as HTMLInputElement)?.value||'#64748b');settings.backgroundColor=(($('custom-background-color') as HTMLInputElement)?.value||'#ffffff');settings.inkSaver=(($('custom-ink-saver') as HTMLInputElement)?.checked||false);settings.showRulers=(($('custom-edge-rulers') as HTMLInputElement)?.checked||false);settings.border=(($('custom-border') as HTMLInputElement)?.checked||false);settings.copies=Math.round(readNumber('custom-copies',1));settings.spacingX=displayToMm(readNumber('custom-spacing-x',20),settings.unit);settings.spacingY=displayToMm(readNumber('custom-spacing-y',10),settings.unit);}
+    function syncFromControls(){settings.paperId=(($('custom-paper-size') as HTMLSelectElement)?.value||'a4');settings.orientation=(($('custom-orientation') as HTMLSelectElement)?.value||'portrait') as 'portrait'|'landscape';settings.customWidth=displayToMm(readNumber('custom-page-width',210),settings.unit);settings.customHeight=displayToMm(readNumber('custom-page-height',297),settings.unit);settings.margin=readNumber('custom-margin',10);settings.mode=(($('custom-mode') as HTMLSelectElement)?.value||'spacing') as CustomSettings['mode'];settings.unit=(($('custom-unit') as HTMLSelectElement)?.value||'mm') as CustomSettings['unit'];settings.columns=Math.round(readNumber('custom-columns',9));settings.rows=Math.round(readNumber('custom-rows',27));settings.gridWidth=displayToMm(readNumber('custom-grid-width',180),settings.unit);settings.gridHeight=displayToMm(readNumber('custom-grid-height',270),settings.unit);settings.alignment=(($('custom-alignment') as HTMLSelectElement)?.value||'center') as 'start'|'center';settings.lineWeight=readNumber('custom-line-weight',.25);settings.gridColor=(($('custom-grid-color') as HTMLInputElement)?.value||'#64748b');settings.backgroundColor=(($('custom-background-color') as HTMLInputElement)?.value||'#ffffff');settings.inkSaver=(($('custom-ink-saver') as HTMLInputElement)?.checked||false);settings.showRulers=(($('custom-edge-rulers') as HTMLInputElement)?.checked||false);settings.border=(($('custom-border') as HTMLInputElement)?.checked||false);settings.copies=Math.round(readNumber('custom-copies',1));settings.spacingX=readNumber('custom-spacing-x',20);settings.spacingY=readNumber('custom-spacing-y',10);}
     function setError(text:string){const el=$('custom-grid-error');if(el)el.textContent=text}
     function buildAndValidate(){try{syncFromControls();const doc=buildCustomGridDocument(settings);setError('');return doc}catch(error){setError(error instanceof Error?error.message:'Invalid grid settings.');return null}}
 
@@ -98,23 +98,31 @@
 
     function applySettings(){const setSelect=(id:string,value:string)=>{const el=$(id) as HTMLSelectElement|null;if(el)el.value=value};const setInput=(id:string,value:string|number)=>{const el=$(id) as HTMLInputElement|null;if(el)el.value=String(value)};setSelect('custom-paper-size',settings.paperId);setSelect('custom-orientation',settings.orientation);setSelect('custom-mode',settings.mode);setSelect('custom-unit',settings.unit);setSelect('custom-alignment',settings.alignment);setInput('custom-page-width',mmToDisplay(settings.customWidth,settings.unit));setInput('custom-page-height',mmToDisplay(settings.customHeight,settings.unit));setInput('custom-margin',settings.margin);setInput('custom-spacing-x',mmToDisplay(settings.spacingX,settings.unit));setInput('custom-spacing-y',mmToDisplay(settings.spacingY,settings.unit));setInput('custom-columns',settings.columns);setInput('custom-rows',settings.rows);setInput('custom-grid-width',mmToDisplay(settings.gridWidth,settings.unit));setInput('custom-grid-height',mmToDisplay(settings.gridHeight,settings.unit));setInput('custom-line-weight',settings.lineWeight);setInput('custom-grid-color',settings.gridColor);setInput('custom-background-color',settings.backgroundColor);setInput('custom-copies',settings.copies);const ink=$('custom-ink-saver') as HTMLInputElement|null;if(ink)ink.checked=settings.inkSaver;const border=$('custom-border') as HTMLInputElement|null;if(border)border.checked=settings.border;const rulers=$('custom-edge-rulers') as HTMLInputElement|null;if(rulers)rulers.checked=settings.showRulers;renderPreview()}
 
-    root.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',renderPreview));
+    root.querySelectorAll('input,select').forEach(el=>{if(el.id!=='custom-unit')el.addEventListener('input',renderPreview);});
     (($('custom-ink-saver') as HTMLInputElement|null)?.addEventListener('change',(event)=>{const checked=(event.target as HTMLInputElement).checked;if(checked)customColorBeforeInkSaver=(($('custom-grid-color') as HTMLInputElement)?.value||customColorBeforeInkSaver);else{const color=$('custom-grid-color') as HTMLInputElement|null;if(color)color.value=customColorBeforeInkSaver}renderPreview()}));
     (($('custom-unit') as HTMLSelectElement|null)?.addEventListener('change',()=>{
+      const prevUnit=settings.unit;
       const unit=(($('custom-unit') as HTMLSelectElement)?.value||'mm') as CustomSettings['unit'];
+      const sxMm=displayToMm(readNumber('custom-spacing-x',20),prevUnit);
+      const syMm=displayToMm(readNumber('custom-spacing-y',10),prevUnit);
+      const gwMm=displayToMm(readNumber('custom-grid-width',180),prevUnit);
+      const ghMm=displayToMm(readNumber('custom-grid-height',270),prevUnit);
+      const pwMm=displayToMm(readNumber('custom-page-width',210),prevUnit);
+      const phMm=displayToMm(readNumber('custom-page-height',297),prevUnit);
       settings.unit=unit;
+      const fmt=(v:number)=>Number(v.toFixed(unit==='in'?3:2));
       const sx=$('custom-spacing-x') as HTMLInputElement|null;
       const sy=$('custom-spacing-y') as HTMLInputElement|null;
       const gw=$('custom-grid-width') as HTMLInputElement|null;
       const gh=$('custom-grid-height') as HTMLInputElement|null;
       const pw=$('custom-page-width') as HTMLInputElement|null;
       const ph=$('custom-page-height') as HTMLInputElement|null;
-      if(sx)sx.value=String(mmToDisplay(settings.spacingX,unit));
-      if(sy)sy.value=String(mmToDisplay(settings.spacingY,unit));
-      if(gw)gw.value=String(mmToDisplay(settings.gridWidth,unit));
-      if(gh)gh.value=String(mmToDisplay(settings.gridHeight,unit));
-      if(pw)pw.value=String(mmToDisplay(settings.customWidth,unit));
-      if(ph)ph.value=String(mmToDisplay(settings.customHeight,unit));
+      if(sx)sx.value=String(fmt(mmToDisplay(sxMm,unit)));
+      if(sy)sy.value=String(fmt(mmToDisplay(syMm,unit)));
+      if(gw)gw.value=String(fmt(mmToDisplay(gwMm,unit)));
+      if(gh)gh.value=String(fmt(mmToDisplay(ghMm,unit)));
+      if(pw)pw.value=String(fmt(mmToDisplay(pwMm,unit)));
+      if(ph)ph.value=String(fmt(mmToDisplay(phMm,unit)));
       renderPreview();
     }));
     (($('custom-reset') as HTMLElement|null)?.addEventListener('click',()=>{settings={...defaults};applySettings()}));

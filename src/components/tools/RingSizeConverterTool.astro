@@ -431,9 +431,6 @@
       );
 
       chartTbody.innerHTML = filtered.map(r => {
-        const metrics = getRingMetricsForSize('eu', r.eu);
-        const diameterMm = metrics?.diameterMm ?? r.diamMm;
-        const circumferenceMm = metrics?.circumferenceMm ?? r.circMm;
         return `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
           <td class="py-1.5 px-3 font-semibold">${r.us}</td>
@@ -442,8 +439,8 @@
           <td class="py-1.5 px-3">${r.jp}</td>
           <td class="py-1.5 px-3">${r.ch}</td>
           <td class="py-1.5 px-3">${r.hk}</td>
-          <td class="py-1.5 px-3">${diameterMm.toFixed(2)} mm</td>
-          <td class="py-1.5 px-3">${circumferenceMm.toFixed(2)} mm</td>
+          <td class="py-1.5 px-3">${r.diamMm.toFixed(2)} mm</td>
+          <td class="py-1.5 px-3">${r.circMm.toFixed(2)} mm</td>
         </tr>
       `;
       }).join('');

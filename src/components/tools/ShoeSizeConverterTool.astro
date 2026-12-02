@@ -260,7 +260,7 @@
               <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 font-semibold text-slate-600 dark:text-slate-400">
                 <th class="py-2.5 px-3">Brand</th>
                 <th class="py-2.5 px-3">EU Size</th>
-                <th class="py-2.5 px-3">US Men</th>
+                <th id="brand-table-us-heading" class="py-2.5 px-3">US Men</th>
                 <th class="py-2.5 px-3">UK Size</th>
                 <th class="py-2.5 px-3">Published Length Ref</th>
                 <th class="py-2.5 px-3 text-right">Official Chart</th>
@@ -604,6 +604,13 @@
         womenOptions.forEach(option => {
           (option as HTMLOptionElement).disabled = state.cat === 'kids';
         });
+        root.querySelectorAll('option[value="us_m"]').forEach(option => {
+          (option as HTMLOptionElement).textContent = state.cat === 'kids' ? 'US Kids / Youth' : 'US Men';
+        });
+        const brandUsTh = root.querySelector('#brand-table-us-heading');
+        if (brandUsTh) {
+          brandUsTh.textContent = state.cat === 'kids' ? 'US Kids / Youth' : state.cat === 'women' ? 'US Women' : 'US Men';
+        }
         if (state.cat === 'kids') {
           if (state.fromSys === 'us_w') state.fromSys = 'us_m';
           if (state.toSys === 'us_w') state.toSys = 'us_m';

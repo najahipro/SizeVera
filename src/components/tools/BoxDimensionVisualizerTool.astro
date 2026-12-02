@@ -488,6 +488,11 @@
 
       // Results Table
       const baseVol = evaluated[0]?.capacityLiters || 1;
+      const CM_TO_UNIT: Record<string, number> = { mm: 10, cm: 1, m: 0.01, in: 1 / 2.54, ft: 1 / 30.48 };
+      const linMult = CM_TO_UNIT[state.unit] ?? 1;
+      const areaMult = linMult * linMult;
+      const volMult = linMult * linMult * linMult;
+      const maxFrac = state.unit === 'm' || state.unit === 'ft' ? 3 : 1;
       tbody.innerHTML = evaluated.map(b => {
         if (!b) return '';
         const relPct = ((b.capacityLiters / baseVol) * 100).toFixed(1) + '%';
@@ -501,9 +506,9 @@
             <td class="px-4 py-2">${fmtLen(b.external.length)} ${u}</td>
             <td class="px-4 py-2">${fmtLen(b.external.width)} ${u}</td>
             <td class="px-4 py-2">${fmtLen(b.external.height)} ${u}</td>
-            <td class="px-4 py-2">${(b.volumeCm3).toLocaleString(undefined, { maximumFractionDigits: 1 })} cm³</td>
+            <td class="px-4 py-2">${(b.volumeCm3 * volMult).toLocaleString(undefined, { maximumFractionDigits: maxFrac })} ${u}³</td>
             <td class="px-4 py-2 font-semibold text-blue-600 dark:text-blue-400">${b.capacityLiters.toFixed(2)} L</td>
-            <td class="px-4 py-2">${(b.surfaceAreaCm2).toLocaleString(undefined, { maximumFractionDigits: 1 })} cm²</td>
+            <td class="px-4 py-2">${(b.surfaceAreaCm2 * areaMult).toLocaleString(undefined, { maximumFractionDigits: maxFrac })} ${u}²</td>
             <td class="px-4 py-2">${fmtLen(b.spaceDiagonal)} ${u}</td>
             <td class="px-4 py-2 text-slate-500">${relPct}</td>
           </tr>

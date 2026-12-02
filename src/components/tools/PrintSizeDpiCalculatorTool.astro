@@ -676,6 +676,7 @@
   }
 
   function initApp() {
+    if (!document.getElementById('in-m1-w')) return;
     // Mode tabs
     const tab1 = document.getElementById('tab-px-to-print');
     const tab2 = document.getElementById('tab-print-to-px');

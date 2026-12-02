@@ -67,18 +67,18 @@ export const ADULT_MEN_TABLE: ShoeSizeEntry[] = [
  * Verified Adult Women International Reference Chart
  */
 export const ADULT_WOMEN_TABLE: ShoeSizeEntry[] = [
-  { eu: '35',   us_m: '3.5', us_w: '5',   uk: '2.5', cm: 22.0, inches: 8.66 },
-  { eu: '35.5', us_m: '4',   us_w: '5.5', uk: '3',   cm: 22.5, inches: 8.86 },
-  { eu: '36',   us_m: '4.5', us_w: '6',   uk: '3.5', cm: 23.0, inches: 9.06 },
-  { eu: '37',   us_m: '5',   us_w: '6.5', uk: '4',   cm: 23.5, inches: 9.25 },
-  { eu: '37.5', us_m: '5.5', us_w: '7',   uk: '4.5', cm: 24.0, inches: 9.45 },
-  { eu: '38',   us_m: '6',   us_w: '7.5', uk: '5',   cm: 24.5, inches: 9.65 },
-  { eu: '38.5', us_m: '6.5', us_w: '8',   uk: '5.5', cm: 25.0, inches: 9.84 },
-  { eu: '39',   us_m: '7',   us_w: '8.5', uk: '6',   cm: 25.5, inches: 10.04 },
-  { eu: '40',   us_m: '7.5', us_w: '9',   uk: '6.5', cm: 26.0, inches: 10.24 },
-  { eu: '40.5', us_m: '8',   us_w: '9.5', uk: '7',   cm: 26.5, inches: 10.43 },
-  { eu: '41',   us_m: '8.5', us_w: '10',  uk: '7.5', cm: 27.0, inches: 10.63 },
-  { eu: '42',   us_m: '9.5', us_w: '11',  uk: '8.5', cm: 28.0, inches: 11.02 }
+  { eu: '35',   us_m: '3',   us_w: '4.5', uk: '2.5', cm: 21.5, inches: 8.46 },
+  { eu: '35.5', us_m: '3.5', us_w: '5',   uk: '3',   cm: 22.0, inches: 8.66 },
+  { eu: '36',   us_m: '4',   us_w: '5.5', uk: '3.5', cm: 22.5, inches: 8.86 },
+  { eu: '37',   us_m: '4.5', us_w: '6',   uk: '4',   cm: 23.0, inches: 9.06 },
+  { eu: '37.5', us_m: '5',   us_w: '6.5', uk: '4.5', cm: 23.5, inches: 9.25 },
+  { eu: '38',   us_m: '5.5', us_w: '7',   uk: '5',   cm: 23.8, inches: 9.37 },
+  { eu: '38.5', us_m: '6',   us_w: '7.5', uk: '5.5', cm: 24.0, inches: 9.45 },
+  { eu: '39',   us_m: '6.5', us_w: '8',   uk: '6',   cm: 24.5, inches: 9.65 },
+  { eu: '40',   us_m: '7',   us_w: '8.5', uk: '6.5', cm: 25.0, inches: 9.84 },
+  { eu: '40.5', us_m: '7.5', us_w: '9',   uk: '7',   cm: 25.5, inches: 10.04 },
+  { eu: '41',   us_m: '8',   us_w: '9.5', uk: '7.5', cm: 26.0, inches: 10.24 },
+  { eu: '42',   us_m: '8.5', us_w: '10',  uk: '8',   cm: 26.5, inches: 10.43 }
 ];
 
 /**

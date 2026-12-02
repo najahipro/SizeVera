@@ -137,8 +137,11 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
   // Robust Dropdown & Mega Menu interaction engine for Size Comparison & All Tools
   const wrappers = document.querySelectorAll<HTMLElement>('.nav-dropdown-wrapper');
   let closeTimeout: number | undefined;
+  let openedVia: 'hover' | 'click' | null = null;
+  let lastOpenTs = 0;
 
   function closeAllDropdowns() {
+    openedVia = null;
     wrappers.forEach(wrap => {
       const btn = wrap.querySelector<HTMLButtonElement>('.nav-trigger-btn');
       const panel = wrap.querySelector<HTMLElement>('.dropdown-panel');
@@ -151,7 +154,7 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
     });
   }
 
-  function openDropdown(wrap: HTMLElement) {
+  function openDropdown(wrap: HTMLElement, source: 'hover' | 'click') {
     if (closeTimeout) {
       clearTimeout(closeTimeout);
       closeTimeout = undefined;
@@ -180,6 +183,8 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
     btn.classList.add('text-blue-600');
     panel.classList.remove('hidden');
     chevron?.classList.add('rotate-180');
+    openedVia = source;
+    lastOpenTs = Date.now();
   }
 
   wrappers.forEach(wrap => {
@@ -187,23 +192,29 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
 
     // Desktop hover intent with slight grace period to prevent flickering
     wrap.addEventListener('mouseenter', () => {
-      openDropdown(wrap);
+      if (openedVia !== 'click') {
+        openDropdown(wrap, 'hover');
+      }
     });
 
     wrap.addEventListener('mouseleave', () => {
-      closeTimeout = window.setTimeout(() => {
-        closeAllDropdowns();
-      }, 180);
+      if (openedVia === 'hover') {
+        closeTimeout = window.setTimeout(() => {
+          closeAllDropdowns();
+        }, 180);
+      }
     });
 
-    // Click / Touch Toggle
+    // Click / Touch / Keyboard Toggle (does not immediately close a menu just opened by hover)
     btn?.addEventListener('click', (e) => {
       e.stopPropagation();
       const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-      if (isExpanded) {
+      if (isExpanded && openedVia === 'click') {
         closeAllDropdowns();
+      } else if (isExpanded && openedVia === 'hover' && Date.now() - lastOpenTs < 600) {
+        openedVia = 'click';
       } else {
-        openDropdown(wrap);
+        openDropdown(wrap, 'click');
       }
     });
   });

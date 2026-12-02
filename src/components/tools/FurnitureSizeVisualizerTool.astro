@@ -295,12 +295,12 @@
             <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
               <label class="flex items-center gap-1">
                 <span>W:</span>
-                <input type="number" step="5" data-card-w="${item.id}" value="${(item.width * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                <input type="number" step="${state.unit === 'm' || state.unit === 'ft' ? '0.1' : state.unit === 'in' ? '1' : '5'}" data-card-w="${item.id}" value="${(item.width * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' ? 2 : state.unit === 'in' ? 1 : 0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
                 <span>${u}</span>
               </label>
               <label class="flex items-center gap-1">
                 <span>L:</span>
-                <input type="number" step="5" data-card-l="${item.id}" value="${(item.length * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                <input type="number" step="${state.unit === 'm' || state.unit === 'ft' ? '0.1' : state.unit === 'in' ? '1' : '5'}" data-card-l="${item.id}" value="${(item.length * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' ? 2 : state.unit === 'in' ? 1 : 0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
                 <span>${u}</span>
               </label>
             </div>
@@ -399,14 +399,17 @@
       const oobAlert = root.querySelector('#out-of-bounds-alert');
       const collAlert = root.querySelector('#collision-alert');
 
-      if (roomAreaEl) roomAreaEl.textContent = `${analysis.roomAreaM2.toFixed(2)} m²`;
-      if (statTotal) statTotal.textContent = `${analysis.roomAreaM2.toFixed(2)} m²`;
-      if (statOccupied) statOccupied.textContent = `${analysis.occupiedAreaM2.toFixed(2)} m²`;
-      if (statFootprint) statFootprint.textContent = `${analysis.totalFootprintM2.toFixed(2)} m²`;
-      if (statUncovered) statUncovered.textContent = `${analysis.uncoveredAreaM2.toFixed(2)} m²`;
+      const isImp = state.unit === 'ft' || state.unit === 'in';
+      const areaMult = isImp ? 10.7639104 : 1;
+      const areaU = isImp ? 'ft²' : 'm²';
+      if (roomAreaEl) roomAreaEl.textContent = `${(analysis.roomAreaM2 * areaMult).toFixed(2)} ${areaU}`;
+      if (statTotal) statTotal.textContent = `${(analysis.roomAreaM2 * areaMult).toFixed(2)} ${areaU}`;
+      if (statOccupied) statOccupied.textContent = `${(analysis.occupiedAreaM2 * areaMult).toFixed(2)} ${areaU}`;
+      if (statFootprint) statFootprint.textContent = `${(analysis.totalFootprintM2 * areaMult).toFixed(2)} ${areaU}`;
+      if (statUncovered) statUncovered.textContent = `${(analysis.uncoveredAreaM2 * areaMult).toFixed(2)} ${areaU}`;
       if (statPct) statPct.textContent = `${analysis.occupancyPercent.toFixed(2)}%`;
       if (headline) {
-        headline.textContent = `Floor occupancy: ${analysis.occupancyPercent.toFixed(2)}% (${analysis.occupiedAreaM2.toFixed(2)} m² occupied)`;
+        headline.textContent = `Floor occupancy: ${analysis.occupancyPercent.toFixed(2)}% (${(analysis.occupiedAreaM2 * areaMult).toFixed(2)} ${areaU} occupied)`;
       }
 
       if (oobAlert) {

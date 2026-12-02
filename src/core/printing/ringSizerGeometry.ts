@@ -73,13 +73,14 @@ function addHeader(items: VectorItem[], widthMm: number, heightMm: number, margi
   items.push({ type: 'line', x1: calibrationX + 25, y1: margin + 16, x2: calibrationX + 25, y2: margin + 20, stroke: ink, widthMm: 0.35 });
   items.push({ type: 'line', x1: calibrationX + 50, y1: margin + 16, x2: calibrationX + 50, y2: margin + 20, stroke: ink, widthMm: 0.35 });
   items.push({ type: 'text', x: calibrationX + 25, y: margin + 23, text: '50 mm horizontal', sizeMm: 1.6, color: ink, align: 'center' });
-  const verticalX = margin + 2.5;
-  const verticalStart = margin + (mode === 'circles' ? 35 : 2);
+  const verticalX = mode === 'strip' ? widthMm - margin - 2.5 : margin + 2.5;
+  const verticalStart = margin + 35;
   items.push({ type: 'line', x1: verticalX, y1: verticalStart, x2: verticalX, y2: verticalStart + 50, stroke: ink, widthMm: 0.35 });
   for (const y of [verticalStart, verticalStart + 25, verticalStart + 50]) {
     items.push({ type: 'line', x1: verticalX - 2, y1: y, x2: verticalX + 2, y2: y, stroke: ink, widthMm: 0.35 });
   }
-  items.push({ type: 'text', x: margin + 4, y: verticalStart + 25, text: '50 mm vertical', sizeMm: 1.4, color: ink, rotation: -90 });
+  const verticalLabelX = mode === 'strip' ? verticalX - 3 : margin + 4;
+  items.push({ type: 'text', x: verticalLabelX, y: verticalStart + 25, text: '50 mm vertical', sizeMm: 1.4, color: ink, rotation: -90 });
   items.push({ type: 'text', x: widthMm / 2, y: margin + 29, text: `Page ${page} of ${pages} · ${widthMm} × ${heightMm} mm · ${margin} mm margins`, sizeMm: 1.4, color: ink, align: 'center' });
 }
 
@@ -222,9 +223,9 @@ function buildStripPage(config: RingSizerConfig, paper: ResolvedPaper, entries: 
       items.push({ type: 'text', x: legendX, y: legendTop + (index + 1) * 3.5, text: `${index + 1}. ${config.system.toUpperCase()} ${entry[config.system]} · ${entry.circMm.toFixed(2)} mm`, sizeMm: 1.5, color: ink });
     });
   }
-  items.push({ type: 'text', x: margin, y: paper.heightMm - margin - 13, text: 'Cut out the strip. Wrap snugly around the finger and align zero at the overlap.', sizeMm: 1.6, color: ink });
-  items.push({ type: 'text', x: margin, y: paper.heightMm - margin - 10, text: 'Read the numbered circumference mark at zero, then find its size in the key.', sizeMm: 1.6, color: ink });
-  items.push({ type: 'text', x: paper.widthMm / 2, y: paper.heightMm - margin - 3, text: 'Check fit with a jeweler; paper, placement, and band width affect results.', sizeMm: 1.5, color: ink, align: 'center' });
+  items.push({ type: 'text', x: margin, y: paper.heightMm - margin - 15, text: 'Cut out the strip. Wrap snugly around the finger and align zero at the overlap.', sizeMm: 1.55, color: ink });
+  items.push({ type: 'text', x: margin, y: paper.heightMm - margin - 12, text: 'Read the numbered circumference mark at zero, then find its size in the key.', sizeMm: 1.55, color: ink });
+  items.push({ type: 'text', x: paper.widthMm / 2, y: paper.heightMm - margin - 9, text: 'Check fit with a jeweler; paper, placement, and band width affect results.', sizeMm: 1.5, color: ink, align: 'center' });
   addFooter(items, paper.widthMm, paper.heightMm, margin);
   return { widthMm: paper.widthMm, heightMm: paper.heightMm, orientation: 'portrait', marginsMm: margin, items };
 }

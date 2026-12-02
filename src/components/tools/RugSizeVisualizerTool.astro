@@ -301,13 +301,13 @@
             <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
               <label class="flex items-center gap-1">
                 <span>${rug.shape === 'circle' ? 'Dia:' : 'W:'}</span>
-                <input type="number" step="5" data-rug-w="${rug.id}" value="${(rug.w * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                <input type="number" step="${state.unit === 'm' || state.unit === 'ft' ? '0.1' : state.unit === 'in' ? '1' : '5'}" data-rug-w="${rug.id}" value="${(rug.w * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' ? 2 : state.unit === 'in' ? 1 : 0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
                 <span>${u}</span>
               </label>
               ${rug.shape === 'rect' ? `
                 <label class="flex items-center gap-1">
                   <span>L:</span>
-                  <input type="number" step="5" data-rug-l="${rug.id}" value="${(rug.l * UNIT_MULT[state.unit]).toFixed(0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                  <input type="number" step="${state.unit === 'm' || state.unit === 'ft' ? '0.1' : state.unit === 'in' ? '1' : '5'}" data-rug-l="${rug.id}" value="${(rug.l * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' ? 2 : state.unit === 'in' ? 1 : 0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
                   <span>${u}</span>
                 </label>
               ` : `<span></span>`}

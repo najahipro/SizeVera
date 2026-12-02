@@ -1032,6 +1032,7 @@
   }
 
   function initApp() {
+    if (!document.getElementById('env-controls-find')) return;
     // Mode tabs
     const tabFind = document.getElementById('tab-find');
     const tabCompare = document.getElementById('tab-compare');

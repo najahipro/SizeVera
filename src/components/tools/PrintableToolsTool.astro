@@ -590,10 +590,10 @@ const titles: Record<string,string> = {
   });
   ($('reset-ring-sizer') as HTMLElement|null)?.addEventListener('click',()=>{
     const setValue=(id:string,value:string)=>{const input=$(id) as HTMLInputElement|HTMLSelectElement|null;if(input)input.value=value;};
-    setValue('mode','circles');setValue('system','us');setValue('min','4');setValue('max','13');setValue('increment','0.5');setValue('paper','a4');setValue('paper-orientation','portrait');setValue('margin','10');setValue('custom-width','210');setValue('custom-height','297');
+    setValue('mode','circles');setValue('system','us');updateRingSizeOptions(true);setValue('min','4');setValue('max','13');setValue('increment','0.5');setValue('paper','a4');setValue('paper-orientation','portrait');setValue('margin','10');setValue('custom-width','210');setValue('custom-height','297');
     const customGroup=($('custom-width') as HTMLInputElement|null)?.parentElement?.parentElement;
     customGroup?.classList.add('hidden');
-    activePage=0;renderSvg();
+    activePage=0;zoom=78;const zoomLabel=$('zoom-label');if(zoomLabel)zoomLabel.textContent='78%';renderSvg();
   });
   ($('reset-protractor') as HTMLElement|null)?.addEventListener('click',()=>{
     const setValue=(id:string,value:string)=>{const el=$(id) as HTMLInputElement|HTMLSelectElement|null;if(el)el.value=value;};
