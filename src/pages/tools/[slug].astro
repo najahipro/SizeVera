@@ -89,20 +89,20 @@ let pageTitle = `${tool.name} — Free Online Measurement Tool | SizeVera`;
 let pageDescription = tool.description;
 
 if (isActualSize) {
-  pageTitle = 'Actual Size Visualizer – View Real Object Dimensions Online | SizeVera';
-  pageDescription = 'Visualize objects at their actual size with SizeVera. Enter dimensions in millimeters, centimeters or inches, calibrate your screen, and preview rectangles, squares and circles.';
+  pageTitle = 'Actual Size Visualizer – Preview Dimensions on Screen | SizeVera';
+  pageDescription = 'Preview the dimensions of a rectangle, square or circle on your calibrated screen before buying or measuring an object.';
 } else if (isObjectComparison) {
-  pageTitle = 'Object Size Comparison – Compare Dimensions Visually | SizeVera';
-  pageDescription = 'Compare the dimensions of everyday objects side by side or overlaid on a shared scale. Choose from standard presets or enter custom millimeter, centimeter, or inch values.';
+  pageTitle = 'Object Size Comparison Tool – Compare Sizes Visually | SizeVera';
+  pageDescription = 'Compare object dimensions side by side or overlaid on a shared scale. Check relative widths, heights and sizes in your browser.';
 } else if (isProtractor) {
-  pageTitle = 'Online Protractor – Measure Angles Online (180° & 360°) | SizeVera';
-  pageDescription = 'Measure angles interactively on your screen or overlay a digital protractor onto local photos in 180° semicircle and 360° circular modes with degree snapping and radians.';
+  pageTitle = 'Online Protractor – Measure Angles in 180° & 360° | SizeVera';
+  pageDescription = 'Measure angles online with a free interactive protractor. Use 180° or 360° mode and measure angles on your screen or in an image.';
 } else if (isCircleVisualizer) {
-  pageTitle = 'Circle Size Visualizer – Actual Size Circle Calculator | SizeVera';
-  pageDescription = 'Calculate circle dimensions and visualize the actual size of any circular object. Synchronize diameter, radius, circumference, and area with screen calibration.';
+  pageTitle = 'Circle Calculator – Area, Circumference, Radius & Diameter | SizeVera';
+  pageDescription = "Calculate a circle's area, circumference, radius and diameter from a known measurement, and visualize its dimensions instantly.";
 } else if (isOnlineRuler) {
-  pageTitle = 'Online Ruler — Actual Size On-Screen Measurement | SizeVera';
-  pageDescription = 'Measure physical objects in true 1:1 scale on your screen with calibrated millimeter and fractional inch readouts for everyday reference.';
+  pageTitle = 'Online Ruler – Actual Size in CM, MM & Inches | SizeVera';
+  pageDescription = 'Measure objects on your screen in centimeters, millimeters or inches. Calibrate the free online ruler to your display for actual-size measurements.';
 } else if (isTvComparison) {
   pageTitle = 'TV Size Comparison – Compare Television Dimensions & Screen Area | SizeVera';
   pageDescription = 'Compare 32 to 100-inch TV dimensions side by side or overlaid. Calculate exact width, height, screen area percentage differences, and viewing distance.';
@@ -426,7 +426,7 @@ const fallbackRelated = TOOLS.filter(t => t.category === tool.category && t.id !
       <section class="text-center flex flex-col items-center gap-1 pt-2 pb-1">
         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
           {isActualSize && 'Actual Size Visualizer'}
-          {isOnlineRuler && 'Online Ruler — Actual Size'}
+          {isOnlineRuler && 'Online Ruler'}
           {isObjectComparison && 'Object Size Comparison'}
           {isProtractor && 'Online Protractor'}
           {isCircleVisualizer && 'Circle Size Visualizer'}
