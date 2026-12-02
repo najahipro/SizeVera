@@ -89,20 +89,20 @@ let pageTitle = `${tool.name} — Free Online Measurement Tool | SizeVera`;
 let pageDescription = tool.description;
 
 if (isActualSize) {
-  pageTitle = 'Actual Size Visualizer – Preview Dimensions on Screen | SizeVera';
-  pageDescription = 'Preview the dimensions of a rectangle, square or circle on your calibrated screen before buying or measuring an object.';
+  pageTitle = 'Actual Size Visualizer – See Real Dimensions on Screen | SizeVera';
+  pageDescription = 'Visualize the actual size of rectangles and circles in cm, mm or inches. Preview physical dimensions on your calibrated screen.';
 } else if (isObjectComparison) {
-  pageTitle = 'Object Size Comparison Tool – Compare Sizes Visually | SizeVera';
-  pageDescription = 'Compare object dimensions side by side or overlaid on a shared scale. Check relative widths, heights and sizes in your browser.';
+  pageTitle = 'Size Comparison Tool – Compare Objects Visually | SizeVera';
+  pageDescription = 'Compare object sizes and dimensions side by side or overlaid. Visualize differences in width, height and area on a shared scale.';
 } else if (isProtractor) {
-  pageTitle = 'Online Protractor – Measure Angles in 180° & 360° | SizeVera';
-  pageDescription = 'Measure angles online with a free interactive protractor. Use 180° or 360° mode and measure angles on your screen or in an image.';
+  pageTitle = 'Online Protractor – Free Digital Angle Measuring Tool | SizeVera';
+  pageDescription = 'Measure angles online with a free digital protractor. Use 180° and 360° modes to measure angles on your screen or from an image.';
 } else if (isCircleVisualizer) {
   pageTitle = 'Circle Calculator – Area, Circumference, Radius & Diameter | SizeVera';
-  pageDescription = "Calculate a circle's area, circumference, radius and diameter from a known measurement, and visualize its dimensions instantly.";
+  pageDescription = 'Calculate circle area, circumference, radius and diameter from a known measurement. Visualize circle dimensions instantly.';
 } else if (isOnlineRuler) {
-  pageTitle = 'Online Ruler – Actual Size in CM, MM & Inches | SizeVera';
-  pageDescription = 'Measure objects on your screen in centimeters, millimeters or inches. Calibrate the free online ruler to your display for actual-size measurements.';
+  pageTitle = 'Free Online Ruler – Actual Size in CM, MM & Inches | SizeVera';
+  pageDescription = 'Measure objects at actual size with a free online ruler in centimeters, millimeters and inches. Calibrate your screen on desktop or mobile.';
 } else if (isTvComparison) {
   pageTitle = 'TV Size Comparison – Compare Television Dimensions & Screen Area | SizeVera';
   pageDescription = 'Compare 32 to 100-inch TV dimensions side by side or overlaid. Calculate exact width, height, screen area percentage differences, and viewing distance.';
@@ -411,15 +411,30 @@ if (tool.id === 'ring-sizer') {
   relatedToolCards = allActiveTools.filter(t => t.id !== tool.id).slice(0, 4);
 }
 const fallbackRelated = TOOLS.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 4);
+const isBatch01Tool = isOnlineRuler || isActualSize || isObjectComparison || isProtractor || isCircleVisualizer;
+const batch01Canonical = `https://sizevera.com/tools/${tool.slug}/`;
+const batch01BreadcrumbSchema = isBatch01Tool ? {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sizevera.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Everyday Measurements", "item": "https://sizevera.com/?category=everyday#tools-grid" },
+    { "@type": "ListItem", "position": 3, "name": tool.name, "item": batch01Canonical }
+  ]
+} : null;
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
+  canonical={isBatch01Tool ? batch01Canonical : undefined}
   keywords={tool.keywords}
   noindex={!isAvailable}
   footerVariant={isToolReady ? 'minimal' : 'full'}
 >
+  {batch01BreadcrumbSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(batch01BreadcrumbSchema)} />
+  )}
   {isToolReady ? (
     <div class="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-8">
       <!-- Minimal Page Intro -->
