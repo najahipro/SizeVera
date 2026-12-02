@@ -1,0 +1,40 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogType?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  publishedTime?: string;
+  author?: string;
+  keywords?: string[];
+  noindex?: boolean;
+  footerVariant?: 'full' | 'minimal';
+}
+
+const props = Astro.props;
+---
+
+<BaseLayout {...props}>
+  <Fragment slot="head">
+    <style is:inline>
+      /* Scoped exclusively to pages rendered with BlogLayout (/blog/ and /blog/*) */
+      body,
+      #main-content {
+        background-color: #ffffff !important;
+      }
+      html.dark body,
+      html.dark #main-content {
+        background-color: #0f172a !important;
+      }
+    </style>
+    <slot name="head" />
+  </Fragment>
+
+  <div class="w-full bg-white dark:bg-[#0F172A] transition-colors">
+    <slot />
+  </div>
+</BaseLayout>

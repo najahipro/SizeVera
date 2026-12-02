@@ -1,4 +1,4 @@
-import { TOOLS, BLOG_POSTS } from '../data/tools';
+import { TOOLS, PUBLISHED_BLOG_POSTS } from '../data/tools';
 
 export async function GET() {
   const baseUrl = 'https://sizevera.com';
@@ -19,7 +19,7 @@ export async function GET() {
 
   // Only include ready/available tools in the production sitemap to protect SEO quality
   const toolPages = TOOLS.filter(t => t.status === 'available').map(t => t.path);
-  const blogPages = BLOG_POSTS.map(b => b.path);
+  const blogPages = PUBLISHED_BLOG_POSTS.map(b => b.path);
 
   const allUrls = [...staticPages, ...toolPages, ...blogPages];
 

@@ -4,6 +4,9 @@ import tailwind from '@astrojs/tailwind';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://sizevera.com',
+  devToolbar: {
+    enabled: false,
+  },
   integrations: [tailwind({
     applyBaseStyles: false,
   })],

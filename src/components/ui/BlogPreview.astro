@@ -1,5 +1,5 @@
 ---
-import { BLOG_POSTS } from '../../data/tools';
+import { PUBLISHED_BLOG_POSTS } from '../../data/tools';
 
 interface Props {
   excludeFeatured?: boolean;
@@ -7,8 +7,8 @@ interface Props {
 
 const { excludeFeatured = false } = Astro.props;
 const visiblePosts = excludeFeatured
-  ? BLOG_POSTS.filter(post => !post.featured)
-  : BLOG_POSTS.slice(0, 4);
+  ? PUBLISHED_BLOG_POSTS.filter(post => !post.featured)
+  : PUBLISHED_BLOG_POSTS.slice(0, 4);
 ---
 
 <section class="py-12 lg:py-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">

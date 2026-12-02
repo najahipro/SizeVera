@@ -467,6 +467,7 @@ export interface BlogPostItem {
   readTime: string;
   publishedDate: string;
   isoDate?: string;
+  status: 'published' | 'draft';
   illustrationType: 'ring' | 'ruler' | 'tv' | 'paper' | 'cover';
   coverImage?: string;
   coverImageAlt?: string;
@@ -485,12 +486,14 @@ export const BLOG_POSTS: BlogPostItem[] = [
     readTime: '4 min read',
     publishedDate: 'December 2, 2026',
     isoDate: '2026-12-02',
+    status: 'published',
     illustrationType: 'cover',
     coverImage: '/images/blog/meet-sizevera.webp',
     coverImageAlt: 'Meet SizeVera — Measure anything. Compare everything. Official SizeVera brand cover.',
     featured: true,
     path: '/blog/meet-sizevera/',
   },
+  // Private drafts (unpublished — excluded from public routes, listings, and sitemap)
   {
     id: 'how-to-measure-ring-size-at-home',
     slug: 'how-to-measure-ring-size-at-home',
@@ -499,6 +502,7 @@ export const BLOG_POSTS: BlogPostItem[] = [
     category: 'Fashion & Jewellery',
     readTime: '4 min read',
     publishedDate: 'November 2026',
+    status: 'draft',
     illustrationType: 'ring',
     path: '/blog/how-to-measure-ring-size-at-home',
   },
@@ -510,6 +514,7 @@ export const BLOG_POSTS: BlogPostItem[] = [
     category: 'Everyday Measurements',
     readTime: '5 min read',
     publishedDate: 'November 2026',
+    status: 'draft',
     illustrationType: 'ruler',
     path: '/blog/how-to-calibrate-an-online-ruler',
   },
@@ -521,6 +526,7 @@ export const BLOG_POSTS: BlogPostItem[] = [
     category: 'Electronics & Screens',
     readTime: '6 min read',
     publishedDate: 'November 2026',
+    status: 'draft',
     illustrationType: 'tv',
     path: '/blog/55-vs-65-inch-tv-size-comparison',
   },
@@ -532,7 +538,16 @@ export const BLOG_POSTS: BlogPostItem[] = [
     category: 'Paper & Printing',
     readTime: '3 min read',
     publishedDate: 'November 2026',
+    status: 'draft',
     illustrationType: 'paper',
     path: '/blog/a4-vs-a5-paper-whats-the-difference',
   },
 ];
+
+export const PUBLISHED_BLOG_POSTS: BlogPostItem[] = BLOG_POSTS.filter(
+  post => post.status === 'published'
+);
+
+export const DRAFT_BLOG_POSTS: BlogPostItem[] = BLOG_POSTS.filter(
+  post => post.status === 'draft'
+);

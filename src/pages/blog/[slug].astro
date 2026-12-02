@@ -1,10 +1,10 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogLayout from '../../layouts/BlogLayout.astro';
 import AdSlot from '../../components/ads/AdSlot.astro';
-import { BLOG_POSTS, type BlogPostItem } from '../../data/tools';
+import { PUBLISHED_BLOG_POSTS, type BlogPostItem } from '../../data/tools';
 
 export function getStaticPaths() {
-  return BLOG_POSTS.filter(post => post.slug !== 'meet-sizevera').map(post => ({
+  return PUBLISHED_BLOG_POSTS.filter(post => post.slug !== 'meet-sizevera').map(post => ({
     params: { slug: post.slug },
     props: { post }
   }));
@@ -17,7 +17,7 @@ interface Props {
 const { post } = Astro.props;
 ---
 
-<BaseLayout
+<BlogLayout
   title={`${post.title} — SizeVera Guide`}
   description={post.excerpt}
 >
@@ -88,4 +88,4 @@ const { post } = Astro.props;
     </div>
 
   </article>
-</BaseLayout>
+</BlogLayout>
