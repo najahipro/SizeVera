@@ -6,7 +6,7 @@ import MobileNavDrawer from './MobileNavDrawer.astro';
 import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-[#DDD8CD] dark:border-[#414D40] bg-white dark:bg-[#252E25] transition-colors">
+<header class="sticky top-0 z-40 w-full border-b border-[#DDD8CD] dark:border-[#334155] bg-white dark:bg-[#111827] transition-colors">
   <div class="w-full px-4 sm:px-6 lg:px-8 relative">
     <div class="flex items-center justify-between h-16 gap-4">
 
@@ -217,6 +217,32 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
         openDropdown(wrap, 'click');
       }
     });
+
+    // Explicit keyboard support: Enter / Space / ArrowDown to toggle/open, Escape to close and restore focus
+    btn?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+        if (isExpanded) {
+          closeAllDropdowns();
+        } else {
+          openDropdown(wrap, 'click');
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        openDropdown(wrap, 'click');
+        const firstLink = wrap.querySelector<HTMLAnchorElement>('.dropdown-panel a');
+        firstLink?.focus();
+      }
+    });
+
+    // Close dropdown when keyboard focus leaves the entire wrapper
+    wrap.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !wrap.contains(next)) {
+        closeAllDropdowns();
+      }
+    });
   });
 
   // Close when clicking outside
@@ -227,10 +253,14 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
     }
   });
 
-  // Close when pressing Escape key
+  // Close when pressing Escape key and restore focus to the active trigger button
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const activeWrap = Array.from(wrappers).find(
+        w => w.querySelector('.nav-trigger-btn')?.getAttribute('aria-expanded') === 'true'
+      );
       closeAllDropdowns();
+      activeWrap?.querySelector<HTMLButtonElement>('.nav-trigger-btn')?.focus();
     }
   });
 
@@ -248,7 +278,7 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
     closeIcon?.classList.toggle('hidden');
   });
 
-  // Theme Toggle logic
+  // Theme Toggle logic (delegates to single global BaseLayout source of truth)
   const themeToggle = document.getElementById('theme-toggle');
   const lightIcon = document.getElementById('theme-toggle-light-icon');
   const darkIcon = document.getElementById('theme-toggle-dark-icon');
@@ -262,18 +292,23 @@ import { SIZE_COMPARISON_DROPDOWN } from '../../data/navigation';
       lightIcon?.classList.add('hidden');
       darkIcon?.classList.remove('hidden');
     }
+    themeToggle?.setAttribute('aria-pressed', String(isDark));
   }
 
   themeToggle?.addEventListener('click', () => {
-    if (document.documentElement.classList.contains('dark')) {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('color-theme', 'light');
+    const toggleFn = (window as any).__sizeveraToggleTheme;
+    if (typeof toggleFn === 'function') {
+      toggleFn();
     } else {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('color-theme', 'dark');
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      localStorage.setItem('color-theme', next);
     }
     updateThemeIcons();
   });
+
+  window.addEventListener('sizevera:themechange', updateThemeIcons);
+  window.addEventListener('pageshow', updateThemeIcons);
   updateThemeIcons();
 
   // Search trigger focus

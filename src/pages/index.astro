@@ -9,13 +9,13 @@ import { TOOLS } from '../data/tools';
   title="SizeVera — Free Online Measurement & Size Tools"
   description="Measure, compare and visualize dimensions with free, easy-to-use online tools."
 >
-  <div class="w-full bg-[#F2EBDD] dark:bg-[#181E18] transition-colors">
+  <div class="w-full bg-[#F2EBDD] dark:bg-[#0F172A] transition-colors">
     <!-- 2. HERO SECTION -->
     <section id="search-section" class="pt-9 pb-3 sm:pt-11 sm:pb-4">
       <div class="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 text-center">
 
         <!-- Main Heading: Single centered line on desktop -->
-        <h1 class="text-3xl sm:text-4xl lg:text-[46px] xl:text-[48px] font-bold text-[#20251F] dark:text-[#F2EBDD] tracking-tight leading-[1.15]">
+        <h1 class="text-3xl sm:text-4xl lg:text-[46px] xl:text-[48px] font-bold text-[#20251F] dark:text-[#F1F5F9] tracking-tight leading-[1.15]">
           Free Online Measurement &amp; Size Tools
         </h1>
 
@@ -177,9 +177,9 @@ import { TOOLS } from '../data/tools';
           const isSelected = b.dataset.categoryId === catId;
           b.setAttribute('aria-selected', String(isSelected));
           if (isSelected) {
-            b.className = 'category-tab-btn inline-flex items-center justify-center px-4 py-2 rounded-full text-sm sm:text-[15px] font-medium whitespace-nowrap transition-all duration-150 select-none border bg-[#394638] border-[#394638] text-white shadow-xs';
+            b.className = 'category-tab-btn inline-flex items-center justify-center px-4 py-2 rounded-full text-sm sm:text-[15px] font-medium whitespace-nowrap transition-all duration-150 select-none border bg-[#1D4ED8] border-[#1D4ED8] text-white shadow-xs';
           } else {
-            b.className = 'category-tab-btn inline-flex items-center justify-center px-4 py-2 rounded-full text-sm sm:text-[15px] font-medium whitespace-nowrap transition-all duration-150 select-none border bg-white dark:bg-[#252E25] border-[#DDD8CD] dark:border-[#414D40] text-[#62685D] dark:text-[#B8C0B3] hover:border-[#394638]/40 hover:bg-[#E7EBE3] dark:hover:bg-[#2B352B]';
+            b.className = 'category-tab-btn inline-flex items-center justify-center px-4 py-2 rounded-full text-sm sm:text-[15px] font-medium whitespace-nowrap transition-all duration-150 select-none border bg-white dark:bg-[#1E293B] border-[#DDD8CD] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1] hover:border-[#1D4ED8]/40 hover:bg-[#EFF6FF] dark:hover:bg-[#334155]';
           }
         });
 

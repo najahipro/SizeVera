@@ -81,10 +81,6 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z M4 9h16M4 15h16M9 4v16M15 4v16"/></svg>
             <span>Grid</span>
           </button>
-          <button id="btn-center" type="button" class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition-colors whitespace-nowrap shadow-2xs">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h3m12 0h3M12 3v3m0 12v3"/></svg>
-            <span>Center</span>
-          </button>
           <button
             id="btn-fullscreen"
             type="button"
@@ -252,7 +248,7 @@
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.stroke}"></span>
-                <span class="text-xs font-bold text-slate-900 dark:text-white">${c.label} (${tv.diagIn}")</span>
+                <span data-tv-header class="text-xs font-bold text-slate-900 dark:text-white">${c.label} (${tv.diagIn}")</span>
               </div>
               ${canRemove ? `
                 <button type="button" data-action="remove" aria-label="Remove ${c.label}" class="w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
@@ -261,12 +257,12 @@
               ` : ''}
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <label class="flex flex-col gap-1">
+            <div class="grid grid-cols-[0.82fr_1.18fr] gap-2">
+              <label class="flex flex-col gap-1 min-w-0">
                 <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Diagonal (in)</span>
-                <input type="number" step="1" min="15" max="150" data-action="diag" value="${tv.diagIn}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
+                <input type="number" step="0.5" min="15" max="150" data-action="diag" value="${tv.diagIn}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 outline-none">
               </label>
-              <label class="flex flex-col gap-1">
+              <label class="flex flex-col gap-1 min-w-0">
                 <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Aspect Ratio</span>
                 <select data-action="ar" class="w-full px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-medium text-slate-900 dark:text-white focus:border-blue-600 outline-none">
                   <option value="16:9" ${tv.arType === '16:9' ? 'selected' : ''}>16:9 Widescreen</option>
@@ -324,8 +320,15 @@
       const availH = 240;
       const scale = Math.min(availW / Math.max(totalW, 1), availH / maxH);
 
+      const isDark = document.documentElement.classList.contains('dark');
+      const primaryTextFill = isDark ? '#F1F5F9' : '#0F172A';
+      const secondaryTextFill = isDark ? '#94A3B8' : '#64748B';
+      const badgeBgFill = isDark ? '#1E293B' : '#FFFFFF';
+      const badgeStroke = isDark ? '#475569' : '#CBD5E1';
+      const baselineStroke = isDark ? '#475569' : '#CBD5E1';
+
       const baselineY = 320;
-      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" />`;
+      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="${baselineStroke}" stroke-width="1" stroke-dasharray="4 4" />`;
 
       // Wall reference visualization
       if (state.showWallRef) {
@@ -357,8 +360,8 @@
           svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
 
           // Clean bottom labels
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0F172A">${item.color.label} — ${item.diagIn}"</text>`;
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 32}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">${item.dims.simplifiedRatio}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="${primaryTextFill}">${item.color.label} — ${item.diagIn}"</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 32}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="${secondaryTextFill}">${item.dims.simplifiedRatio}</text>`;
 
           if (state.showDimensions) {
             const wLabel = state.unit === 'cm' ? `${item.dims.widthCm.toFixed(1)} cm` : `${item.dims.widthIn.toFixed(1)} in`;
@@ -369,8 +372,8 @@
               <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${curX}" y1="${y - 14}" x2="${curX}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${curX + wPx}" y1="${y - 14}" x2="${curX + wPx}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <rect x="${curX + wPx / 2 - 38}" y="${y - 20}" width="76" height="17" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
-              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${wLabel}</text>
+              <rect x="${curX + wPx / 2 - 38}" y="${y - 20}" width="76" height="17" rx="3" fill="${badgeBgFill}" stroke="${badgeStroke}" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${primaryTextFill}">${wLabel}</text>
             `;
 
             // Height leader (left of first, right of subsequent)
@@ -381,8 +384,8 @@
               <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="66" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
-              <text x="${badgeX + 33}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${hLabel}</text>
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="66" height="16" rx="3" fill="${badgeBgFill}" stroke="${badgeStroke}" stroke-width="1" />
+              <text x="${badgeX + 33}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${primaryTextFill}">${hLabel}</text>
             `;
           }
 
@@ -493,7 +496,14 @@
       const val = parseFloat(target.value);
       if (isNaN(val) || val <= 0) return;
 
-      if (action === 'diag') tv.diagIn = Math.min(150, Math.max(15, val));
+      if (action === 'diag') {
+        tv.diagIn = Math.min(150, Math.max(15, val));
+        const idx = state.tvs.indexOf(tv);
+        const headerEl = card.querySelector('[data-tv-header]');
+        if (headerEl && idx >= 0) {
+          headerEl.textContent = `${COLORS[idx % COLORS.length].label} (${tv.diagIn}")`;
+        }
+      }
       if (action === 'arW') tv.arW = val;
       if (action === 'arH') tv.arH = val;
       renderCanvas();
@@ -710,6 +720,9 @@
         document.exitFullscreen?.().catch(() => {});
       }
     });
+
+    const themeObs = new MutationObserver(() => renderCanvas());
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     renderControls();
     renderCanvas();

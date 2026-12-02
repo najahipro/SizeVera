@@ -81,10 +81,29 @@ describe('Shoe Size Converter', () => {
     expect(findShoeBySize('eu', '38', 'men')).toBeUndefined();
   });
 
-  it('only returns manufacturer measurements for the verified category and EU reference', () => {
+  it('returns verified manufacturer measurements per category and EU reference without cross-category substitution', () => {
+    // Men EU 42 & EU 43: all 4 verified manufacturers
     expect(getBrandComparisons('men', '42')).toHaveLength(4);
+    const men43 = getBrandComparisons('men', '43');
+    expect(men43).toHaveLength(4);
+    expect(men43.find(b => b.brand === 'Nike')?.us_m).toBe('9.5');
+    expect(men43.find(b => b.brand === 'Adidas')?.eu).toBe('43 1/3');
+
+    // Men EU 38 does not exist in Adult Men table (must not substitute Kids)
     expect(getBrandComparisons('men', '38')).toHaveLength(0);
-    expect(getBrandComparisons('women', '42')).toHaveLength(0);
-    expect(getBrandComparisons('kids', '38')).toHaveLength(0);
+
+    // Women EU 38 & EU 42: verified Women's rows (must use Women's US sizes)
+    const women38 = getBrandComparisons('women', '38');
+    expect(women38).toHaveLength(4);
+    expect(women38.find(b => b.brand === 'Nike')?.us_w).toBe('7');
+    expect(women38.find(b => b.brand === 'Adidas')?.us_w).toBe('6.5');
+    expect(getBrandComparisons('women', '42')).toHaveLength(4);
+
+    // Kids EU 38: verified Nike, Adidas, Converse Kids rows (no fabricated New Balance Kids)
+    const kids38 = getBrandComparisons('kids', '38');
+    expect(kids38).toHaveLength(3);
+    expect(kids38.find(b => b.brand === 'Nike')?.us_m).toBe('5.5Y');
+    expect(kids38.find(b => b.brand === 'Adidas')?.us_m).toBe('5.5');
+    expect(kids38.find(b => b.brand === 'Converse Chuck Taylor')?.us_m).toBe('5.5Y');
   });
 });

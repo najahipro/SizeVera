@@ -109,7 +109,7 @@
               <button id="btn-m2-custom" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Custom</button>
             </div>
             <div class="relative">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <svg class="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               <input id="m2-preset-search" type="text" autocomplete="off" value="A4 (21.00 × 29.70 cm)" placeholder="Search paper, photo, card..." class="w-full pl-8 pr-8 py-2.5 rounded border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-xs text-slate-900 dark:text-white dark:text-white focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
               <button id="m2-dd-toggle" type="button" aria-label="Toggle print presets" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -558,10 +558,10 @@
     const prHIn = state.m3PrHmm / 25.4;
     const res = calculatePrintResolution(state.m3PxW, state.m3PxH, prWIn, prHIn, state.m3Place);
 
-    let modeDesc = 'Proportional Fit (contained)';
-    if (state.m3Place === 'fit') modeDesc = 'Fit (Proportional, may leave margin)';
-    else if (state.m3Place === 'fill') modeDesc = 'Fill (Proportional, crops overflow)';
-    else modeDesc = 'Stretch (Non-proportional)';
+    let modeDesc = 'Proportional Fit — contained';
+    if (state.m3Place === 'fit') modeDesc = 'Fit — Proportional, may leave margin';
+    else if (state.m3Place === 'fill') modeDesc = 'Fill — Proportional, crops overflow';
+    else modeDesc = 'Stretch — Non-proportional';
 
     const lbl = document.getElementById('res-primary-label');
     const val1 = document.getElementById('res-primary-value');
@@ -972,6 +972,12 @@
       if (inM1H) inM1H.value = '2000';
       if (inM1Ppi) inM1Ppi.value = '300';
       if (chkLock) chkLock.checked = false;
+      document.querySelectorAll('.m1-ppi-btn').forEach(btn => {
+        const active = (btn as HTMLElement).dataset.ppi === '300';
+        btn.className = active
+          ? 'm1-ppi-btn px-xs py-1 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono text-xs font-mono font-semibold'
+          : 'm1-ppi-btn px-xs py-1 rounded-md border border-slate-200 dark:border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-900 dark:bg-slate-800 text-slate-600 dark:text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white font-mono text-xs font-mono';
+      });
       if (tab1 && tab2 && tab3) setActiveTab(tab1, [tab2, tab3]);
       renderAll();
     });

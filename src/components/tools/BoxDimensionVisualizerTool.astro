@@ -433,6 +433,8 @@
           if (bx && act) {
             bx[act] = toCm(inp.value);
             bx.preset = 'custom';
+            const presetSel = boxContainer.querySelector(`select[data-act="preset"][data-id="${bx.id}"]`) as HTMLSelectElement | null;
+            if (presetSel) presetSel.value = 'custom';
             render();
           }
         });
@@ -695,6 +697,7 @@
       root.querySelector('#box-controls-fit')?.classList.add('hidden');
       root.querySelector('#results-compare')?.classList.remove('hidden');
       root.querySelector('#results-fit')?.classList.add('hidden');
+      root.querySelector('#vis-headline')?.classList.remove('hidden');
       render();
     });
 
@@ -708,6 +711,7 @@
       root.querySelector('#box-controls-fit')?.classList.remove('hidden');
       root.querySelector('#results-compare')?.classList.add('hidden');
       root.querySelector('#results-fit')?.classList.remove('hidden');
+      root.querySelector('#vis-headline')?.classList.add('hidden');
       render();
     });
 

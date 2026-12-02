@@ -261,14 +261,17 @@
       root.querySelectorAll('.unit-lbl').forEach(el => {
         el.textContent = UNIT_LBL[state.unit];
       });
+      const dec = (state.unit === 'ft' || state.unit === 'm') ? 2 : state.unit === 'in' ? 1 : 0;
+      const stepVal = (state.unit === 'ft' || state.unit === 'm') ? '0.1' : state.unit === 'in' ? '1' : '10';
+      const fmtInput = (m: number) => (m * UNIT_MULT[state.unit]).toFixed(dec).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
       const rw = root.querySelector('#in-room-w') as HTMLInputElement | null;
       const rl = root.querySelector('#in-room-l') as HTMLInputElement | null;
       const fw = root.querySelector('#in-furn-w') as HTMLInputElement | null;
       const fd = root.querySelector('#in-furn-d') as HTMLInputElement | null;
-      if (rw) rw.value = (state.room.width * UNIT_MULT[state.unit]).toFixed(0);
-      if (rl) rl.value = (state.room.length * UNIT_MULT[state.unit]).toFixed(0);
-      if (fw) fw.value = (state.furn.width * UNIT_MULT[state.unit]).toFixed(0);
-      if (fd) fd.value = (state.furn.depth * UNIT_MULT[state.unit]).toFixed(0);
+      if (rw) { rw.step = stepVal; rw.min = '0.5'; rw.value = fmtInput(state.room.width); }
+      if (rl) { rl.step = stepVal; rl.min = '0.5'; rl.value = fmtInput(state.room.length); }
+      if (fw) { fw.step = stepVal; fw.min = '0.2'; fw.value = fmtInput(state.furn.width); }
+      if (fd) { fd.step = stepVal; fd.min = '0.2'; fd.value = fmtInput(state.furn.depth); }
     }
 
     function renderRugSlots() {
@@ -401,6 +404,22 @@
 
       const roomAreaM2 = state.room.width * state.room.length;
       const roomAreaFt2 = roomAreaM2 * 10.7639;
+      const isImp = state.unit === 'ft' || state.unit === 'in';
+      const panelRoomArea = root.querySelector('#panel-room-area');
+      if (panelRoomArea) {
+        panelRoomArea.textContent = isImp ? `${roomAreaFt2.toFixed(1)} ft²` : `${roomAreaM2.toFixed(2)} m²`;
+      }
+
+      const formatRugBadgeName = (r: RugItem) => {
+        const u = UNIT_LBL[state.unit];
+        const prefixMatch = r.name.match(/^(Rug [A-Z0-9]+)\s*\([^)]*\)$/);
+        if (prefixMatch) {
+          return r.shape === 'rect'
+            ? `${prefixMatch[1]} (${fmtLen(r.w)}×${fmtLen(r.l)} ${u})`
+            : `${prefixMatch[1]} (Ø${fmtLen(r.w)} ${u})`;
+        }
+        return r.name;
+      };
 
       const visibleRugs = state.rugs.filter(r => r.visible);
 
@@ -519,7 +538,7 @@
       }
 
       // Handle Room Placement mode
-      headline.textContent = `Room Placement view (${state.room.width} × ${state.room.length} m)`;
+      headline.textContent = `Room Placement view (${fmtLen(state.room.width)} × ${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]})`;
       const pad = 35;
       svgScale = Math.min((svgW - 2 * pad) / state.room.width, (svgH - 2 * pad) / state.room.length);
       const roomPixW = state.room.width * svgScale;
@@ -548,7 +567,10 @@
       `;
 
       // 1. RENDER RUGS BEHIND FURNITURE!
-      visibleRugs.forEach((r, idx) => {
+      // Render largest rugs first so smaller rugs stay visible on top, and track label rects to prevent any overlap
+      const placedBadgeRects: Array<{ x: number; y: number; w: number; h: number }> = [];
+      const sortedPlacementRugs = [...visibleRugs].sort((a, b) => (b.w * b.l) - (a.w * a.l));
+      sortedPlacementRugs.forEach((r) => {
         const pixX = roomOriginX + r.x * svgScale;
         const pixY = roomOriginY + r.y * svgScale;
         const pixW = r.w * svgScale;
@@ -562,17 +584,25 @@
           markup += `<circle cx="${pixX + pixW / 2}" cy="${pixY + pixL / 2}" r="${pixW / 2}" fill="${r.color}25" stroke="${r.color}" stroke-width="${isSel ? '3' : '2'}"/>`;
         }
 
-        // Smart Rug Labels with Pill Badge positioned at the bottom or offset to avoid furniture occlusion
+        // Smart non-overlapping Rug Labels placed along the bottom edge of each rug
         if (state.showLabels) {
-          const badgeW = 96;
+          const labelText = formatRugBadgeName(r);
+          const badgeW = Math.max(104, Math.min(168, labelText.length * 6.2 + 16));
           const badgeH = 18;
-          // Place label near bottom edge of rug so it is never covered by top-placed furniture
           const badgeX = pixX + pixW / 2 - badgeW / 2;
-          const badgeY = pixY + pixL - badgeH - 6 - (idx * 20);
+          let badgeY = pixY + pixL - badgeH - 4;
+          for (let tries = 0; tries < 6; tries++) {
+            const collides = placedBadgeRects.some(
+              p => !(badgeX + badgeW + 2 < p.x || badgeX > p.x + p.w + 2 || badgeY + badgeH + 2 < p.y || badgeY > p.y + p.h + 2)
+            );
+            if (!collides) break;
+            badgeY -= (badgeH + 3);
+          }
+          placedBadgeRects.push({ x: badgeX, y: badgeY, w: badgeW, h: badgeH });
           markup += `
             <g pointer-events="none">
-              <rect x="${badgeX}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="${r.color}" stroke-width="1.2"/>
-              <text x="${pixX + pixW / 2}" y="${badgeY + 12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="${r.color}">${r.name}</text>
+              <rect x="${badgeX}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="${r.color}" stroke-width="1.2"/>
+              <text x="${pixX + pixW / 2}" y="${badgeY + 12.5}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="${r.color}">${labelText}</text>
             </g>
           `;
         }

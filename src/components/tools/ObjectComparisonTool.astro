@@ -466,33 +466,50 @@
         });
       } else {
         // Overlay Center or Overlay Corner
-        layout.items.forEach(item => {
-          const safeName = escapeXml(item.name);
-          const origObj = objects.find(o => o.id === item.id);
-          const wDisp = origObj ? formatNumber(convertFromMm(origObj.widthMm, currentUnit)) : '0';
-          const hDisp = origObj ? formatNumber(convertFromMm(origObj.shape === 'rectangle' ? origObj.heightMm : origObj.widthMm, currentUnit)) : '0';
+        const isCenterOverlay = currentLayout === 'overlay-center';
+        const svgCenterY = 195;
+        const maxH = Math.max(...layout.items.map(it => it.heightPx), 1);
+        const cornerTopY = Math.max(24, svgCenterY - maxH / 2);
 
+        const positionedItems = layout.items.map(item => {
+          const yPos = isCenterOverlay
+            ? (svgCenterY - item.heightPx / 2)
+            : cornerTopY;
+          return { ...item, yPos };
+        });
+
+        positionedItems.forEach(item => {
           if (item.shape === 'circle') {
             const r = item.widthPx / 2;
             const cx = item.x + r;
-            const cy = item.y + r;
+            const cy = item.yPos + r;
             svgHtml += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
             svgHtml += `<path d="M${cx - 4} ${cy}H${cx + 4}M${cx} ${cy - 4}V${cy + 4}" stroke="${item.color.stroke}" stroke-width="1" opacity="0.6" />`;
           } else {
-            svgHtml += `<rect x="${item.x}" y="${item.y}" width="${item.widthPx}" height="${item.heightPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
+            svgHtml += `<rect x="${item.x}" y="${item.yPos}" width="${item.widthPx}" height="${item.heightPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
           }
+        });
 
-          if (showDimensions) {
+        if (showDimensions) {
+          const maxRight = Math.min(615, Math.max(...positionedItems.map(it => it.x + it.widthPx)) + 16);
+          const minTop = Math.max(28, Math.min(...positionedItems.map(it => it.yPos)) + 12);
+          positionedItems.forEach((item, idx) => {
+            const safeName = escapeXml(item.name);
+            const origObj = objects.find(o => o.id === item.id);
+            const wDisp = origObj ? formatNumber(convertFromMm(origObj.widthMm, currentUnit)) : '0';
+            const hDisp = origObj ? formatNumber(convertFromMm(origObj.shape === 'rectangle' ? origObj.heightMm : origObj.widthMm, currentUnit)) : '0';
             const dimStr = item.shape === 'circle'
               ? `Ø ${wDisp} ${currentUnit}`
               : `${wDisp} × ${hDisp} ${currentUnit}`;
+            const ly = minTop + idx * 18;
             svgHtml += `
-              <text x="${item.x + item.widthPx + 12}" y="${item.y + 12}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500" fill="${item.color.stroke}">
+              <circle cx="${maxRight}" cy="${ly - 3.5}" r="3.5" fill="${item.color.stroke}" />
+              <text x="${maxRight + 8}" y="${ly}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${item.color.stroke}">
                 ${safeName}: ${dimStr}
               </text>
             `;
-          }
-        });
+          });
+        }
       }
 
       elLayer.innerHTML = svgHtml;

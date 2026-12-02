@@ -762,10 +762,18 @@
             : 'shape-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-md text-slate-600 dark:text-slate-400 border border-transparent hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
         });
 
+        const cornerDetails = document.getElementById('corner-radius-details') as HTMLDetailsElement | null;
+        const radiusInp = document.getElementById('input-radius') as HTMLInputElement | null;
         if (state.shape === 'circle') {
           el.rectInputs?.classList.add('hidden');
           el.circleInputs?.classList.remove('hidden');
           el.circleInputs?.classList.add('flex');
+          if (cornerDetails) {
+            cornerDetails.open = false;
+            cornerDetails.classList.add('opacity-50', 'pointer-events-none');
+            cornerDetails.setAttribute('aria-disabled', 'true');
+          }
+          if (radiusInp) radiusInp.disabled = true;
         } else {
           el.rectInputs?.classList.remove('hidden');
           el.circleInputs?.classList.add('hidden');
@@ -773,6 +781,11 @@
           if (el.heightWrap) el.heightWrap.classList.toggle('opacity-50', state.shape === 'square');
           if (el.inputH) el.inputH.disabled = state.shape === 'square';
           if (el.btnRotate) el.btnRotate.classList.toggle('hidden', state.shape === 'square');
+          if (cornerDetails) {
+            cornerDetails.classList.remove('opacity-50', 'pointer-events-none');
+            cornerDetails.removeAttribute('aria-disabled');
+          }
+          if (radiusInp) radiusInp.disabled = false;
         }
         render();
       });

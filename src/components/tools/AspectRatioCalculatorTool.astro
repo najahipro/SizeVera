@@ -340,7 +340,7 @@
     function renderPresets() {
       if (!presetsContainer) return;
       presetsContainer.innerHTML = PRESETS.map(p => {
-        const active = p.rw !== null && Math.abs(state.ratioW / state.ratioH - p.rw / p.rh) < 0.002;
+        const active = p.rw !== null && Math.abs(state.ratioW / state.ratioH - p.rw / p.rh) < 0.0001;
         return `
           <button type="button" data-rw="${p.rw}" data-rh="${p.rh}" class="preset-chip px-2 py-0.5 rounded border text-[11px] font-medium transition-colors ${active ? 'border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
             ${p.label}
@@ -383,6 +383,9 @@
       );
 
       if (scaleBadge) scaleBadge.textContent = `${res.scalePercent}%`;
+      if (inScale && document.activeElement !== inScale && state.origW > 0) {
+        inScale.value = ((state.newW / state.origW) * 100).toFixed(2);
+      }
       if (resOrig) resOrig.textContent = `${fmt(state.origW)} × ${fmt(state.origH)} ${state.unit}`;
       if (resRatio) resRatio.textContent = res.simplifiedRatio;
       if (resNew) resNew.textContent = state.mode === 'ratio' ? '—' : `${fmt(res.newWidth)} × ${fmt(res.newHeight)} ${state.unit}`;
@@ -412,9 +415,16 @@
 
     function renderCanvas() {
       if (!layerEl) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const primaryTextFill = isDark ? '#F1F5F9' : '#0F172A';
+      const secondaryTextFill = isDark ? '#94A3B8' : '#64748B';
+      const badgeBgFill = isDark ? '#1E293B' : '#FFFFFF';
+      const badgeStroke = isDark ? '#475569' : '#CBD5E1';
+      const baselineStroke = isDark ? '#475569' : '#CBD5E1';
+
       let svgHtml = '';
       const baselineY = 290;
-      svgHtml += `<line x1="40" y1="${baselineY}" x2="780" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" />`;
+      svgHtml += `<line x1="40" y1="${baselineY}" x2="780" y2="${baselineY}" stroke="${baselineStroke}" stroke-width="1" stroke-dasharray="4 4" />`;
 
       const fmt = (v: number) => state.unit === 'px' ? Math.round(v) : Number(v.toFixed(2));
 
@@ -442,7 +452,7 @@
         svgHtml += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="2" fill="rgba(20, 184, 166, 0.08)" stroke="#14B8A6" stroke-width="1.75" stroke-dasharray="${state.fitMode === 'fill' ? '5 3' : 'none'}" />`;
         // Target Frame
         svgHtml += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="3" fill="none" stroke="#2563EB" stroke-width="2" />`;
-        svgHtml += `<text x="410" y="${baselineY + 22}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Target Frame (${state.frameW} × ${state.frameH}) · ${state.fitMode === 'fit' ? 'Fit (Contain)' : 'Fill (Cover)'}</text>`;
+        svgHtml += `<text x="410" y="${baselineY + 22}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="${primaryTextFill}">Target Frame (${state.frameW} × ${state.frameH}) · ${state.fitMode === 'fit' ? 'Fit (Contain)' : 'Fill (Cover)'}</text>`;
 
         layerEl.innerHTML = svgHtml;
         return;
@@ -475,8 +485,8 @@
           const y = baselineY - hPx;
 
           svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.fill}" stroke="${item.stroke}" stroke-width="1.75" />`;
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0F172A">${item.label}</text>`;
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 32}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">${fmt(item.w)} × ${fmt(item.h)} ${state.unit}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="${primaryTextFill}">${item.label}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 32}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="${secondaryTextFill}">${fmt(item.w)} × ${fmt(item.h)} ${state.unit}</text>`;
 
           if (state.showDimensions) {
             // Top width leader
@@ -484,8 +494,8 @@
               <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.stroke}" stroke-width="1.1" />
               <line x1="${curX}" y1="${y - 14}" x2="${curX}" y2="${y - 6}" stroke="${item.stroke}" stroke-width="1.1" />
               <line x1="${curX + wPx}" y1="${y - 14}" x2="${curX + wPx}" y2="${y - 6}" stroke="${item.stroke}" stroke-width="1.1" />
-              <rect x="${curX + wPx / 2 - 38}" y="${y - 20}" width="76" height="17" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
-              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${fmt(item.w)} ${state.unit}</text>
+              <rect x="${curX + wPx / 2 - 38}" y="${y - 20}" width="76" height="17" rx="3" fill="${badgeBgFill}" stroke="${badgeStroke}" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${primaryTextFill}">${fmt(item.w)} ${state.unit}</text>
             `;
 
             // Height leader
@@ -496,8 +506,8 @@
               <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.stroke}" stroke-width="1.1" />
               <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.stroke}" stroke-width="1.1" />
               <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.stroke}" stroke-width="1.1" />
-              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="66" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
-              <text x="${badgeX + 33}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">${fmt(item.h)} ${state.unit}</text>
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="66" height="16" rx="3" fill="${badgeBgFill}" stroke="${badgeStroke}" stroke-width="1" />
+              <text x="${badgeX + 33}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${primaryTextFill}">${fmt(item.h)} ${state.unit}</text>
             `;
           }
 
@@ -920,14 +930,28 @@
       if (inScale) inScale.value = '66.67';
       if (ffDetails) ffDetails.open = false;
 
-      const pxBtn = root.querySelector('.unit-btn[data-unit="px"]') as HTMLElement | null;
-      pxBtn?.click();
+      root.querySelectorAll('.unit-btn').forEach(b => {
+        const active = (b as HTMLElement).dataset.unit === 'px';
+        b.className = active
+          ? 'unit-btn px-2 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-semibold shadow-xs transition-colors'
+          : 'unit-btn px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors';
+      });
+      root.querySelectorAll('.unit-lbl').forEach(s => { s.textContent = 'px'; });
+
+      if (btnLock) {
+        btnLock.setAttribute('aria-pressed', 'true');
+        btnLock.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[11px] font-semibold transition-colors';
+        if (lockText) lockText.textContent = 'Locked';
+      }
 
       setLayout('side');
       setOrientation('land');
 
       syncUI();
     });
+
+    const themeObs = new MutationObserver(() => renderCanvas());
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     syncUI();
   }

@@ -17,8 +17,8 @@ const {
 } = Astro.props;
 
 const colWidthClass = columns === 3
-  ? "w-[680px]"
-  : "w-[480px]";
+  ? "w-[820px] max-w-[calc(100vw-2rem)]"
+  : "w-[540px] max-w-[calc(100vw-2rem)]";
 
 const gridColsClass = columns === 3
   ? "grid-cols-3"

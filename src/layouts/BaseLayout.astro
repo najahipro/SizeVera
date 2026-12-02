@@ -48,6 +48,37 @@ const fullTitle = title.includes("SizeVera") ? title : `${title} | SizeVera`;
   )}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script is:inline>
+    (function() {
+      function applyTheme(explicit) {
+        try {
+          if (explicit === 'dark' || explicit === 'light') {
+            localStorage.setItem('color-theme', explicit);
+          }
+          var saved = localStorage.getItem('color-theme');
+          var isDark = saved === 'dark';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          window.dispatchEvent(new CustomEvent('sizevera:themechange', { detail: { isDark: isDark } }));
+          return isDark;
+        } catch (e) {
+          return false;
+        }
+      }
+      window.__sizeveraApplyTheme = applyTheme;
+      window.__sizeveraToggleTheme = function() {
+        var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        return applyTheme(next);
+      };
+      applyTheme();
+      window.addEventListener('pageshow', function() { applyTheme(); });
+      window.addEventListener('storage', function(ev) {
+        if (ev.key === 'color-theme') applyTheme();
+      });
+      document.addEventListener('astro:after-swap', function() { applyTheme(); });
+      document.addEventListener('astro:page-load', function() { applyTheme(); });
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -59,7 +90,7 @@ const fullTitle = title.includes("SizeVera") ? title : `${title} | SizeVera`;
   <meta name="keywords" content={keywords.join(", ")} />
   <link rel="canonical" href={canonical} />
   <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
-  <meta name="theme-color" content="#394638" />
+  <meta name="theme-color" content="#1D4ED8" />
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content={ogType} />
@@ -93,18 +124,9 @@ const fullTitle = title.includes("SizeVera") ? title : `${title} | SizeVera`;
       "query-input": "required name=search_term_string"
     }
   })} />
-  <script is:inline>
-    (function() {
-      try {
-        var theme = localStorage.getItem('color-theme');
-        if (theme === 'dark') document.documentElement.classList.add('dark');
-        else if (theme === 'light') document.documentElement.classList.remove('dark');
-      } catch (e) {}
-    })();
-  </script>
 </head>
-<body class="min-h-screen flex flex-col bg-[#F2EBDD] dark:bg-[#181E18] text-[#20251F] dark:text-[#F2EBDD] selection:bg-[#394638] selection:text-white">
-  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#394638] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg">Skip to main content</a>
+<body class="min-h-screen flex flex-col bg-[#F2EBDD] dark:bg-[#0F172A] text-[#20251F] dark:text-[#F1F5F9] selection:bg-[#1D4ED8] selection:text-white">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1D4ED8] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg">Skip to main content</a>
   <Header />
 
   <main id="main-content" class="flex-grow">

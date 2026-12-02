@@ -220,26 +220,26 @@
       </div>
 
       <!-- Technical SVG Foot Outline Diagram -->
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/50 flex flex-col sm:flex-row items-center justify-between gap-6">
-        <svg viewBox="0 0 420 170" class="w-full max-w-[420px] h-[150px] select-none" aria-label="Technical foot measurement diagram from heel to longest toe">
-          <g id="shoe-foot-illustration" class="text-slate-600 dark:text-slate-300"></g>
+      <div class="px-5 py-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <svg viewBox="0 -10 420 182" class="w-full max-w-[420px] h-[160px] select-none" aria-label="Technical foot measurement diagram from heel to longest toe">
+          <g id="shoe-foot-illustration" transform="translate(0, 8)" class="text-slate-700 dark:text-slate-200"></g>
 
           <!-- Vertical Reference Lines -->
-          <line id="shoe-heel-reference" x1="55" y1="26" x2="55" y2="144" stroke="#2563EB" stroke-width="1.25" stroke-dasharray="3 3" />
-          <line id="shoe-toe-reference" x1="325" y1="26" x2="325" y2="144" stroke="#2563EB" stroke-width="1.25" stroke-dasharray="3 3" />
+          <line id="shoe-heel-reference" x1="55" y1="18" x2="55" y2="148" stroke="#3B82F6" stroke-width="1.25" stroke-dasharray="3 3" />
+          <line id="shoe-toe-reference" x1="325" y1="18" x2="325" y2="148" stroke="#3B82F6" stroke-width="1.25" stroke-dasharray="3 3" />
 
           <!-- Measurement Arrow -->
-          <line id="shoe-measurement-line" x1="55" y1="140" x2="325" y2="140" stroke="#2563EB" stroke-width="1.5" />
-          <polygon points="55,140 63,136 63,144" fill="#2563EB" />
-          <polygon points="325,140 317,136 317,144" fill="#2563EB" />
-          <rect x="127" y="129" width="166" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
-          <text id="shoe-foot-length-label" x="210" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#2563EB">26.5 cm</text>
-          <text x="55" y="20" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748B" class="dark:fill-slate-400">Heel</text>
-          <text x="327" y="20" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748B" class="dark:fill-slate-400">Longest Toe</text>
+          <line id="shoe-measurement-line" x1="55" y1="144" x2="325" y2="144" stroke="#3B82F6" stroke-width="1.5" />
+          <polygon points="55,144 63,140 63,148" fill="#3B82F6" />
+          <polygon points="325,144 317,140 317,148" fill="#3B82F6" />
+          <rect x="127" y="133" width="166" height="22" rx="4" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-600" stroke-width="1" />
+          <text id="shoe-foot-length-label" x="210" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" class="fill-blue-700 dark:fill-blue-300">26.5 cm</text>
+          <text x="55" y="10" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="500" class="fill-slate-600 dark:fill-slate-200">Heel</text>
+          <text x="325" y="10" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="500" class="fill-slate-600 dark:fill-slate-200">Longest Toe</text>
         </svg>
 
-        <div class="flex-1 flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-          <p class="font-semibold text-slate-900 dark:text-white">Reference Variation Note</p>
+        <div class="flex-1 flex flex-col gap-1.5 text-xs text-slate-600 dark:text-slate-300 max-w-sm">
+          <p class="font-semibold text-slate-900 dark:text-slate-50">Reference Variation Note</p>
           <p class="text-pretty leading-relaxed">
             Shoe size conversions vary by manufacturer and footwear model. Use heel-to-toe foot length as a baseline and verify against the brand&#39;s chart.
           </p>
@@ -252,12 +252,12 @@
           <h2 id="brand-table-title" class="text-sm font-semibold text-slate-900 dark:text-white">
             Brand Sizing Comparison (EU 42 Reference)
           </h2>
-          <span class="text-[11px] text-slate-400">Official manufacturer sources</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Official manufacturer sources</span>
         </div>
-        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+        <div id="brand-table-wrap" class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 font-semibold text-slate-600 dark:text-slate-400">
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
                 <th class="py-2.5 px-3">Brand</th>
                 <th class="py-2.5 px-3">EU Size</th>
                 <th id="brand-table-us-heading" class="py-2.5 px-3">US Men</th>
@@ -270,6 +270,8 @@
               <!-- Populated by JS -->
             </tbody>
           </table>
+        </div>
+        <div id="brand-empty-note" class="hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-4 py-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 text-pretty">
           Sizing accuracy note: Manufacturers define published length values differently (some list foot length, others list shoe-last or insole length), so identical EU or CM labels may fit differently across brands.
@@ -316,6 +318,7 @@
         <h2 class="text-base font-semibold text-slate-900 dark:text-white">International Shoe Size Reference Chart</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">Approximate cross-system reference values for the selected category.</p>
       </div>
+      <label for="chart-search" class="sr-only">Filter shoe size reference chart</label>
       <input
         id="chart-search"
         type="text"
@@ -325,7 +328,7 @@
     </div>
     <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg max-h-60 overflow-y-auto">
       <table class="w-full text-left border-collapse text-xs">
-        <thead class="sticky top-0 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 font-semibold text-slate-600 dark:text-slate-400">
+        <thead class="sticky top-0 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800 font-semibold text-slate-600 dark:text-slate-300">
           <tr>
             <th class="py-2 px-3">EU</th>
             <th id="shoe-chart-usm-heading" class="py-2 px-3">US Men</th>
@@ -363,9 +366,9 @@
     type ShoeSystemKey,
     type ShoeSizeEntry,
     SHOE_SYSTEM_LABELS,
+    BRAND_OFFICIAL_SOURCES,
     getTableForCategory,
     findClosestShoeByFootLength,
-    BRAND_COMPARISON_EU42,
     getBrandComparisons
   } from '../../core/data/shoeSizeRegistry';
 
@@ -521,6 +524,12 @@
 
     function updateBrandTable(refEu: string) {
       if (!brandTbody) return;
+      const brandTableWrap = root?.querySelector('#brand-table-wrap');
+      const brandEmptyNote = root?.querySelector('#brand-empty-note');
+      const brandUsTh = root?.querySelector('#brand-table-us-heading');
+      if (brandUsTh) {
+        brandUsTh.textContent = state.cat === 'kids' ? 'US Kids / Youth' : state.cat === 'women' ? 'US Women' : 'US Men';
+      }
       if (brandTableTitle) {
         const reference = refEu
           ? `${getCategoryLabel()} · EU ${refEu}`
@@ -529,30 +538,52 @@
       }
 
       const verifiedRows = getBrandComparisons(state.cat, refEu);
-      const brands = BRAND_COMPARISON_EU42.filter(brand => {
-        if (state.refMode !== 'brand') return true;
-        const selectedBrand = brandSelect?.value;
-        const selectedBrandName = ({
-          nike: 'Nike',
-          adidas: 'Adidas',
-          nb: 'New Balance',
-          converse: 'Converse Chuck Taylor'
-        } as const)[selectedBrand as 'nike' | 'adidas' | 'nb' | 'converse'] || 'Nike';
-        return brand.brand === selectedBrandName;
-      });
+      const selectedBrandId = brandSelect?.value || 'nike';
+      const activeSources = BRAND_OFFICIAL_SOURCES.filter(src =>
+        state.refMode !== 'brand' || src.id === selectedBrandId
+      );
 
-      brandTbody.innerHTML = brands.map(b => {
-        const data = verifiedRows.find(candidate => candidate.brand === b.brand);
-        const unavailableNote = `No verified ${b.brand} ${getCategoryLabel()} measurement for this reference size.`;
+      const matched = activeSources
+        .map(src => ({ src, data: verifiedRows.find(candidate => candidate.brand === src.brand) }))
+        .filter((item): item is { src: typeof BRAND_OFFICIAL_SOURCES[number]; data: NonNullable<typeof verifiedRows[number]> } => Boolean(item.data));
+
+      const missing = activeSources.filter(src => !verifiedRows.some(candidate => candidate.brand === src.brand));
+
+      if (matched.length === 0) {
+        brandTableWrap?.classList.add('hidden');
+        if (brandEmptyNote) {
+          brandEmptyNote.classList.remove('hidden');
+          const guideLinks = activeSources
+            .map(src => `<a href="${src.urls[state.cat]}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-300 hover:underline font-medium">${src.brand}</a>`)
+            .join(' · ');
+          brandEmptyNote.innerHTML = `No verified manufacturer chart row is published for <strong>${getCategoryLabel()}${refEu ? ` EU ${refEu}` : ''}</strong> in the selected brand filter. Use heel-to-toe foot length above and verify directly on the official guide: ${guideLinks}.`;
+        }
+        brandTbody.innerHTML = '';
+        return;
+      }
+
+      brandTableWrap?.classList.remove('hidden');
+      if (missing.length > 0 && brandEmptyNote) {
+        brandEmptyNote.classList.remove('hidden');
+        const missingLinks = missing
+          .map(src => `<a href="${src.urls[state.cat]}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-300 hover:underline font-medium">${src.brand} Official Guide</a>`)
+          .join(' · ');
+        brandEmptyNote.innerHTML = `Verified manufacturer rows are shown above. For brands without a direct ${getCategoryLabel()}${refEu ? ` EU ${refEu}` : ''} table match, check: ${missingLinks}.`;
+      } else {
+        brandEmptyNote?.classList.add('hidden');
+      }
+
+      brandTbody.innerHTML = matched.map(({ src, data }) => {
+        const displayUs = state.cat === 'women' ? (data.us_w || data.us_m) : data.us_m;
         return `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-          <td class="py-2 px-3 font-semibold text-slate-800 dark:text-slate-200">${b.brand}</td>
-          <td class="py-2 px-3 font-mono">${data?.eu ?? 'Unavailable'}</td>
-          <td class="py-2 px-3 font-mono font-semibold text-blue-600 dark:text-blue-400">${data?.us_m ?? 'Unavailable'}</td>
-          <td class="py-2 px-3 font-mono">${data?.uk ?? 'Unavailable'}</td>
-          <td class="py-2 px-3 text-slate-500 dark:text-slate-400 font-mono text-[11px]">${data?.lengthRef ?? unavailableNote}</td>
+          <td class="py-2 px-3 font-semibold text-slate-800 dark:text-slate-100">${src.brand}</td>
+          <td class="py-2 px-3 font-mono text-slate-700 dark:text-slate-200">${data.eu}</td>
+          <td class="py-2 px-3 font-mono font-semibold text-blue-600 dark:text-blue-300">${displayUs}</td>
+          <td class="py-2 px-3 font-mono text-slate-700 dark:text-slate-200">${data.uk}</td>
+          <td class="py-2 px-3 text-slate-600 dark:text-slate-300 font-mono text-[11px]">${data.lengthRef}</td>
           <td class="py-2 px-3 text-right">
-            <a href="${b.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline font-medium text-xs">
+            <a href="${data.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-300 hover:underline font-medium text-xs">
               Official Guide
             </a>
           </td>
@@ -588,45 +619,43 @@
       `).join('');
     }
 
+    function syncCategoryUI() {
+      root?.querySelectorAll('.cat-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.cat === state.cat;
+        b.className = isActive
+          ? 'cat-btn py-1.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
+          : 'cat-btn py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
+      });
+      if (kidsWrap) kidsWrap.classList.toggle('hidden', state.cat !== 'kids');
+      root?.querySelectorAll('option[value="us_w"]').forEach(option => {
+        (option as HTMLOptionElement).disabled = state.cat === 'kids';
+      });
+      root?.querySelectorAll('option[value="us_m"]').forEach(option => {
+        (option as HTMLOptionElement).textContent = state.cat === 'kids' ? 'US Kids / Youth' : 'US Men';
+      });
+      const brandUsTh = root?.querySelector('#brand-table-us-heading');
+      if (brandUsTh) {
+        brandUsTh.textContent = state.cat === 'kids' ? 'US Kids / Youth' : state.cat === 'women' ? 'US Women' : 'US Men';
+      }
+      if (state.cat === 'kids') {
+        if (state.fromSys === 'us_w') state.fromSys = 'us_m';
+        if (state.toSys === 'us_w') state.toSys = 'us_m';
+        if (state.toSys === 'eu' && state.fromSys === 'eu') state.toSys = 'us_m';
+      }
+      if (fromSys) fromSys.value = state.fromSys;
+      if (toSys) toSys.value = state.toSys;
+    }
+
     // Category buttons
     root.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.cat = (btn as HTMLElement).dataset.cat as ShoeCategory;
-        root.querySelectorAll('.cat-btn').forEach(b => {
-          const isActive = (b as HTMLElement).dataset.cat === state.cat;
-          b.className = isActive
-            ? 'cat-btn py-1.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition'
-            : 'cat-btn py-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
-        });
-
-        if (kidsWrap) kidsWrap.classList.toggle('hidden', state.cat !== 'kids');
-        const womenOptions = root.querySelectorAll('option[value="us_w"]');
-        womenOptions.forEach(option => {
-          (option as HTMLOptionElement).disabled = state.cat === 'kids';
-        });
-        root.querySelectorAll('option[value="us_m"]').forEach(option => {
-          (option as HTMLOptionElement).textContent = state.cat === 'kids' ? 'US Kids / Youth' : 'US Men';
-        });
-        const brandUsTh = root.querySelector('#brand-table-us-heading');
-        if (brandUsTh) {
-          brandUsTh.textContent = state.cat === 'kids' ? 'US Kids / Youth' : state.cat === 'women' ? 'US Women' : 'US Men';
-        }
-        if (state.cat === 'kids') {
-          if (state.fromSys === 'us_w') state.fromSys = 'us_m';
-          if (state.toSys === 'us_w') state.toSys = 'us_m';
-          if (fromSys) fromSys.value = state.fromSys;
-          if (toSys) toSys.value = state.toSys;
-        }
-
-        // Adjust default To-System for category
         if (state.cat === 'women') {
           state.toSys = 'us_w';
-          if (toSys) toSys.value = 'us_w';
-        } else if (state.cat === 'men') {
+        } else {
           state.toSys = 'us_m';
-          if (toSys) toSys.value = 'us_m';
         }
-
+        syncCategoryUI();
         populateSizes();
         void updateFootIllustration();
         convert();
@@ -784,6 +813,18 @@
       root.querySelectorAll('option[value="us_w"]').forEach(option => {
         (option as HTMLOptionElement).disabled = false;
       });
+      root.querySelectorAll('option[value="us_m"]').forEach(option => {
+        (option as HTMLOptionElement).textContent = 'US Men';
+      });
+      const brandUsTh = root.querySelector('#brand-table-us-heading');
+      if (brandUsTh) brandUsTh.textContent = 'US Men';
+      root.querySelectorAll('.lunit-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.lunit === 'cm';
+        b.className = isActive
+          ? 'lunit-btn px-2 py-0.5 rounded text-[11px] bg-blue-600 text-white font-semibold'
+          : 'lunit-btn px-2 py-0.5 rounded text-[11px] text-slate-600 dark:text-slate-400';
+      });
+      if (chartSearch) chartSearch.value = '';
       if (grpSize) grpSize.classList.remove('hidden');
       if (grpLen) grpLen.classList.add('hidden');
       if (fromSys) fromSys.value = 'eu';

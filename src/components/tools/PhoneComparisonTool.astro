@@ -411,12 +411,23 @@
       const availH = 210;
       const scale = Math.min(availW / Math.max(totalW, 1), availH / maxH);
 
+      const isDark = document.documentElement.classList.contains('dark');
+      const primaryTextFill = isDark ? '#F1F5F9' : '#0F172A';
+      const secondaryTextFill = isDark ? '#94A3B8' : '#64748B';
+      const tertiaryTextFill = isDark ? '#CBD5E1' : '#94A3B8';
+      const badgeBgFill = isDark ? '#1E293B' : '#FFFFFF';
+      const badgeStroke = isDark ? '#475569' : '#CBD5E1';
+      const baselineStroke = isDark ? '#475569' : '#CBD5E1';
+
       const baselineY = 270;
-      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 4" />`;
+      let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="${baselineStroke}" stroke-width="1" stroke-dasharray="4 4" />`;
 
       if (state.layout === 'side') {
-        // Enforce minimum pixel gap between phone silhouettes so labels never collide (BUG-012)
-        const pixelGap = Math.max(gapMm * scale, items.length === 2 ? 80 : 50);
+        // Enforce minimum pixel gap between phone silhouettes so labels never collide (especially in narrow Side Profile)
+        const minGap = isProfile
+          ? (items.length === 2 ? 180 : items.length === 3 ? 160 : 135)
+          : (items.length === 2 ? 96 : 64);
+        const pixelGap = Math.max(gapMm * scale, minGap);
         const renderedW = items.reduce((s, i) => s + (isProfile ? i.thicknessMm : i.widthMm) * scale, 0)
           + pixelGap * (items.length - 1);
         let curX = (820 - renderedW) / 2;
@@ -431,11 +442,11 @@
           // Clean generic phone silhouette
           svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="${rx}" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
 
-          // Clean text below baseline (stacked on 2 lines with compact width to guarantee zero collisions)
+          // Clean text below baseline (stacked on 3 compact lines with generous horizontal spacing)
           const safeName = escapeHtml(item.name);
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 16}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">${safeName}</text>`;
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 29}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B">${fmtDim(item.heightMm)} × ${fmtDim(item.widthMm)}</text>`;
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 41}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#94A3B8">T: ${fmtDim(item.thicknessMm, 2)}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 16}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${primaryTextFill}">${safeName}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 29}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="${secondaryTextFill}">${fmtDim(item.heightMm)} × ${fmtDim(item.widthMm)}</text>`;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 41}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="${tertiaryTextFill}">T: ${fmtDim(item.thicknessMm, 2)}</text>`;
 
           if (state.showDimensions) {
             const widthText = isProfile ? fmtDim(item.thicknessMm, 2) : fmtDim(item.widthMm);
@@ -445,8 +456,8 @@
               <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${curX}" y1="${y - 14}" x2="${curX}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${curX + wPx}" y1="${y - 14}" x2="${curX + wPx}" y2="${y - 6}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <rect x="${curX + wPx / 2 - 36}" y="${y - 20}" width="72" height="17" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
-              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F172A">${widthText}</text>
+              <rect x="${curX + wPx / 2 - 36}" y="${y - 20}" width="72" height="17" rx="3" fill="${badgeBgFill}" stroke="${badgeStroke}" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="${primaryTextFill}">${widthText}</text>
             `;
 
             // Height leader
@@ -457,8 +468,8 @@
               <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${hx - 3}" y1="${y}" x2="${hx + 3}" y2="${y}" stroke="${item.color.stroke}" stroke-width="1.1" />
               <line x1="${hx - 3}" y1="${baselineY}" x2="${hx + 3}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="64" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
-              <text x="${badgeX + 32}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F172A">${fmtDim(item.heightMm)}</text>
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="64" height="16" rx="3" fill="${badgeBgFill}" stroke="${badgeStroke}" stroke-width="1" />
+              <text x="${badgeX + 32}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="${primaryTextFill}">${fmtDim(item.heightMm)}</text>
             `;
           }
 
@@ -769,6 +780,9 @@
     });
 
     root.querySelector('#btn-center')?.addEventListener('click', () => renderCanvas());
+
+    const themeObs = new MutationObserver(() => renderCanvas());
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     const btnFullscreen = root.querySelector('#btn-fullscreen') as HTMLElement | null;
     const phoneWorkspace = root.querySelector('#phone-comparison-workspace') as HTMLElement | null;

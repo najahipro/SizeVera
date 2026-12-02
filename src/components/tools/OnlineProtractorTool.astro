@@ -355,10 +355,18 @@
       const actualCy = is360 ? 240 : cy;
       const R = (is360 ? 185 : 245) * (sizePct / 100);
 
-      const bodyFill = highContrast ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.94)';
-      const ringStroke = highContrast ? '#0F172A' : '#CBD5E1';
-      const tickColor = highContrast ? '#0F172A' : '#64748B';
-      const majorTickColor = '#0F172A';
+      const isDark = document.documentElement.classList.contains('dark');
+      const bodyFill = highContrast
+        ? (isDark ? 'rgba(248, 250, 252, 0.07)' : 'rgba(15, 23, 42, 0.08)')
+        : (isDark ? 'rgba(30, 41, 59, 0.92)' : 'rgba(255, 255, 255, 0.94)');
+      const ringStroke = highContrast
+        ? (isDark ? '#CBD5E1' : '#0F172A')
+        : (isDark ? '#64748B' : '#CBD5E1');
+      const tickColor = highContrast
+        ? (isDark ? '#CBD5E1' : '#0F172A')
+        : (isDark ? '#94A3B8' : '#64748B');
+      const majorTickColor = isDark ? '#F8FAFC' : '#0F172A';
+      const labelFill = isDark ? '#F8FAFC' : '#0F172A';
 
       let html = '';
 
@@ -391,7 +399,7 @@
 
         if (isMajor && !(is360 && d === 360)) {
           const pLbl = polarToSvg(cx, actualCy, R - 26, worldDeg);
-          html += `<text x="${pLbl.x}" y="${pLbl.y + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500" fill="#0F172A">${d}°</text>`;
+          html += `<text x="${pLbl.x}" y="${pLbl.y + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500" fill="${labelFill}">${d}°</text>`;
         }
       }
 
@@ -778,6 +786,9 @@
         }
       });
     }
+
+    const themeObs = new MutationObserver(() => renderProtractor());
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     // Reset Protractor
     const btnReset = document.getElementById('btn-reset');

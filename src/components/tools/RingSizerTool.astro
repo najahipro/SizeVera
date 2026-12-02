@@ -228,9 +228,9 @@
         </div>
 
         <!-- Calibration Drawer (Hidden until Calibrate Screen is clicked) -->
-        <div id="cal-drawer" class="hidden px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 flex flex-wrap items-center justify-between gap-3">
+        <div id="cal-drawer" class="hidden px-5 py-3 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 flex-wrap">
-            <span class="text-xs font-medium text-slate-900 dark:text-slate-200">
+            <span class="text-xs font-medium text-slate-900 dark:text-slate-100">
               Adjust slider until bar matches a standard 85.60 mm bank card:
             </span>
             <input id="cal-slider" type="range" min="200" max="450" step="1" value="323" class="w-48 accent-blue-600" />
@@ -548,7 +548,7 @@
           <line x1="${cx - r}" y1="${yLine - 4}" x2="${cx - r}" y2="${yLine + 4}" stroke="#2563EB" stroke-width="1.25" />
           <line x1="${cx + r}" y1="${yLine - 4}" x2="${cx + r}" y2="${yLine + 4}" stroke="#2563EB" stroke-width="1.25" />
           <rect x="${cx - badgeWidth / 2}" y="${yLine - 22}" width="${badgeWidth}" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
-          <text x="${cx}" y="${yLine - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A">${diamLabel}</text>
+          <text x="${cx}" y="${yLine - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" class="fill-slate-900 dark:fill-slate-100">${diamLabel}</text>
 
           <!-- External circumference label below circle -->
           <text x="${cx}" y="${cy + r + 26}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">Circumference: ${circMm.toFixed(2)} mm</text>
@@ -734,6 +734,8 @@
       root.querySelector('#group-calibration')?.classList.remove('hidden');
       root.querySelector('#group-ring-controls')?.classList.remove('hidden');
       root.querySelector('#group-finger-controls')?.classList.add('hidden');
+      const refSel = root.querySelector('#ref-system') as HTMLSelectElement | null;
+      if (refSel) refSel.value = 'iso';
       calBanner?.classList.remove('hidden');
       updateInstructions();
       sync();
