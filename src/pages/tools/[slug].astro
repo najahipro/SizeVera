@@ -119,20 +119,20 @@ if (isActualSize) {
   pageTitle = 'Aspect Ratio Calculator – Calculate & Resize Dimensions | SizeVera';
   pageDescription = 'Calculate aspect ratios and resize dimensions proportionally. Supports 16:9, 4:3, custom ratios and multiple measurement units.';
 } else if (isRingSizer) {
-  pageTitle = 'Ring Sizer – Measure Your Ring Size Online | SizeVera';
-  pageDescription = 'Measure your exact ring size online with calibrated screen accuracy or calculate standard US, UK, and EU sizes from finger circumference.';
+  pageTitle = 'Free Online Ring Sizer – Measure Your Ring Size at Home | SizeVera';
+  pageDescription = 'Find your ring size at home with a free online ring sizer. Calibrate your screen to measure an existing ring or enter finger circumference in mm.';
 } else if (isRingConverter) {
   pageTitle = 'Ring Size Converter – International Ring Size Chart | SizeVera';
-  pageDescription = 'Convert ring sizes instantly across US, UK, Europe, Japan, Switzerland, and Hong Kong standards with synchronized millimeter and inch measurements.';
+  pageDescription = 'Convert ring sizes between US, UK, EU, Japan, Switzerland and Hong Kong systems. Compare international ring sizes, diameter and circumference in mm or in.';
 } else if (isShoeConverter) {
-  pageTitle = 'Shoe Size Converter – International Shoe Size Calculator | SizeVera';
-  pageDescription = 'Convert shoe sizes between US, UK, EU, and CM across Men, Women, and Kids with authentic brand profiles for Nike, Adidas, New Balance, and Converse.';
+  pageTitle = 'Shoe Size Converter – US, UK & EU Shoe Size Chart | SizeVera';
+  pageDescription = 'Convert international shoe sizes for men, women and children. Compare US, UK, EU and CM/JP sizes or match foot length with an easy-to-use shoe size converter.';
 } else if (isBraceletCalculator) {
-  pageTitle = 'Bracelet Size Calculator – Find Your Bracelet Length | SizeVera';
-  pageDescription = 'Calculate recommended bracelet length from wrist circumference and preferred fit style (snug, comfort, loose) across chain, beaded, and charm styles.';
+  pageTitle = 'Bracelet Size Calculator – Find Your Bracelet Size | SizeVera';
+  pageDescription = 'Find the right bracelet size from your wrist measurement and preferred snug, regular or loose fit. Calculate bracelet lengths in cm, mm or inches.';
 } else if (isNecklaceVisualizer) {
-  pageTitle = 'Necklace Length Visualizer – Compare Chain Lengths | SizeVera';
-  pageDescription = 'Compare necklace lengths from 14 to 36 inches on a neutral reference torso and visualize multi-chain layering combinations.';
+  pageTitle = 'Necklace Length Visualizer – Chain Length & Size Guide | SizeVera';
+  pageDescription = 'Visualize and compare necklace and chain lengths in inches or cm, from choker and princess to matinee, opera and rope styles, on a reference torso.';
 } else if (isPaperComparison) {
   pageTitle = 'Paper Size Comparison – Compare International Paper Formats | SizeVera';
   pageDescription = 'Compare ISO A0–A10, ISO B, JIS B, and North American paper sheet dimensions side by side, overlaid, or corner-anchored with area differences.';
@@ -413,6 +413,7 @@ if (tool.id === 'ring-sizer') {
 const fallbackRelated = TOOLS.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 4);
 const isBatch01Tool = isOnlineRuler || isActualSize || isObjectComparison || isProtractor || isCircleVisualizer;
 const isBatch02Tool = isTvComparison || isScreenSize || isMonitorComparison || isPhoneComparison || isAspectRatio;
+const isBatch03Tool = isRingSizer || isRingConverter || isShoeConverter || isBraceletCalculator || isNecklaceVisualizer;
 const toolCanonical = `https://sizevera.com/tools/${tool.slug}/`;
 const batch01BreadcrumbSchema = isBatch01Tool ? {
   "@context": "https://schema.org",
@@ -447,12 +448,36 @@ const batch02WebAppSchema = isBatch02Tool ? {
     "url": "https://sizevera.com"
   }
 } : null;
+const batch03BreadcrumbSchema = isBatch03Tool ? {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sizevera.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Fashion & Jewellery", "item": "https://sizevera.com/?category=fashion#tools-grid" },
+    { "@type": "ListItem", "position": 3, "name": tool.name, "item": toolCanonical }
+  ]
+} : null;
+const batch03WebAppSchema = isBatch03Tool ? {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": tool.name,
+  "url": toolCanonical,
+  "description": pageDescription,
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "publisher": {
+    "@type": "Organization",
+    "name": "SizeVera",
+    "url": "https://sizevera.com"
+  }
+} : null;
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
-  canonical={(isBatch01Tool || isBatch02Tool) ? toolCanonical : undefined}
+  canonical={(isBatch01Tool || isBatch02Tool || isBatch03Tool) ? toolCanonical : undefined}
   keywords={tool.keywords}
   noindex={!isAvailable}
   footerVariant={isToolReady ? 'minimal' : 'full'}
@@ -465,6 +490,12 @@ const batch02WebAppSchema = isBatch02Tool ? {
   )}
   {batch02WebAppSchema && (
     <script type="application/ld+json" set:html={JSON.stringify(batch02WebAppSchema)} />
+  )}
+  {batch03BreadcrumbSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(batch03BreadcrumbSchema)} />
+  )}
+  {batch03WebAppSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(batch03WebAppSchema)} />
   )}
   {isToolReady ? (
     <div class="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-8">
