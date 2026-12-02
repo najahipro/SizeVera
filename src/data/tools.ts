@@ -463,13 +463,34 @@ export interface BlogPostItem {
   title: string;
   excerpt: string;
   category: string;
+  author?: string;
   readTime: string;
   publishedDate: string;
-  illustrationType: 'ring' | 'ruler' | 'tv' | 'paper';
+  isoDate?: string;
+  illustrationType: 'ring' | 'ruler' | 'tv' | 'paper' | 'cover';
+  coverImage?: string;
+  coverImageAlt?: string;
+  featured?: boolean;
   path: string;
 }
 
 export const BLOG_POSTS: BlogPostItem[] = [
+  {
+    id: 'meet-sizevera',
+    slug: 'meet-sizevera',
+    title: 'Meet SizeVera: A Smarter Way to Measure the World',
+    excerpt: 'SizeVera is an independent online platform offering 30 free measurement, size comparison, conversion, and visualization tools across six everyday categories.',
+    category: 'Our Story',
+    author: 'SizeVera',
+    readTime: '4 min read',
+    publishedDate: 'December 2, 2026',
+    isoDate: '2026-12-02',
+    illustrationType: 'cover',
+    coverImage: '/images/blog/meet-sizevera.webp',
+    coverImageAlt: 'Meet SizeVera — Measure anything. Compare everything. Official SizeVera brand cover.',
+    featured: true,
+    path: '/blog/meet-sizevera/',
+  },
   {
     id: 'how-to-measure-ring-size-at-home',
     slug: 'how-to-measure-ring-size-at-home',

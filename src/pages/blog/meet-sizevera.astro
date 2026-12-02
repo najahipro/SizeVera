@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/ads/AdSlot.astro';
+
+const siteUrl = 'https://sizevera.com';
+const articleUrl = `${siteUrl}/blog/meet-sizevera/`;
+const coverImagePath = '/images/blog/meet-sizevera.webp';
+const coverImageUrl = `${siteUrl}${coverImagePath}`;
+const coverImageAlt = 'Meet SizeVera — Measure anything. Compare everything. Official SizeVera brand cover.';
+const publishedIso = '2026-12-02';
+const publishedDisplay = 'December 2, 2026';
+
+const tocItems = [
+  { id: 'what-is-sizevera', label: 'What is SizeVera?' },
+  { id: 'why-we-created-sizevera', label: 'Why we created SizeVera' },
+  { id: 'what-can-you-do-with-sizevera', label: 'What can you do with SizeVera?' },
+  { id: 'our-commitment-to-simplicity', label: 'Our commitment to simplicity' },
+  { id: 'accuracy-matters', label: 'Accuracy matters' },
+  { id: 'our-vision-for-the-future', label: 'Our vision for the future' },
+  { id: 'growing-together', label: 'Growing together' },
+];
+
+const blogPostingSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: 'Meet SizeVera: A Smarter Way to Measure the World',
+  alternativeHeadline: 'Measure anything. Compare everything.',
+  description:
+    'Meet SizeVera, an independent online platform offering 30 free measurement, size comparison, conversion, and visualization tools across six everyday categories.',
+  image: {
+    '@type': 'ImageObject',
+    url: coverImageUrl,
+    width: 1024,
+    height: 682,
+  },
+  author: {
+    '@type': 'Organization',
+    name: 'SizeVera',
+    url: siteUrl,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'SizeVera',
+    url: siteUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}/favicon-192x192.png`,
+      width: 192,
+      height: 192,
+    },
+  },
+  datePublished: `${publishedIso}T00:00:00Z`,
+  dateModified: `${publishedIso}T00:00:00Z`,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': articleUrl,
+  },
+  articleSection: 'Our Story',
+  inLanguage: 'en-US',
+  isAccessibleForFree: true,
+  keywords: [
+    'SizeVera',
+    'online measurement tools',
+    'size comparison',
+    'online ruler',
+    'TV size comparison',
+    'ring sizer',
+    'shoe size converter',
+    'printable ruler',
+  ],
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: `${siteUrl}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Blog',
+      item: `${siteUrl}/blog/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Meet SizeVera: A Smarter Way to Measure the World',
+      item: articleUrl,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Meet SizeVera: A Smarter Way to Measure the World"
+  description="Meet SizeVera, an independent online platform offering 30 free measurement, size comparison, conversion, and visualization tools across six everyday categories."
+  canonical={articleUrl}
+  ogType="article"
+  ogImage={coverImageUrl}
+  ogImageAlt={coverImageAlt}
+  publishedTime={`${publishedIso}T00:00:00Z`}
+  author="SizeVera"
+  keywords={[
+    'SizeVera',
+    'Meet SizeVera',
+    'online measurement tools',
+    'size comparison',
+    'online ruler',
+    'TV size comparison',
+    'ring sizer',
+    'shoe size converter',
+    'printable ruler',
+  ]}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(blogPostingSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
+      <a href="/" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-slate-900 dark:text-slate-100 font-medium">Meet SizeVera</span>
+    </nav>
+
+    <!-- Article Header -->
+    <header class="mb-8">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/80 font-semibold">
+          Our Story
+        </span>
+        <span aria-hidden="true">•</span>
+        <span>By <strong class="font-semibold text-slate-800 dark:text-slate-200">SizeVera</strong></span>
+        <span aria-hidden="true">•</span>
+        <time datetime={publishedIso}>{publishedDisplay}</time>
+        <span aria-hidden="true">•</span>
+        <span>4 min read</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+        Meet SizeVera: A Smarter Way to Measure the World
+      </h1>
+
+      <p class="mt-3 text-lg sm:text-xl font-semibold text-slate-700 dark:text-slate-300">
+        Measure anything. Compare everything.
+      </p>
+    </header>
+
+    <!-- Original Cover Image (Exact 1024x682 proportions preserved) -->
+    <figure class="mb-8 sm:mb-10">
+      <div class="overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-[#F5EDE0] shadow-sm">
+        <img
+          src={coverImagePath}
+          alt={coverImageAlt}
+          width="1024"
+          height="682"
+          loading="eager"
+          decoding="async"
+          class="w-full h-auto block"
+        />
+      </div>
+    </figure>
+
+    <!-- Table of Contents -->
+    <nav
+      aria-label="Table of contents"
+      class="mb-10 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-[#1E293B] p-5 sm:p-6 shadow-sm"
+    >
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+        In This Article
+      </h2>
+      <ol class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+        {tocItems.map((item, idx) => (
+          <li>
+            <a
+              href={`#${item.id}`}
+              class="inline-flex items-baseline gap-2 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors"
+            >
+              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums">{idx + 1}.</span>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <!-- Article Body -->
+    <div class="space-y-6 text-[15px] sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+      <p>
+        Measurements are part of our everyday lives. Whether you're buying a new television, choosing a ring, comparing smartphone sizes, preparing a document for printing, or planning your living space, understanding dimensions helps you make better decisions.
+      </p>
+      <p>
+        Yet finding a simple, reliable way to visualize and compare measurements isn't always easy.
+      </p>
+      <p class="font-medium text-slate-900 dark:text-white">
+        That's why we created SizeVera.
+      </p>
+
+      <!-- What is SizeVera? -->
+      <section aria-labelledby="what-is-sizevera" class="pt-4 space-y-4">
+        <h2 id="what-is-sizevera" class="scroll-mt-24 text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+          What is SizeVera?
+        </h2>
+        <p>
+          SizeVera is an independent online platform offering free measurement, size comparison, conversion, and visualization tools.
+        </p>
+        <p>
+          Our goal is to make everyday measurements easier to understand through practical calculators, interactive visualizations, and printable resources.
+        </p>
+        <p>
+          Instead of relying only on numbers and complicated charts, SizeVera helps you explore dimensions visually and understand what they mean in the real world.
+        </p>
+      </section>
+
+      <!-- Why we created SizeVera -->
+      <section aria-labelledby="why-we-created-sizevera" class="pt-4 space-y-4">
+        <h2 id="why-we-created-sizevera" class="scroll-mt-24 text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+          Why we created SizeVera
+        </h2>
+        <p>
+          A <a href="/tools/tv-size-comparison/" class="text-blue-700 dark:text-blue-400 underline decoration-blue-400/50 underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300">65-inch television</a>. A <a href="/tools/shoe-size-converter/" class="text-blue-700 dark:text-blue-400 underline decoration-blue-400/50 underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300">European shoe size of 43</a>. An <a href="/tools/paper-size-comparison/" class="text-blue-700 dark:text-blue-400 underline decoration-blue-400/50 underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300">A5 sheet of paper</a>. A <a href="/tools/ring-sizer/" class="text-blue-700 dark:text-blue-400 underline decoration-blue-400/50 underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300">ring with an inner diameter of 18 millimeters</a>.
+        </p>
+        <p>
+          These measurements are useful, but they don't always tell the whole story.
+        </p>
+        <p>
+          We wanted to create a place where people could explore, compare, and understand sizes without unnecessary complexity.
+        </p>
+        <p>
+          SizeVera was built around a simple idea: useful technology should make everyday tasks easier, not more complicated.
+        </p>
+      </section>
+
+      <!-- What can you do with SizeVera? -->
+      <section aria-labelledby="what-can-you-do-with-sizevera" class="pt-4 space-y-5">
+        <h2 id="what-can-you-do-with-sizevera" class="scroll-mt-24 text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+          What can you do with SizeVera?
+        </h2>
+        <p>
+          SizeVera currently brings together 30 free online tools across six categories.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Everyday Measurements -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-[#1E293B] p-5">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">
+              Everyday Measurements
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Measure objects using an <a href="/tools/online-ruler/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">online ruler</a>, <a href="/tools/object-size-comparison/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">compare dimensions</a>, <a href="/tools/actual-size-visualizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">visualize actual sizes</a>, <a href="/tools/circle-size-visualizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">calculate circle measurements</a>, and <a href="/tools/online-protractor/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">measure angles</a>.
+            </p>
+          </div>
+
+          <!-- Electronics & Screens -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-[#1E293B] p-5">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">
+              Electronics &amp; Screens
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Compare <a href="/tools/tv-size-comparison/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">televisions</a>, <a href="/tools/monitor-size-comparison/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">monitors</a>, and <a href="/tools/phone-size-comparison/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">smartphones</a>. <a href="/tools/screen-size-calculator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Calculate screen dimensions</a> and explore different <a href="/tools/aspect-ratio-calculator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">aspect ratios</a>.
+            </p>
+          </div>
+
+          <!-- Fashion & Jewellery -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-[#1E293B] p-5">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">
+              Fashion &amp; Jewellery
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Explore <a href="/tools/ring-sizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">ring sizes</a> and <a href="/tools/ring-size-converter/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">ring conversions</a>, convert <a href="/tools/shoe-size-converter/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">international shoe sizes</a>, calculate <a href="/tools/bracelet-size-calculator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">bracelet sizes</a>, and visualize <a href="/tools/necklace-length-visualizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">necklace lengths</a>.
+            </p>
+          </div>
+
+          <!-- Paper & Printing -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-[#1E293B] p-5">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">
+              Paper &amp; Printing
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Compare <a href="/tools/paper-size-comparison/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">paper formats</a>, explore standard <a href="/tools/photo-size-visualizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">photo</a> and <a href="/tools/business-card-size-comparison/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">business card sizes</a>, find <a href="/tools/envelope-size-guide/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">envelope dimensions</a>, and calculate <a href="/tools/print-size-dpi-calculator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">print size and resolution</a>.
+            </p>
+          </div>
+
+          <!-- Home & Dimensions -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-[#1E293B] p-5">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">
+              Home &amp; Dimensions
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Visualize <a href="/tools/furniture-size-visualizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">furniture</a> and <a href="/tools/box-dimension-visualizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">box dimensions</a>, compare <a href="/tools/rug-size-visualizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">rug sizes</a>, calculate <a href="/tools/room-area-calculator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">room areas</a>, and plan <a href="/tools/tile-layout-calculator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">tile layouts</a>.
+            </p>
+          </div>
+
+          <!-- Printable Tools -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-[#1E293B] p-5">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">
+              Printable Tools
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Generate <a href="/tools/printable-ruler/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">printable rulers</a>, <a href="/tools/printable-ring-sizer/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">ring sizers</a>, <a href="/tools/printable-protractor/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">protractors</a>, <a href="/tools/graph-paper-generator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">graph paper</a>, and <a href="/tools/custom-grid-paper-generator/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">custom grid paper</a>.
+            </p>
+          </div>
+        </div>
+
+        <p>
+          Whether you're working on a personal project or simply trying to find the right size, there's a tool to help you get started.
+        </p>
+      </section>
+
+      <!-- Our commitment to simplicity -->
+      <section aria-labelledby="our-commitment-to-simplicity" class="pt-4 space-y-4">
+        <h2 id="our-commitment-to-simplicity" class="scroll-mt-24 text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+          Our commitment to simplicity
+        </h2>
+        <p>
+          We believe an online tool should be easy to understand from the moment you open it.
+        </p>
+        <p>Our approach focuses on:</p>
+        <ul class="list-disc pl-6 space-y-2 text-slate-700 dark:text-slate-300">
+          <li>Clean, intuitive interfaces.</li>
+          <li>Practical and interactive visualizations.</li>
+          <li>Clear measurement units.</li>
+          <li>Free access to essential tools.</li>
+          <li>Responsive experiences across different devices.</li>
+        </ul>
+        <p>
+          We want you to spend less time figuring out how a tool works and more time getting the information you need.
+        </p>
+      </section>
+
+      <!-- Accuracy matters -->
+      <section aria-labelledby="accuracy-matters" class="pt-4 space-y-4">
+        <h2 id="accuracy-matters" class="scroll-mt-24 text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+          Accuracy matters
+        </h2>
+        <p>
+          Measurements need context to be useful.
+        </p>
+        <p>
+          Physical screen measurements depend on device calibration. Printable measurement tools require correct print scaling. Clothing and footwear sizes can vary between manufacturers.
+        </p>
+        <p>
+          We aim to communicate these limitations clearly and help users understand how to achieve more reliable results.
+        </p>
+        <div class="rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/90 dark:bg-blue-950/40 p-4 sm:p-5 text-sm text-blue-950 dark:text-blue-100">
+          SizeVera is designed to support everyday decisions, not to replace certified professional measuring equipment when precision is critical.
+        </div>
+      </section>
+
+      <!-- Our vision for the future -->
+      <section aria-labelledby="our-vision-for-the-future" class="pt-4 space-y-4">
+        <h2 id="our-vision-for-the-future" class="scroll-mt-24 text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+          Our vision for the future
+        </h2>
+        <p>
+          The first 30 tools are only the beginning.
+        </p>
+        <p>
+          Our long-term ambition is to build a comprehensive international platform with hundreds of practical measurement and sizing tools, available in multiple languages.
+        </p>
+        <p>
+          We aspire to offer more than 300 tools and support up to 30 languages as the platform grows.
+        </p>
+        <p>
+          We also plan to publish practical guides, tutorials, and educational resources through the <a href="/blog/" class="text-blue-700 dark:text-blue-400 underline decoration-blue-400/50 underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300">SizeVera Blog</a>, helping users understand measurements beyond the numbers.
+        </p>
+        <p>
+          Our mission remains simple: make measurement knowledge and useful digital tools accessible to everyone.
+        </p>
+      </section>
+
+      <!-- Growing together -->
+      <section aria-labelledby="growing-together" class="pt-4 space-y-4">
+        <h2 id="growing-together" class="scroll-mt-24 text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+          Growing together
+        </h2>
+        <p>
+          SizeVera is an evolving project. We believe that useful products improve through continuous development, real-world feedback, and attention to detail.
+        </p>
+        <p>
+          If you have an idea for a new tool, discover something that could be improved, or want to share your experience, we would love to hear from you.
+        </p>
+        <p>
+          Thank you for being part of the beginning of SizeVera.
+        </p>
+        <p class="font-semibold text-slate-950 dark:text-white">
+          Measure anything. Compare everything.
+        </p>
+
+        <!-- Closing CTA Box -->
+        <div class="mt-6 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-6 sm:p-7 space-y-4 shadow-sm">
+          <p class="text-slate-800 dark:text-slate-200 font-medium">
+            Explore our free tools at <a href="/" class="text-blue-700 dark:text-blue-400 font-semibold hover:underline">SizeVera.com</a>.
+          </p>
+          <p class="text-sm text-slate-600 dark:text-slate-300">
+            Contact us: <a href="mailto:contact@sizevera.com" class="text-blue-700 dark:text-blue-400 font-medium hover:underline">contact@sizevera.com</a>
+          </p>
+          <div class="pt-1 flex flex-wrap gap-3">
+            <a
+              href="/#tools-grid"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-blue-700 text-white font-semibold text-sm transition-colors"
+            >
+              <span>Explore All 30 Free Tools</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="/blog/"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-sm transition-colors"
+            >
+              <span>Back to Blog</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ad placement -->
+    <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
+      <AdSlot slotId="blog-article-footer" format="horizontal" />
+    </div>
+  </article>
+</BaseLayout>

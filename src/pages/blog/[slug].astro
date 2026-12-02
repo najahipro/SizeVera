@@ -4,7 +4,7 @@ import AdSlot from '../../components/ads/AdSlot.astro';
 import { BLOG_POSTS, type BlogPostItem } from '../../data/tools';
 
 export function getStaticPaths() {
-  return BLOG_POSTS.map(post => ({
+  return BLOG_POSTS.filter(post => post.slug !== 'meet-sizevera').map(post => ({
     params: { slug: post.slug },
     props: { post }
   }));

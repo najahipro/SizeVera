@@ -1,5 +1,14 @@
 ---
 import { BLOG_POSTS } from '../../data/tools';
+
+interface Props {
+  excludeFeatured?: boolean;
+}
+
+const { excludeFeatured = false } = Astro.props;
+const visiblePosts = excludeFeatured
+  ? BLOG_POSTS.filter(post => !post.featured)
+  : BLOG_POSTS.slice(0, 4);
 ---
 
 <section class="py-12 lg:py-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
@@ -29,12 +38,25 @@ import { BLOG_POSTS } from '../../data/tools';
       </a>
     </div>
 
-    <!-- 4 Editorial Cards Grid -->
+    <!-- Editorial Cards Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {BLOG_POSTS.map(post => (
+      {visiblePosts.map(post => (
         <article class="group flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-5 transition-all duration-200 hover:border-blue-500/50 hover:shadow-card-hover hover:bg-white dark:hover:bg-slate-800">
           <div>
-            <!-- Technical Vector Illustration Header -->
+            <!-- Cover Image or Technical Vector Illustration Header -->
+            {post.coverImage ? (
+              <a href={post.path} class="block w-full rounded-lg overflow-hidden mb-4 border border-slate-200/60 dark:border-slate-700/80 bg-[#F5EDE0]">
+                <img
+                  src={post.coverImage}
+                  alt={post.coverImageAlt || post.title}
+                  width="1024"
+                  height="682"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-32 object-contain bg-[#F5EDE0] block"
+                />
+              </a>
+            ) : (
             <div class="w-full h-32 rounded-lg bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center p-4 mb-4 border border-slate-200/60 dark:border-slate-800">
               {post.illustrationType === 'ring' && (
                 <svg viewBox="0 0 100 60" fill="none" class="w-24 h-16 text-amber-500">
@@ -70,6 +92,7 @@ import { BLOG_POSTS } from '../../data/tools';
                 </svg>
               )}
             </div>
+            )}
 
             <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2 font-medium">
               <span class="text-blue-600 dark:text-blue-400">{post.category}</span>
