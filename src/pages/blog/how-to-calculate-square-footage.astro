@@ -1,0 +1,891 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import AdSlot from '../../components/ads/AdSlot.astro';
+
+const siteUrl = 'https://sizevera.com';
+const articleUrl = `${siteUrl}/blog/how-to-calculate-square-footage/`;
+const coverImagePath = '/images/blog/how-to-calculate-square-footage.webp';
+const coverImageUrl = `${siteUrl}${coverImagePath}`;
+const coverImageAlt =
+  'Hand-drawn illustration of a rectangular room area with a square grid, square footage symbol and measurement arrows on a pastel lavender background.';
+const publishedIso = '2026-12-03';
+const publishedDisplay = 'December 3, 2026';
+
+const tocItems = [
+  { id: 'key-takeaways', label: 'Key takeaways' },
+  { id: 'what-is-square-footage', label: 'What is square footage?' },
+  { id: 'how-to-calculate-square-footage', label: 'How to calculate square footage' },
+  { id: 'how-to-measure-a-room-step-by-step', label: 'How to measure a room step by step' },
+  { id: 'how-to-calculate-different-room-shapes', label: 'Different room shapes' },
+  { id: 'how-to-calculate-square-footage-using-feet-and-inches', label: 'Using feet and inches' },
+  { id: 'how-to-convert-square-feet-to-square-meters', label: 'Convert square feet to square meters' },
+  { id: 'common-room-dimensions-and-their-square-footage', label: 'Common room dimensions' },
+  { id: 'how-much-flooring-do-you-need', label: 'How much flooring do you need?' },
+  { id: 'common-mistakes-to-avoid', label: 'Common mistakes to avoid' },
+  { id: 'square-footage-perimeter-and-volume', label: 'Area, perimeter, and volume' },
+  { id: 'frequently-asked-questions', label: 'Frequently asked questions' },
+  { id: 'calculate-your-room-area-with-sizevera', label: 'Calculate your room area with SizeVera' },
+];
+
+const lShapeRows = [
+  { section: 'Section A', dimensions: '12 × 10 ft', area: '120 ft²' },
+  { section: 'Section B', dimensions: '8 × 6 ft', area: '48 ft²' },
+  { section: 'Total', dimensions: '—', area: '168 ft²', isTotal: true },
+];
+
+const sqftToSqmRows = [
+  { sqft: '50 ft²', sqm: '4.65 m²' },
+  { sqft: '100 ft²', sqm: '9.29 m²' },
+  { sqft: '120 ft²', sqm: '11.15 m²' },
+  { sqft: '150 ft²', sqm: '13.94 m²' },
+  { sqft: '200 ft²', sqm: '18.58 m²' },
+  { sqft: '250 ft²', sqm: '23.23 m²' },
+  { sqft: '300 ft²', sqm: '27.87 m²' },
+  { sqft: '400 ft²', sqm: '37.16 m²' },
+  { sqft: '500 ft²', sqm: '46.45 m²' },
+  { sqft: '1,000 ft²', sqm: '92.90 m²' },
+];
+
+const commonRoomRows = [
+  { dims: '8 × 10 ft', sqft: '80 ft²', sqm: '7.43 m²' },
+  { dims: '10 × 10 ft', sqft: '100 ft²', sqm: '9.29 m²' },
+  { dims: '10 × 12 ft', sqft: '120 ft²', sqm: '11.15 m²' },
+  { dims: '12 × 12 ft', sqft: '144 ft²', sqm: '13.38 m²' },
+  { dims: '12 × 15 ft', sqft: '180 ft²', sqm: '16.72 m²' },
+  { dims: '15 × 15 ft', sqft: '225 ft²', sqm: '20.90 m²' },
+  { dims: '15 × 20 ft', sqft: '300 ft²', sqm: '27.87 m²' },
+  { dims: '20 × 20 ft', sqft: '400 ft²', sqm: '37.16 m²' },
+];
+
+const comparisonRows = [
+  { measurement: 'Area', describes: 'The amount of floor space', unit: 'ft² or m²' },
+  { measurement: 'Perimeter', describes: 'The distance around the room', unit: 'ft or m' },
+  { measurement: 'Volume', describes: 'The three-dimensional space inside the room', unit: 'ft³ or m³' },
+];
+
+const blogPostingSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: 'How to Calculate the Square Footage of a Room: A Complete Guide',
+  description:
+    'Learn how to calculate square footage for rectangular and irregular rooms, convert square feet to square meters, and estimate flooring requirements.',
+  image: {
+    '@type': 'ImageObject',
+    url: coverImageUrl,
+    width: 1024,
+    height: 682,
+  },
+  author: {
+    '@type': 'Organization',
+    name: 'SizeVera',
+    url: siteUrl,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'SizeVera',
+    url: siteUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}/favicon-192x192.png`,
+      width: 192,
+      height: 192,
+    },
+  },
+  datePublished: `${publishedIso}T00:00:00Z`,
+  dateModified: `${publishedIso}T00:00:00Z`,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': articleUrl,
+  },
+  articleSection: 'Home & Dimensions',
+  inLanguage: 'en-US',
+  isAccessibleForFree: true,
+  keywords: [
+    'how to calculate square footage',
+    'room area calculator',
+    'square feet to square meters',
+    'flooring calculator',
+    'L-shaped room square footage',
+    'square footage formula',
+    'home dimensions',
+  ],
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: `${siteUrl}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Blog',
+      item: `${siteUrl}/blog/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'How to Calculate the Square Footage of a Room: A Complete Guide',
+      item: articleUrl,
+    },
+  ],
+};
+---
+
+<BlogLayout
+  title="How to Calculate the Square Footage of a Room | SizeVera"
+  description="Learn how to calculate square footage for rectangular and irregular rooms, convert square feet to square meters, and estimate flooring requirements."
+  canonical={articleUrl}
+  ogType="article"
+  ogImage={coverImageUrl}
+  ogImageAlt={coverImageAlt}
+  publishedTime={`${publishedIso}T00:00:00Z`}
+  author="SizeVera"
+  keywords={[
+    'how to calculate square footage',
+    'room area calculator',
+    'square feet to square meters',
+    'flooring calculator',
+    'L-shaped room square footage',
+    'square footage formula',
+    'home dimensions',
+  ]}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(blogPostingSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <article class="max-w-[800px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-8">
+      <a href="/" class="hover:text-[#9A6B16] dark:hover:text-[#DFA944] transition-colors">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/" class="hover:text-[#9A6B16] dark:hover:text-[#DFA944] transition-colors">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-slate-900 dark:text-slate-100 font-medium">How to Calculate Square Footage</span>
+    </nav>
+
+    <!-- Editorial Header -->
+    <header class="mb-10">
+      <div class="flex flex-wrap items-center gap-2.5 text-sm text-slate-500 dark:text-slate-400 mb-4">
+        <span class="font-semibold text-[#9A6B16] dark:text-[#DFA944]">Home &amp; Dimensions</span>
+        <span aria-hidden="true">•</span>
+        <span>By <strong class="font-medium text-slate-800 dark:text-slate-200">SizeVera</strong></span>
+        <span aria-hidden="true">•</span>
+        <time datetime={publishedIso}>{publishedDisplay}</time>
+        <span aria-hidden="true">•</span>
+        <span>7 min read</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-[40px] font-extrabold text-[#20251F] dark:text-white tracking-tight leading-[1.16]">
+        How to Calculate the Square Footage of a Room: A Complete Guide
+      </h1>
+    </header>
+
+    <!-- Cover Image (Exact 1024x682 proportions preserved) -->
+    <figure class="mb-10 sm:mb-12">
+      <div class="overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-[#E6E3F7]">
+        <img
+          src={coverImagePath}
+          alt={coverImageAlt}
+          width="1024"
+          height="682"
+          loading="eager"
+          decoding="async"
+          class="w-full h-auto block"
+        />
+      </div>
+    </figure>
+
+    <!-- Clickable Table of Contents -->
+    <nav
+      aria-label="Table of contents"
+      class="mb-12 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-[#1E293B]/80 px-6 py-5"
+    >
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3.5">
+        Table of Contents
+      </h2>
+      <ol class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[15px]">
+        {tocItems.map((item, idx) => (
+          <li>
+            <a
+              href={`#${item.id}`}
+              class="inline-flex items-baseline gap-2 text-slate-700 dark:text-slate-200 hover:text-[#9A6B16] dark:hover:text-[#DFA944] font-medium transition-colors"
+            >
+              <span class="text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944] tabular-nums">{idx + 1}.</span>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <!-- Article Body -->
+    <div class="space-y-6 text-[16px] sm:text-[17px] leading-[1.8] text-slate-700 dark:text-slate-300">
+      <p>
+        Whether you are installing new flooring, renovating your home, choosing a rug, or estimating material costs, knowing the size of your room is an important first step.
+      </p>
+      <p>
+        Calculating square footage is easier than you might think. With a measuring tape and a few simple calculations, you can determine the floor area of most rooms in minutes.
+      </p>
+      <p>
+        In this guide, we explain how to calculate square footage for rectangular, square, and irregularly shaped rooms, convert between measurement units, and avoid common measurement mistakes.
+      </p>
+
+      <!-- Key takeaways -->
+      <section aria-labelledby="key-takeaways" class="pt-4">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/90 dark:bg-[#1E293B] p-6 space-y-3">
+          <h2 id="key-takeaways" class="scroll-mt-24 text-xl font-bold text-[#20251F] dark:text-white tracking-tight">
+            Key takeaways
+          </h2>
+          <ul class="list-disc pl-5 space-y-2 text-[15.5px] text-slate-700 dark:text-slate-300">
+            <li>Multiply the length of a rectangular room by its width to calculate its area.</li>
+            <li>Measure both dimensions in the same unit before calculating.</li>
+            <li>Divide irregularly shaped rooms into smaller, manageable sections.</li>
+            <li>One square foot equals exactly 0.09290304 square meters.</li>
+            <li>Allow for additional material when planning flooring installation.</li>
+            <li>Use a free online square footage calculator to simplify your calculations.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- What is square footage? -->
+      <section aria-labelledby="what-is-square-footage" class="pt-6 space-y-5">
+        <h2 id="what-is-square-footage" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          What is square footage?
+        </h2>
+        <p>
+          Square footage is a measurement of area expressed in square feet (ft²).
+        </p>
+        <p>
+          One square foot represents the area of a square measuring one foot long and one foot wide.
+        </p>
+        <p>
+          Unlike linear measurements, which describe a single dimension, square footage describes the amount of two-dimensional space inside a surface.
+        </p>
+        <p>
+          For example, a room measuring 10 feet long and 10 feet wide has a floor area of 100 square feet.
+        </p>
+        <p>Square footage is commonly used for:</p>
+        <ul class="list-disc pl-6 space-y-2">
+          <li>Measuring bedrooms and living rooms.</li>
+          <li>Planning flooring installations.</li>
+          <li>Estimating renovation costs.</li>
+          <li>Choosing appropriately sized rugs.</li>
+          <li>Comparing room dimensions.</li>
+          <li>Calculating material requirements.</li>
+        </ul>
+      </section>
+
+      <!-- How to calculate square footage -->
+      <section aria-labelledby="how-to-calculate-square-footage" class="pt-6 space-y-5">
+        <h2 id="how-to-calculate-square-footage" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          How to calculate square footage
+        </h2>
+        <p>
+          For a rectangular room, the formula is straightforward:
+        </p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-4 text-center font-mono text-base sm:text-lg font-semibold text-[#20251F] dark:text-white">
+          Square footage = Length (ft) × Width (ft)
+        </div>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Example: A rectangular bedroom
+        </h3>
+        <p>Imagine a bedroom with the following dimensions:</p>
+        <ul class="list-disc pl-6 space-y-1.5">
+          <li>Length: 12 feet.</li>
+          <li>Width: 10 feet.</li>
+        </ul>
+        <p>Calculation:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-base font-semibold text-[#20251F] dark:text-white">
+          12 × 10 = 120 ft²
+        </div>
+        <p>
+          The bedroom has a total floor area of 120 square feet.
+        </p>
+        <p>
+          If your measurements are in meters, the same formula gives you the area in square meters.
+        </p>
+      </section>
+
+      <!-- How to measure a room step by step -->
+      <section aria-labelledby="how-to-measure-a-room-step-by-step" class="pt-6 space-y-5">
+        <h2 id="how-to-measure-a-room-step-by-step" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          How to measure a room step by step
+        </h2>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Step 1: Prepare your measuring tools
+        </h3>
+        <p>
+          Use a measuring tape or a laser distance meter, along with a notebook or smartphone to record your measurements.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Step 2: Measure the length
+        </h3>
+        <p>
+          Measure the distance between the interior faces of two opposite walls along the longer side of the room.
+        </p>
+        <p>
+          Keep the measuring tape straight and level.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Step 3: Measure the width
+        </h3>
+        <p>
+          Measure the distance between the other two opposite walls, perpendicular to the length.
+        </p>
+        <p>
+          If the walls are uneven or the room is not rectangular, take additional measurements.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Step 4: Convert your measurements if necessary
+        </h3>
+        <p>
+          Make sure both dimensions use the same measurement unit.
+        </p>
+        <p>
+          For measurements in feet and inches, divide the inches by 12 before adding them to the number of feet.
+        </p>
+        <p>For example:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          10 feet 6 inches = 10 + (6 ÷ 12) = 10.5 feet
+        </div>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Step 5: Calculate the total area
+        </h3>
+        <p>
+          Multiply the length by the width.
+        </p>
+        <p>
+          Alternatively, use the free SizeVera Room Area Calculator to simplify the calculation.
+        </p>
+        <p class="pl-4 border-l-2 border-[#DFA944]">
+          <a href="/tools/room-area-calculator/" class="text-[#9A6B16] dark:text-[#DFA944] font-semibold underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">Calculate your room area with SizeVera</a>.
+        </p>
+      </section>
+
+      <!-- How to calculate different room shapes -->
+      <section aria-labelledby="how-to-calculate-different-room-shapes" class="pt-6 space-y-5">
+        <h2 id="how-to-calculate-different-room-shapes" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          How to calculate different room shapes
+        </h2>
+        <p>
+          Not every room is perfectly rectangular. Different shapes require slightly different calculations.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Square rooms
+        </h3>
+        <p>All four sides of a square room have the same length.</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          Area = Side × Side
+        </div>
+        <p>For a room measuring 14 feet on each side:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          14 × 14 = 196 ft²
+        </div>
+        <p>The total area is 196 square feet.</p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-2">
+          Rectangular rooms
+        </h3>
+        <p>Multiply the length by the width.</p>
+        <p>For a living room measuring 18 feet by 12 feet:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          18 × 12 = 216 ft²
+        </div>
+        <p>The total area is 216 square feet.</p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-2">
+          L-shaped rooms
+        </h3>
+        <p>
+          Divide the room into two rectangles that do not overlap. Calculate the area of each rectangle separately, then add the results.
+        </p>
+        <p>For example:</p>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <table class="w-full text-left border-collapse text-sm sm:text-[15px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-[#1E293B] border-b border-slate-200 dark:border-slate-700/80">
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Section</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Dimensions</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Area</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800">
+              {lShapeRows.map(row => (
+                <tr class={row.isTotal ? 'bg-slate-50/80 dark:bg-[#1E293B]/70 font-bold' : 'hover:bg-slate-50/70 dark:hover:bg-[#1E293B]/60 transition-colors'}>
+                  <td class="px-4 py-2.5 text-[#20251F] dark:text-slate-100">{row.section}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300 tabular-nums">{row.dimensions}</td>
+                  <td class="px-4 py-2.5 text-[#20251F] dark:text-slate-100 tabular-nums">{row.area}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>The total area of the L-shaped room is 168 square feet.</p>
+        <p>
+          Make sure the two sections do not overlap, otherwise part of the floor area will be counted twice.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-2">
+          Triangular spaces
+        </h3>
+        <p>
+          For a triangular section, multiply the base by its perpendicular height and divide the result by two.
+        </p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          Area = (Base × Height) ÷ 2
+        </div>
+        <p>For a triangular space with a base of 10 feet and a perpendicular height of 6 feet:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          (10 × 6) ÷ 2 = 30 ft²
+        </div>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-2">
+          Circular spaces
+        </h3>
+        <p>For a circular room or section, use the radius of the circle.</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          Area = π × Radius²
+        </div>
+        <p>For a circular space with a radius of 5 feet:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          π × 5² ≈ 78.54 ft²
+        </div>
+        <p>The radius is half of the circle's diameter.</p>
+        <p>
+          For circular areas, you can also use the <a href="/tools/circle-size-visualizer/" class="text-[#9A6B16] dark:text-[#DFA944] font-semibold underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">SizeVera Circle Calculator</a>.
+        </p>
+      </section>
+
+      <!-- How to calculate square footage using feet and inches -->
+      <section aria-labelledby="how-to-calculate-square-footage-using-feet-and-inches" class="pt-6 space-y-5">
+        <h2 id="how-to-calculate-square-footage-using-feet-and-inches" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          How to calculate square footage using feet and inches
+        </h2>
+        <p>Room measurements are not always whole numbers.</p>
+        <p>For example, suppose your room measures:</p>
+        <ul class="list-disc pl-6 space-y-1.5">
+          <li>Length: 12 feet 6 inches.</li>
+          <li>Width: 10 feet 3 inches.</li>
+        </ul>
+        <p>First, convert both measurements to decimal feet.</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white space-y-1">
+          <div>12 feet 6 inches = 12.5 feet</div>
+          <div>10 feet 3 inches = 10.25 feet</div>
+        </div>
+        <p>Then multiply:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          12.5 × 10.25 = 128.125 ft²
+        </div>
+        <p>Rounded to two decimal places, the room measures 128.13 square feet.</p>
+        <blockquote class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-4 text-[15.5px] text-slate-700 dark:text-slate-200 leading-relaxed">
+          Avoid treating 12 feet 6 inches as 12.6 feet. There are 12 inches in a foot, not 10.
+        </blockquote>
+      </section>
+
+      <!-- How to convert square feet to square meters -->
+      <section aria-labelledby="how-to-convert-square-feet-to-square-meters" class="pt-6 space-y-5">
+        <h2 id="how-to-convert-square-feet-to-square-meters" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          How to convert square feet to square meters
+        </h2>
+        <p>Square feet and square meters are two commonly used units of area.</p>
+        <p>The exact conversion factor, based on the international foot, is:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 text-center font-mono text-base font-semibold text-[#20251F] dark:text-white">
+          1 ft² = 0.09290304 m²
+        </div>
+        <p>To convert square feet to square meters:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          Square meters = Square feet × 0.09290304
+        </div>
+        <p>To convert square meters to square feet:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          Square feet = Square meters ÷ 0.09290304
+        </div>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Example
+        </h3>
+        <p>A room measuring 150 square feet has an area of:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          150 × 0.09290304 ≈ 13.94 m²
+        </div>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-2">
+          Square feet to square meters conversion chart
+        </h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <table class="w-full text-left border-collapse text-sm sm:text-[15px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-[#1E293B] border-b border-slate-200 dark:border-slate-700/80">
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Square Feet</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Square Meters</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800">
+              {sqftToSqmRows.map(row => (
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-[#1E293B]/60 transition-colors">
+                  <td class="px-4 py-2.5 font-semibold text-[#20251F] dark:text-slate-100 tabular-nums">{row.sqft}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300 tabular-nums">{row.sqm}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[15px] text-slate-600 dark:text-slate-400">
+          The values in this table are rounded to two decimal places.
+        </p>
+      </section>
+
+      <!-- Common room dimensions and their square footage -->
+      <section aria-labelledby="common-room-dimensions-and-their-square-footage" class="pt-6 space-y-5">
+        <h2 id="common-room-dimensions-and-their-square-footage" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Common room dimensions and their square footage
+        </h2>
+        <p>
+          The following table provides examples of rectangular room dimensions and their corresponding floor areas.
+        </p>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <table class="w-full text-left border-collapse text-sm sm:text-[15px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-[#1E293B] border-b border-slate-200 dark:border-slate-700/80">
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Room Dimensions</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Square Footage</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Square Meters</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800">
+              {commonRoomRows.map(row => (
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-[#1E293B]/60 transition-colors">
+                  <td class="px-4 py-2.5 font-semibold text-[#20251F] dark:text-slate-100 tabular-nums">{row.dims}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300 tabular-nums">{row.sqft}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300 tabular-nums">{row.sqm}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[15px] text-slate-600 dark:text-slate-400">
+          These are illustrative room sizes, not mandatory or universal construction standards.
+        </p>
+      </section>
+
+      <!-- How much flooring do you need? -->
+      <section aria-labelledby="how-much-flooring-do-you-need" class="pt-6 space-y-5">
+        <h2 id="how-much-flooring-do-you-need" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          How much flooring do you need?
+        </h2>
+        <p>
+          Knowing the floor area is the starting point for estimating how much flooring material to purchase.
+        </p>
+        <p>
+          However, the amount of material required may be greater than the measured floor area because of cutting, installation patterns, damaged pieces, and material packaging.
+        </p>
+        <p>
+          For example, if your room measures 200 square feet and you choose a 10% material allowance:
+        </p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white space-y-1">
+          <div>Additional material = 200 × 0.10 = 20 ft²</div>
+          <div>Total material estimate = 200 + 20 = 220 ft²</div>
+        </div>
+        <p>If each flooring package covers 22 square feet:</p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-3.5 font-mono text-sm sm:text-base font-semibold text-[#20251F] dark:text-white">
+          220 ÷ 22 = 10 packages
+        </div>
+        <p>
+          A 10% allowance is only an illustrative planning assumption. The appropriate allowance depends on the material, room shape, installation pattern, and manufacturer's recommendations.
+        </p>
+        <p class="pl-4 border-l-2 border-[#DFA944]">
+          Use the <a href="/tools/tile-layout-calculator/" class="text-[#9A6B16] dark:text-[#DFA944] font-semibold underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">SizeVera Tile Layout Calculator</a> to help plan your tile installation.
+        </p>
+      </section>
+
+      <!-- Common mistakes to avoid -->
+      <section aria-labelledby="common-mistakes-to-avoid" class="pt-6 space-y-5">
+        <h2 id="common-mistakes-to-avoid" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Common mistakes to avoid
+        </h2>
+        <p>
+          Small measurement errors can lead to incorrect area calculations and unnecessary material expenses.
+        </p>
+        <p>Avoid these common mistakes:</p>
+        <ul class="list-disc pl-6 space-y-2">
+          <li>Mixing feet, inches, and meters in the same calculation.</li>
+          <li>Measuring only one side of a rectangular room.</li>
+          <li>Assuming every room has perfectly straight walls.</li>
+          <li>Counting overlapping sections twice.</li>
+          <li>Confusing linear feet with square feet.</li>
+          <li>Rounding measurements too early.</li>
+          <li>Forgetting to consider cutting waste when purchasing flooring.</li>
+          <li>Using a room's floor area as its total wall area.</li>
+        </ul>
+        <p>
+          For important renovation projects, verify your measurements before purchasing materials.
+        </p>
+      </section>
+
+      <!-- Square footage, perimeter, and volume -->
+      <section aria-labelledby="square-footage-perimeter-and-volume" class="pt-6 space-y-5">
+        <h2 id="square-footage-perimeter-and-volume" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Square footage, perimeter, and volume: What is the difference?
+        </h2>
+        <p>These measurements describe different properties of a room.</p>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <table class="w-full text-left border-collapse text-sm sm:text-[15px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-[#1E293B] border-b border-slate-200 dark:border-slate-700/80">
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Measurement</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">What it describes</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Common unit</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800">
+              {comparisonRows.map(row => (
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-[#1E293B]/60 transition-colors">
+                  <td class="px-4 py-2.5 font-semibold text-[#20251F] dark:text-slate-100">{row.measurement}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300">{row.describes}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300 tabular-nums">{row.unit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          For example, a rectangular room measuring 12 feet long, 10 feet wide, and 8 feet high has:
+        </p>
+        <ul class="list-disc pl-6 space-y-2">
+          <li><strong class="font-semibold text-[#20251F] dark:text-white">Floor area:</strong> 12 × 10 = 120 ft².</li>
+          <li><strong class="font-semibold text-[#20251F] dark:text-white">Perimeter:</strong> 2 × (12 + 10) = 44 ft.</li>
+          <li><strong class="font-semibold text-[#20251F] dark:text-white">Volume:</strong> 12 × 10 × 8 = 960 ft³.</li>
+        </ul>
+        <p>
+          Floor area is useful for flooring calculations, perimeter is useful when estimating baseboards, and volume describes the amount of three-dimensional space.
+        </p>
+      </section>
+
+      <!-- Frequently asked questions -->
+      <section aria-labelledby="frequently-asked-questions" class="pt-6 space-y-6">
+        <h2 id="frequently-asked-questions" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Frequently asked questions
+        </h2>
+
+        <div class="space-y-5">
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              How many square feet is a 12 × 12 room?
+            </h3>
+            <p>
+              A room measuring 12 feet by 12 feet has an area of 144 square feet, or approximately 13.38 square meters.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              How many square feet is a 10 × 10 room?
+            </h3>
+            <p>
+              A 10-foot by 10-foot room measures 100 square feet.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              How do I calculate the area of an irregular room?
+            </h3>
+            <p>
+              Divide the room into smaller, non-overlapping rectangles, triangles, or other manageable shapes. Calculate each area separately and add the results.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Can I calculate square footage using inches?
+            </h3>
+            <p>
+              Yes. Multiply the length in inches by the width in inches, then divide the result by 144 to obtain square feet.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Should I include furniture in my room measurement?
+            </h3>
+            <p>
+              For the full interior floor area, measure the room itself rather than subtracting movable furniture. For flooring installation, permanent fixtures and other exclusions may need to be considered separately.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Is room floor area the same as official property square footage?
+            </h3>
+            <p>
+              Not necessarily. Official property measurements may follow specific local standards concerning walls, stairs, garages, and other spaces. This guide focuses on practical interior floor-area calculations.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Can I calculate my room area online for free?
+            </h3>
+            <p>
+              Yes. SizeVera offers a free <a href="/tools/room-area-calculator/" class="text-[#9A6B16] dark:text-[#DFA944] font-medium underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">Room Area Calculator</a> to help you calculate floor dimensions without performing every calculation manually.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calculate your room area with SizeVera -->
+      <section aria-labelledby="calculate-your-room-area-with-sizevera" class="pt-6 space-y-5">
+        <h2 id="calculate-your-room-area-with-sizevera" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Calculate your room area with SizeVera
+        </h2>
+        <p>
+          Understanding the size of your room can help you plan renovations, compare spaces, choose furniture, and estimate material requirements with greater confidence.
+        </p>
+        <p>Explore these free SizeVera tools:</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <a
+            href="/tools/room-area-calculator/"
+            class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] p-4 hover:border-[#DFA944] transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div class="font-bold text-[#20251F] dark:text-white group-hover:text-[#9A6B16] dark:group-hover:text-[#DFA944] transition-colors">
+                Room Area Calculator
+              </div>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-snug">
+                Calculate floor area.
+              </p>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944]">Open tool →</span>
+          </a>
+
+          <a
+            href="/tools/tile-layout-calculator/"
+            class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] p-4 hover:border-[#DFA944] transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div class="font-bold text-[#20251F] dark:text-white group-hover:text-[#9A6B16] dark:group-hover:text-[#DFA944] transition-colors">
+                Tile Layout Calculator
+              </div>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-snug">
+                Plan tile installations.
+              </p>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944]">Open tool →</span>
+          </a>
+
+          <a
+            href="/tools/rug-size-visualizer/"
+            class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] p-4 hover:border-[#DFA944] transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div class="font-bold text-[#20251F] dark:text-white group-hover:text-[#9A6B16] dark:group-hover:text-[#DFA944] transition-colors">
+                Rug Size Visualizer
+              </div>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-snug">
+                Explore rug sizes.
+              </p>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944]">Open tool →</span>
+          </a>
+
+          <a
+            href="/tools/furniture-size-visualizer/"
+            class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] p-4 hover:border-[#DFA944] transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div class="font-bold text-[#20251F] dark:text-white group-hover:text-[#9A6B16] dark:group-hover:text-[#DFA944] transition-colors">
+                Furniture Size Visualizer
+              </div>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-snug">
+                Visualize furniture dimensions.
+              </p>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944]">Open tool →</span>
+          </a>
+        </div>
+
+        <p>
+          Start with accurate measurements, choose the appropriate calculation method, and verify your results before making important purchasing decisions.
+        </p>
+        <p class="font-semibold text-[#20251F] dark:text-white">
+          Measure anything. Compare everything.
+        </p>
+      </section>
+
+      <!-- References -->
+      <section aria-labelledby="references" class="pt-6 mt-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <h2 id="references" class="scroll-mt-24 text-lg font-bold text-[#20251F] dark:text-white">
+          References
+        </h2>
+        <ul class="list-disc pl-6 space-y-2 text-[15px]">
+          <li>
+            <a
+              href="https://www.nist.gov/pml/owm/metric-si/si-units-area"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#9A6B16] dark:text-[#DFA944] underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]"
+            >
+              National Institute of Standards and Technology (NIST) — SI Units: Area
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.nist.gov/pml/owm/circumference-area-and-volume"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#9A6B16] dark:text-[#DFA944] underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]"
+            >
+              NIST — Circumference, Area and Volume
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#9A6B16] dark:text-[#DFA944] underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]"
+            >
+              NIST — Revised Unit Conversion Factors
+            </a>
+          </li>
+        </ul>
+
+        <div class="pt-4">
+          <a
+            href="/blog/"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#20251F] dark:text-slate-400 dark:hover:text-white transition-colors"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Blog</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ad placement -->
+    <div class="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800">
+      <AdSlot slotId="blog-article-footer" format="horizontal" />
+    </div>
+  </article>
+</BlogLayout>

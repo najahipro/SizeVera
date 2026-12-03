@@ -527,6 +527,23 @@ export const BLOG_POSTS: BlogPostItem[] = [
     featured: false,
     path: '/blog/how-to-use-online-ruler/',
   },
+  {
+    id: 'how-to-calculate-square-footage',
+    slug: 'how-to-calculate-square-footage',
+    title: 'How to Calculate the Square Footage of a Room: A Complete Guide',
+    excerpt: 'Learn how to calculate square footage for rectangular and irregular rooms, convert square feet to square meters, and estimate flooring requirements.',
+    category: 'Home & Dimensions',
+    author: 'SizeVera',
+    readTime: '7 min read',
+    publishedDate: 'December 3, 2026',
+    isoDate: '2026-12-03',
+    status: 'published',
+    illustrationType: 'cover',
+    coverImage: '/images/blog/how-to-calculate-square-footage.webp',
+    coverImageAlt: 'Hand-drawn illustration of a rectangular room area with a square grid, square footage symbol and measurement arrows on a pastel lavender background.',
+    featured: false,
+    path: '/blog/how-to-calculate-square-footage/',
+  },
   // Private drafts (unpublished — excluded from public routes, listings, and sitemap)
   {
     id: '55-vs-65-inch-tv-size-comparison',
