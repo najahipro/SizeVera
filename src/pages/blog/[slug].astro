@@ -4,7 +4,8 @@ import AdSlot from '../../components/ads/AdSlot.astro';
 import { PUBLISHED_BLOG_POSTS, type BlogPostItem } from '../../data/tools';
 
 export function getStaticPaths() {
-  return PUBLISHED_BLOG_POSTS.filter(post => post.slug !== 'meet-sizevera').map(post => ({
+  const dedicatedSlugs = new Set(['meet-sizevera', 'how-to-measure-ring-size']);
+  return PUBLISHED_BLOG_POSTS.filter(post => !dedicatedSlugs.has(post.slug)).map(post => ({
     params: { slug: post.slug },
     props: { post }
   }));

@@ -1,0 +1,636 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import AdSlot from '../../components/ads/AdSlot.astro';
+
+const siteUrl = 'https://sizevera.com';
+const articleUrl = `${siteUrl}/blog/how-to-measure-ring-size/`;
+const coverImagePath = '/images/blog/how-to-measure-ring-size.webp';
+const coverImageUrl = `${siteUrl}${coverImagePath}`;
+const coverImageAlt =
+  'Hand-drawn illustration of a ring, ruler and inner diameter measurement arrow on a pastel blue background.';
+const publishedIso = '2026-12-03';
+const publishedDisplay = 'December 3, 2026';
+
+const tocItems = [
+  { id: 'key-takeaways', label: 'Key takeaways' },
+  { id: 'understanding-ring-size-measurements', label: 'Understanding ring size measurements' },
+  { id: 'method-1-measure-a-ring-you-already-own', label: 'Method 1: Measure a ring you already own' },
+  { id: 'method-2-use-a-free-online-ring-sizer', label: 'Method 2: Use a free online ring sizer' },
+  { id: 'method-3-use-a-printable-ring-sizer', label: 'Method 3: Use a printable ring sizer' },
+  { id: 'what-if-you-do-not-own-a-ring', label: 'What if you do not own a ring?' },
+  { id: 'ring-size-chart', label: 'Ring size chart' },
+  { id: 'common-ring-sizing-mistakes', label: 'Common ring sizing mistakes' },
+  { id: 'frequently-asked-questions', label: 'Frequently asked questions' },
+  { id: 'find-your-ring-size-with-sizevera', label: 'Find your ring size with SizeVera' },
+];
+
+const ringChartRows = [
+  { us: '4', diameter: '14.9 mm', circumference: '46.8 mm' },
+  { us: '5', diameter: '15.7 mm', circumference: '49.3 mm' },
+  { us: '6', diameter: '16.5 mm', circumference: '51.8 mm' },
+  { us: '7', diameter: '17.3 mm', circumference: '54.3 mm' },
+  { us: '8', diameter: '18.1 mm', circumference: '56.9 mm' },
+  { us: '9', diameter: '19.0 mm', circumference: '59.7 mm' },
+  { us: '10', diameter: '19.8 mm', circumference: '62.2 mm' },
+  { us: '11', diameter: '20.6 mm', circumference: '64.7 mm' },
+  { us: '12', diameter: '21.4 mm', circumference: '67.2 mm' },
+  { us: '13', diameter: '22.2 mm', circumference: '69.7 mm' },
+];
+
+const blogPostingSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: 'How to Measure Your Ring Size at Home: 3 Easy Methods',
+  description:
+    'Learn three practical ways to estimate your ring size at home using an existing ring, a calibrated online ring sizer, or a 100% scale printable ring size guide.',
+  image: {
+    '@type': 'ImageObject',
+    url: coverImageUrl,
+    width: 1024,
+    height: 686,
+  },
+  author: {
+    '@type': 'Organization',
+    name: 'SizeVera',
+    url: siteUrl,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'SizeVera',
+    url: siteUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}/favicon-192x192.png`,
+      width: 192,
+      height: 192,
+    },
+  },
+  datePublished: `${publishedIso}T00:00:00Z`,
+  dateModified: `${publishedIso}T00:00:00Z`,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': articleUrl,
+  },
+  articleSection: 'Fashion & Jewellery',
+  inLanguage: 'en-US',
+  isAccessibleForFree: true,
+  keywords: [
+    'how to measure ring size at home',
+    'ring size chart',
+    'online ring sizer',
+    'printable ring sizer',
+    'ring size converter',
+    'ring inside diameter',
+    'US ring sizes',
+  ],
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: `${siteUrl}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Blog',
+      item: `${siteUrl}/blog/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'How to Measure Your Ring Size at Home: 3 Easy Methods',
+      item: articleUrl,
+    },
+  ],
+};
+---
+
+<BlogLayout
+  title="How to Measure Your Ring Size at Home: 3 Easy Methods"
+  description="Learn three practical ways to estimate your ring size at home using an existing ring, a calibrated online ring sizer, or a 100% scale printable ring size guide."
+  canonical={articleUrl}
+  ogType="article"
+  ogImage={coverImageUrl}
+  ogImageAlt={coverImageAlt}
+  publishedTime={`${publishedIso}T00:00:00Z`}
+  author="SizeVera"
+  keywords={[
+    'how to measure ring size at home',
+    'ring size chart',
+    'online ring sizer',
+    'printable ring sizer',
+    'ring size converter',
+    'ring inside diameter',
+    'US ring sizes',
+  ]}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(blogPostingSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <article class="max-w-[800px] mx-auto px-5 sm:px-8 py-12 sm:py-16">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-8">
+      <a href="/" class="hover:text-[#9A6B16] dark:hover:text-[#DFA944] transition-colors">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/blog/" class="hover:text-[#9A6B16] dark:hover:text-[#DFA944] transition-colors">Blog</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-slate-900 dark:text-slate-100 font-medium">How to Measure Your Ring Size at Home</span>
+    </nav>
+
+    <!-- Editorial Header -->
+    <header class="mb-10">
+      <div class="flex flex-wrap items-center gap-2.5 text-sm text-slate-500 dark:text-slate-400 mb-4">
+        <span class="font-semibold text-[#9A6B16] dark:text-[#DFA944]">Fashion &amp; Jewellery</span>
+        <span aria-hidden="true">•</span>
+        <span>By <strong class="font-medium text-slate-800 dark:text-slate-200">SizeVera</strong></span>
+        <span aria-hidden="true">•</span>
+        <time datetime={publishedIso}>{publishedDisplay}</time>
+        <span aria-hidden="true">•</span>
+        <span>5 min read</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-[40px] font-extrabold text-[#20251F] dark:text-white tracking-tight leading-[1.16]">
+        How to Measure Your Ring Size at Home: 3 Easy Methods
+      </h1>
+    </header>
+
+    <!-- Cover Image (Exact 1024x686 proportions preserved) -->
+    <figure class="mb-10 sm:mb-12">
+      <div class="overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-[#CFE2F7]">
+        <img
+          src={coverImagePath}
+          alt={coverImageAlt}
+          width="1024"
+          height="686"
+          loading="eager"
+          decoding="async"
+          class="w-full h-auto block"
+        />
+      </div>
+    </figure>
+
+    <!-- Clickable Table of Contents -->
+    <nav
+      aria-label="Table of contents"
+      class="mb-12 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-[#1E293B]/80 px-6 py-5"
+    >
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3.5">
+        Table of Contents
+      </h2>
+      <ol class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[15px]">
+        {tocItems.map((item, idx) => (
+          <li>
+            <a
+              href={`#${item.id}`}
+              class="inline-flex items-baseline gap-2 text-slate-700 dark:text-slate-200 hover:text-[#9A6B16] dark:hover:text-[#DFA944] font-medium transition-colors"
+            >
+              <span class="text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944] tabular-nums">{idx + 1}.</span>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <!-- Article Body -->
+    <div class="space-y-6 text-[16px] sm:text-[17px] leading-[1.8] text-slate-700 dark:text-slate-300">
+      <p>
+        Finding the right ring size should not be complicated. Whether you are shopping for a ring online, choosing a gift, or checking the size of a ring you already own, a few simple measurements can help you find a comfortable fit.
+      </p>
+      <p>
+        In this guide, we explain three practical ways to estimate your ring size at home using everyday items and free digital tools.
+      </p>
+
+      <!-- Key takeaways -->
+      <section aria-labelledby="key-takeaways" class="pt-4">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/90 dark:bg-[#1E293B] p-6 space-y-3">
+          <h2 id="key-takeaways" class="scroll-mt-24 text-xl font-bold text-[#20251F] dark:text-white tracking-tight">
+            Key takeaways
+          </h2>
+          <ul class="list-disc pl-5 space-y-2 text-[15.5px] text-slate-700 dark:text-slate-300">
+            <li>Measure the inside diameter of a ring, not its outside diameter.</li>
+            <li>Calibrate your screen before using an online ring sizer.</li>
+            <li>Always print a ring size guide at 100% scale.</li>
+            <li>Ring sizes can vary between countries and jewellery brands.</li>
+            <li>For expensive or custom-made rings, professional sizing is recommended.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Understanding ring size measurements -->
+      <section aria-labelledby="understanding-ring-size-measurements" class="pt-6 space-y-5">
+        <h2 id="understanding-ring-size-measurements" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Understanding ring size measurements
+        </h2>
+        <p>
+          Ring sizing is generally based on two measurements:
+        </p>
+        <ul class="list-disc pl-6 space-y-2.5">
+          <li>
+            <strong class="font-semibold text-[#20251F] dark:text-white">Inside diameter:</strong> The distance across the center of the ring's opening, measured from one inner edge to the other.
+          </li>
+          <li>
+            <strong class="font-semibold text-[#20251F] dark:text-white">Inside circumference:</strong> The distance around the inside of the ring.
+          </li>
+        </ul>
+        <p>
+          Both measurements are commonly expressed in millimeters (mm).
+        </p>
+        <p>
+          For a perfectly circular ring, the relationship is:
+        </p>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E293B] px-5 py-4 text-center font-mono text-base sm:text-lg font-semibold text-[#20251F] dark:text-white">
+          Circumference = Diameter × π
+        </div>
+        <p>
+          For example, a ring with an inside diameter of 17.3 mm has an approximate inside circumference of 54.3 mm.
+        </p>
+        <p>
+          These measurements can then be matched to a ring sizing system, such as US, UK, or European sizes.
+        </p>
+      </section>
+
+      <!-- Method 1 -->
+      <section aria-labelledby="method-1-measure-a-ring-you-already-own" class="pt-6 space-y-5">
+        <h2 id="method-1-measure-a-ring-you-already-own" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Method 1: Measure a ring you already own
+        </h2>
+        <p>
+          If you have a ring that fits comfortably, measuring its inside diameter is a practical starting point.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          What you need
+        </h3>
+        <ul class="list-disc pl-6 space-y-2">
+          <li>A well-fitting ring.</li>
+          <li>A millimeter ruler or digital caliper.</li>
+          <li>A ring size conversion chart.</li>
+        </ul>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Step-by-step instructions
+        </h3>
+        <ol class="list-decimal pl-6 space-y-2">
+          <li>Choose a circular ring that fits the intended finger.</li>
+          <li>Place the ring flat on a level surface.</li>
+          <li>Measure straight across the center of its opening.</li>
+          <li>Record the distance between the two inner edges in millimeters.</li>
+          <li>Compare the measurement with a ring size chart.</li>
+        </ol>
+
+        <p>
+          Do not include the thickness of the ring band in your measurement.
+        </p>
+        <p>
+          A digital caliper can provide a more precise reading than an ordinary ruler, particularly when the difference between two sizes is small.
+        </p>
+        <p class="pl-4 border-l-2 border-[#DFA944]">
+          Use the <a href="/tools/ring-size-converter/" class="text-[#9A6B16] dark:text-[#DFA944] font-semibold underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">SizeVera Ring Size Converter</a> to explore equivalent international ring sizes.
+        </p>
+      </section>
+
+      <!-- Method 2 -->
+      <section aria-labelledby="method-2-use-a-free-online-ring-sizer" class="pt-6 space-y-5">
+        <h2 id="method-2-use-a-free-online-ring-sizer" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Method 2: Use a free online ring sizer
+        </h2>
+        <p>
+          An online ring sizer allows you to compare an existing ring with an adjustable circle displayed on your screen.
+        </p>
+        <p>
+          With proper calibration, this can be a convenient way to estimate your ring size without a physical measuring ruler.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          How to use the SizeVera Ring Sizer
+        </h3>
+        <ol class="list-decimal pl-6 space-y-2">
+          <li>Open the free <a href="/tools/ring-sizer/" class="text-[#9A6B16] dark:text-[#DFA944] font-medium underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">SizeVera Ring Sizer</a>.</li>
+          <li>Follow the screen calibration instructions.</li>
+          <li>Gently place your existing ring against the display.</li>
+          <li>Adjust the displayed circle until it matches the inside edge of your ring.</li>
+          <li>Read the estimated diameter and corresponding ring size.</li>
+        </ol>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          Why screen calibration matters
+        </h3>
+        <p>
+          Different screens have different pixel densities and display scaling settings. A circle displayed on one device may have a different physical size on another.
+        </p>
+        <p>
+          Calibration helps establish the relationship between digital pixels and real-world measurements.
+        </p>
+        <p>
+          If you change devices, browser zoom, or display scaling, check the calibration again before measuring.
+        </p>
+        <p class="pl-4 border-l-2 border-[#DFA944]">
+          Try the free <a href="/tools/ring-sizer/" class="text-[#9A6B16] dark:text-[#DFA944] font-semibold underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">SizeVera Ring Sizer</a> to estimate your ring size online.
+        </p>
+      </section>
+
+      <!-- Method 3 -->
+      <section aria-labelledby="method-3-use-a-printable-ring-sizer" class="pt-6 space-y-5">
+        <h2 id="method-3-use-a-printable-ring-sizer" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Method 3: Use a printable ring sizer
+        </h2>
+        <p>
+          A printable ring size guide provides another convenient way to compare an existing ring with physical sizing circles.
+        </p>
+
+        <h3 class="text-lg font-bold text-[#20251F] dark:text-white pt-1">
+          How to use a printable ring size guide
+        </h3>
+        <ol class="list-decimal pl-6 space-y-2">
+          <li>Open the <a href="/tools/printable-ring-sizer/" class="text-[#9A6B16] dark:text-[#DFA944] font-medium underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">SizeVera Printable Ring Sizer</a>.</li>
+          <li>Generate and download the printable guide.</li>
+          <li>Set your printer scaling to 100% or Actual Size.</li>
+          <li>Disable Fit to Page and automatic resizing.</li>
+          <li>Check the printed calibration reference with a physical ruler.</li>
+          <li>Place your ring over the sizing circles.</li>
+          <li>Find the circle that best matches the inside opening.</li>
+        </ol>
+
+        <p>
+          Always verify the printed scale before relying on the results. Incorrect printer settings can affect every measurement on the page.
+        </p>
+        <p class="pl-4 border-l-2 border-[#DFA944]">
+          Generate your free <a href="/tools/printable-ring-sizer/" class="text-[#9A6B16] dark:text-[#DFA944] font-semibold underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">printable ring size guide with SizeVera</a>.
+        </p>
+      </section>
+
+      <!-- What if you do not own a ring? -->
+      <section aria-labelledby="what-if-you-do-not-own-a-ring" class="pt-6 space-y-5">
+        <h2 id="what-if-you-do-not-own-a-ring" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          What if you do not own a ring?
+        </h2>
+        <p>
+          You can make a rough estimate using a narrow strip of paper or a flexible measuring tape around your finger.
+        </p>
+        <p>
+          Mark the point where the ends meet, measure the resulting length, and compare it with a circumference-based ring size chart.
+        </p>
+        <p>
+          However, this method is less reliable. Paper can bend, string can stretch, and measuring only the base of your finger may not account for the width of your knuckle.
+        </p>
+        <p>
+          Treat the result as an approximation rather than a final size.
+        </p>
+      </section>
+
+      <!-- Ring size chart -->
+      <section aria-labelledby="ring-size-chart" class="pt-6 space-y-5">
+        <h2 id="ring-size-chart" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Ring size chart
+        </h2>
+        <p>
+          The following reference table provides examples of approximate US ring sizes and their corresponding physical dimensions.
+        </p>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <table class="w-full text-left border-collapse text-sm sm:text-[15px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-[#1E293B] border-b border-slate-200 dark:border-slate-700/80">
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">US Size</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Inside Diameter</th>
+                <th scope="col" class="px-4 py-3 font-bold text-[#20251F] dark:text-white">Inside Circumference</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800">
+              {ringChartRows.map(row => (
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-[#1E293B]/60 transition-colors">
+                  <td class="px-4 py-2.5 font-semibold text-[#20251F] dark:text-slate-100 tabular-nums">{row.us}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300 tabular-nums">{row.diameter}</td>
+                  <td class="px-4 py-2.5 text-slate-700 dark:text-slate-300 tabular-nums">{row.circumference}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-[15px] text-slate-600 dark:text-slate-400">
+          These values are approximate reference measurements based on the GIA international ring size chart. Individual jewellery brands may use slightly different measurements and rounding conventions.
+        </p>
+        <p>
+          For additional sizes and international equivalents, use the <a href="/tools/ring-size-converter/" class="text-[#9A6B16] dark:text-[#DFA944] font-semibold underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">SizeVera Ring Size Converter</a>.
+        </p>
+      </section>
+
+      <!-- Common ring sizing mistakes -->
+      <section aria-labelledby="common-ring-sizing-mistakes" class="pt-6 space-y-5">
+        <h2 id="common-ring-sizing-mistakes" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Common ring sizing mistakes
+        </h2>
+        <p>
+          Even a small measurement error can affect the fit of a ring.
+        </p>
+        <p>Avoid these common mistakes:</p>
+        <ul class="list-disc pl-6 space-y-2">
+          <li>Measuring the outside diameter instead of the inside diameter.</li>
+          <li>Using an uncalibrated screen.</li>
+          <li>Printing a sizing guide with automatic page scaling.</li>
+          <li>Measuring a ring intended for a different finger.</li>
+          <li>Ignoring the width of your knuckle.</li>
+          <li>Measuring your finger when it is unusually cold or swollen.</li>
+          <li>Assuming every jewellery brand uses identical sizing.</li>
+        </ul>
+        <p>
+          Wider ring bands can also feel tighter than narrow bands of the same nominal size.
+        </p>
+        <p>
+          For more reliable results, repeat your measurements and consult the seller's own size guide before ordering.
+        </p>
+      </section>
+
+      <!-- Frequently asked questions -->
+      <section aria-labelledby="frequently-asked-questions" class="pt-6 space-y-6">
+        <h2 id="frequently-asked-questions" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Frequently asked questions
+        </h2>
+
+        <div class="space-y-5">
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Can I measure my ring size online for free?
+            </h3>
+            <p>
+              Yes. SizeVera provides a free online <a href="/tools/ring-sizer/" class="text-[#9A6B16] dark:text-[#DFA944] font-medium underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">Ring Sizer</a> that allows you to compare an existing ring with a digital sizing circle. Proper screen calibration is essential for reliable estimates.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Can I measure my ring size using my phone?
+            </h3>
+            <p>
+              Yes, provided your phone's display can be calibrated correctly and the ring fits within the available screen area.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Is a printable ring sizer accurate?
+            </h3>
+            <p>
+              A <a href="/tools/printable-ring-sizer/" class="text-[#9A6B16] dark:text-[#DFA944] font-medium underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]">printable ring sizer</a> can provide a useful estimate when the document is printed at actual size and its calibration reference is verified.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Is ring diameter the same as circumference?
+            </h3>
+            <p>
+              No. Diameter is the distance across the center of the opening, while circumference is the distance around its inner boundary.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              What if I am between two ring sizes?
+            </h3>
+            <p>
+              Check the jewellery seller's sizing recommendations. The appropriate choice depends on the ring's width, design, and your finger shape.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-bold text-[#20251F] dark:text-white mb-1.5">
+              Can an online ring sizer replace professional sizing?
+            </h3>
+            <p>
+              Online and printable tools are convenient for everyday estimates. For valuable, custom-made, or difficult-to-resize jewellery, a professional jeweller can provide a more reliable fitting.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Find your ring size with SizeVera -->
+      <section aria-labelledby="find-your-ring-size-with-sizevera" class="pt-6 space-y-5">
+        <h2 id="find-your-ring-size-with-sizevera" class="scroll-mt-24 text-2xl sm:text-[26px] font-bold text-[#20251F] dark:text-white tracking-tight leading-snug">
+          Find your ring size with SizeVera
+        </h2>
+        <p>
+          Understanding your ring size does not need to involve guesswork.
+        </p>
+        <p>
+          Whether you prefer measuring an existing ring, using a digital sizing circle, or printing a physical guide, SizeVera offers free tools to help you get started.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <a
+            href="/tools/ring-sizer/"
+            class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] p-4 hover:border-[#DFA944] transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div class="font-bold text-[#20251F] dark:text-white group-hover:text-[#9A6B16] dark:group-hover:text-[#DFA944] transition-colors">
+                Ring Sizer
+              </div>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-snug">
+                Estimate your ring size online.
+              </p>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944]">Open tool →</span>
+          </a>
+
+          <a
+            href="/tools/ring-size-converter/"
+            class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] p-4 hover:border-[#DFA944] transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div class="font-bold text-[#20251F] dark:text-white group-hover:text-[#9A6B16] dark:group-hover:text-[#DFA944] transition-colors">
+                Ring Size Converter
+              </div>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-snug">
+                Explore international ring size equivalents.
+              </p>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944]">Open tool →</span>
+          </a>
+
+          <a
+            href="/tools/printable-ring-sizer/"
+            class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#1E293B] p-4 hover:border-[#DFA944] transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div class="font-bold text-[#20251F] dark:text-white group-hover:text-[#9A6B16] dark:group-hover:text-[#DFA944] transition-colors">
+                Printable Ring Sizer
+              </div>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-snug">
+                Generate a printable measurement guide.
+              </p>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-[#9A6B16] dark:text-[#DFA944]">Open tool →</span>
+          </a>
+        </div>
+
+        <p>
+          Measure with confidence and always verify your size before purchasing.
+        </p>
+      </section>
+
+      <!-- References -->
+      <section aria-labelledby="references" class="pt-6 mt-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <h2 id="references" class="scroll-mt-24 text-lg font-bold text-[#20251F] dark:text-white">
+          References
+        </h2>
+        <ul class="list-disc pl-6 space-y-2 text-[15px]">
+          <li>
+            <a
+              href="https://4cs.gia.edu/en-us/blog/how-to-determine-ring-size-tips-and-ring-size-chart/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#9A6B16] dark:text-[#DFA944] underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]"
+            >
+              Gemological Institute of America — Ring Size Guide
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.tiffany.com/client-services/size-guide.html/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#9A6B16] dark:text-[#DFA944] underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]"
+            >
+              Tiffany &amp; Co. — Ring Size Guide
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.gia.edu/quality-assurance-benchmark/accurate-determination-finger-ring-size?iframe=true"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#9A6B16] dark:text-[#DFA944] underline decoration-[#DFA944]/60 underline-offset-4 hover:text-[#7A5310] dark:hover:text-[#ECC068]"
+            >
+              Gemological Institute of America — Accurate Determination of Finger and Ring Sizes
+            </a>
+          </li>
+        </ul>
+
+        <div class="pt-4">
+          <a
+            href="/blog/"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#20251F] dark:text-slate-400 dark:hover:text-white transition-colors"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Blog</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ad placement -->
+    <div class="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800">
+      <AdSlot slotId="blog-article-footer" format="horizontal" />
+    </div>
+  </article>
+</BlogLayout>

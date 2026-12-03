@@ -91,13 +91,13 @@ const additionalPosts = PUBLISHED_BLOG_POSTS.filter(post => post.id !== featured
               {post.coverImage && (
                 <a
                   href={post.path}
-                  class="group block overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-[#F5EDE0] mb-5"
+                  class="group block overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/50 mb-5"
                 >
                   <img
                     src={post.coverImage}
                     alt={post.coverImageAlt || post.title}
                     width="1024"
-                    height="682"
+                    height="686"
                     loading="lazy"
                     decoding="async"
                     class="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.02]"
