@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
 import {
+  buildCalibrationDocument,
   buildGraphDocument,
   buildCustomGridDocument,
   type GraphSettings,
   type CustomSettings
 } from '../src/core/printing/gridGeometry';
+import {
+  generateVectorPdf,
+  mmToPdfPoints
+} from '../src/core/printing/vectorPdf';
 import {
   buildProtractorPreviewDocument,
   type ProtractorConfig
@@ -177,5 +183,27 @@ describe('Master Fix Regressions', () => {
     expect(res.totalLengthCm).toBe(17);
     expect(res.minRangeCm).toBe(17);
     expect(res.maxRangeCm).toBe(17.5);
+  });
+
+  it('T29/T30: Generated PDF bytes preserve exact MediaBox points for Graph, Calibration, and Custom Grid', async () => {
+    const docs = [
+      buildGraphDocument({ ...BASE_GRAPH, mode: 'cartesian', inkSaver: true }),
+      buildGraphDocument({ ...BASE_GRAPH, mode: 'isometric', orientation: 'landscape' }),
+      buildCalibrationDocument(),
+      buildCustomGridDocument({ ...BASE_CUSTOM, mode: 'exact', border: false })
+    ];
+    for (const doc of docs) {
+      const bytes = await generateVectorPdf(doc);
+      expect(bytes.length).toBeGreaterThan(500);
+      const header = new TextDecoder().decode(bytes.slice(0, 5));
+      expect(header).toBe('%PDF-');
+      const loaded = await PDFDocument.load(bytes);
+      expect(loaded.getPageCount()).toBe(doc.pages.length);
+      const page = loaded.getPage(0);
+      const expectedW = mmToPdfPoints(doc.pages[0].widthMm);
+      const expectedH = mmToPdfPoints(doc.pages[0].heightMm);
+      expect(Math.abs(page.getWidth() - expectedW)).toBeLessThan(0.05);
+      expect(Math.abs(page.getHeight() - expectedH)).toBeLessThan(0.05);
+    }
   });
 });

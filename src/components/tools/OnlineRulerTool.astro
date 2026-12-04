@@ -275,6 +275,7 @@
             <input
               type="number"
               id="input-ppi-value"
+              data-allow-invalid-input="true"
               value="96"
               min="30"
               max="800"
@@ -1033,7 +1034,7 @@
     return val;
   }
 
-  inputPpiValue?.addEventListener('input', () => validateDraftPpi(false));
+  inputPpiValue?.addEventListener('input', () => validateDraftPpi(true));
   btnApplyManualPpi?.addEventListener('click', () => {
     const val = validateDraftPpi(true);
     if (val !== null) applyManualPpi(val);

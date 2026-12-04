@@ -84,7 +84,29 @@ All reproducible Critical, High, Medium, and Low defects across shared site comp
 
 ---
 
-## 5. Machine-Readable Verification Summary (JSON)
+## 5. Pre-Deployment Targeted Verification Addendum
+
+A final item-by-item pre-deployment pass audited every remaining nuance from the original master report, Appendix A/B, generated PDF bytes, tablet `768px` layout, site-wide flows, content quality, AdSense readiness, and uncommitted dependency files.
+
+| Verification Item | Findings & Action Taken | Changed Files | Status |
+|---|---|---|---|
+| **Graph Paper (`T29`): Calibration PDF download & floating-point header** | Removed redundant raw unrounded `graph-paper-label` overwrite in `renderPreview()` (fixing floating-point drift like `231.00000000000003 mm` → `Custom · 231.14 × 326.64 mm`) and replaced dynamic `import()` on `#graph-calibration` with a static import of `buildCalibrationDocument`. Verified real Playwright download event (`sizevera-grid-calibration.pdf`). | `src/components/tools/GraphPaperGeneratorTool.astro` | **FIXED AND VERIFIED** |
+| **Custom Grid (`T30`): Dynamic unit labels, header sync & Custom input visibility on invalid configs** | Verified `.custom-unit-lbl` updates `mm → in`, paper header stays synced, and `#custom-paper-fields` stays visible on invalid configs. Fixed two subtle defects: (1) `applySettings()` no longer double-converts display-unit `spacingX/Y` and `gridWidth/Height` on preset load; (2) added `data-allow-invalid-input="true"` and `min="0.1"` on `#custom-page-width` / `#custom-page-height` so `numericInputUx.ts` does not swallow invalid inch values (`0.1 in` now immediately shows `"Paper dimensions must be at least 20 mm."`). | `src/components/tools/CustomGridPaperGeneratorTool.astro`, `src/scripts/numericInputUx.ts` | **FIXED AND VERIFIED** |
+| **Rug Visualizer (`T23`): Furniture dimension unit labels** | Switching `#in-room-type` used `.textContent` on `#lbl-furn-w` / `#lbl-furn-d`, destroying the inner `<span class="unit-lbl">` so subsequent unit switches left furniture labels stuck on `(cm)`. Restored `<span class="unit-lbl">` markup; verified `Bedroom` → `ft` updates to `Bed W (ft)` / `Bed L (ft)`. | `src/components/tools/RugSizeVisualizerTool.astro` | **FIXED AND VERIFIED** |
+| **Actual Size (`T02`) & Circle Visualizer (`T05`): Calibration consistency, PPI rounding & measured-length sync** | `ActualSizeTool.astro` now initializes `#cal-slider` from `state.ppi` on modal open (instead of resetting to `323`), synchronizes `#cal-measured-mm`, `#cal-ppi-input`, and `#cal-slider` across all 3 inputs, clamps PPI to `40..800`, and rounds `state.ppi` to 2 decimals (`Math.round(pendingPpi * 100) / 100`) matching `CircleVisualizerTool.astro`. Verified `120 PPI` → `calMeasured: "63.5"`, reopened slider `404`, and `CircleVisualizerTool` loads `120.0 PPI ✓`. | `src/components/tools/ActualSizeTool.astro` | **FIXED AND VERIFIED** |
+| **Online Ruler (`T01`): Invalid PPI feedback, both touch handles, vertical geometry & modal controls** | `OnlineRulerTool.astro` passed `validateDraftPpi(false)` on `input` AND `numericInputUx.ts` swallowed `rangeUnderflow`/`rangeOverflow` events and rolled back on blur before Apply clicked. Changed `input` listener to `validateDraftPpi(true)` and added `data-allow-invalid-input="true"` on `#input-ppi-value`. Verified typing `5` immediately displays `"Enter a supported PPI value from 30.0 to 800.0."`; verified both `#marker-left` and `#marker-right` have `touch-none` + pointer capture, vertical span geometry (`404 px`), and modal Card / Physical Ruler tabs. | `src/components/tools/OnlineRulerTool.astro`, `src/scripts/numericInputUx.ts` | **FIXED AND VERIFIED** |
+| **Monitor (`T08`) & Phone (`T09`): Center behavior & static summary text** | Disabled `#btn-center` in Side-by-Side mode (`title="Center applies to Overlay mode"`) and enabled it in Overlay mode in both tools; prefixed the static reference paragraphs with `Example — 27" QHD vs 34" Ultrawide:` and `Example — iPhone 17 vs Galaxy S25:`. Verified in Playwright. | `src/components/tools/MonitorComparisonTool.astro`, `src/components/tools/PhoneComparisonTool.astro` | **FIXED AND VERIFIED** |
+| **Appendix A/B Remaining Conditional Controls** | Re-checked unattempted conditional controls (fullscreen diameter `+/-`, conditional ring/shoe/envelope option groups, Dual-Monitor Arrangement details): all are legitimately hidden until their parent mode/section is opened; no broken handlers remain. | *(Verified in source & Playwright)* | **EXPECTED BEHAVIOR** |
+| **Actual Generated PDF Geometry** | Added unit test in `tests/masterFixRegressions.test.ts` invoking `generateVectorPdf()` + `PDFDocument.load()` on Graph Paper (Cartesian Ink Saver & Isometric Landscape), Calibration PDF, and Custom Grid (Exact + Border OFF). Verified `%PDF-` header, exact page count, and PDF `MediaBox` width/height within `< 0.05 pt` of `mmToPdfPoints(widthMm/heightMm)`. Combined with existing `printableRulerGeometry`, `printableRingSizer`, `protractorPdf`, and `vectorPdfWatermark` tests. | `tests/masterFixRegressions.test.ts` | **FIXED AND VERIFIED** |
+| **Tablet Viewport (`768×1024`)** | Verified `0` horizontal overflow at `768×1024` across `/`, `/blog/`, and 6 representative tools (`online-ruler`, `furniture-size-visualizer`, `room-area-calculator`, `printable-ruler`, `graph-paper-generator`, `shoe-size-converter`). | *(Verified in Playwright)* | **ALREADY CORRECT / NOT REPRODUCIBLE** |
+| **Homepage Search, Footer Links, Contact Form & 404** | Verified `#tools-search-input` filters tool cards live; all `17/17` unique footer internal links return HTTP `200`; `/contact/` form enforces `3` required fields (`checkValidity() === false` when empty); unknown route returns HTTP `404` with `404.html`. | *(Verified in Playwright)* | **ALREADY CORRECT / NOT REPRODUCIBLE** |
+| **Full Content Review (4 Blog Articles + 7 Legal/Info Pages)** | Verified all 4 blog articles (`707`, `1,323`, `1,446`, `1,864` words; clean `<h1>`, canonical URLs, `1024×682` covers, 0 placeholder text) and all 7 legal/info pages (`/about/` 209w, `/contact/` 100w form page, `/privacy/` 1,323w, `/terms/` 1,386w, `/security/` 755w, `/cookies/` 1,045w, `/editorial-policy/` 1,137w; 0 lorem/TODO text). | *(Verified in Playwright)* | **ALREADY CORRECT / NOT REPRODUCIBLE** |
+| **AdSense & Consent Readiness (Ads Disabled)** | Verified GTM Consent Mode defaults (`ad_storage: 'denied'`) present, `0` active `adsbygoogle` scripts or `<ins class="adsbygoogle">` slots across all pages, clean `robots.txt`, and `48` public routes in `sitemap.xml` (0 drafts). | *(Verified in Playwright)* | **ALREADY CORRECT / NOT REPRODUCIBLE** |
+| **Uncommitted `package.json` & `package-lock.json` Check** | `git diff package.json` shows ONLY a single `devDependencies` addition (`"@playwright/test": "^1.65.2"`). Neither file is required by `astro check`, `astro build`, or runtime; both remain intentionally excluded from commits. | *(Verified via `git diff`)* | **ALREADY CORRECT / NOT REPRODUCIBLE** |
+
+---
+
+## 6. Machine-Readable Verification Summary (JSON)
 
 ```json
 {
@@ -95,10 +117,10 @@ All reproducible Critical, High, Medium, and Low defects across shared site comp
   "vitest": {
     "testFilesPassed": 33,
     "testFilesTotal": 33,
-    "testsPassed": 250,
-    "testsTotal": 250,
+    "testsPassed": 251,
+    "testsTotal": 251,
     "newRegressionFile": "tests/masterFixRegressions.test.ts",
-    "newRegressionTests": 7
+    "newRegressionTests": 8
   },
   "astro": {
     "checkErrors": 0,
@@ -110,18 +132,25 @@ All reproducible Critical, High, Medium, and Low defects across shared site comp
       "total": 43,
       "failed": 0
     },
-    "targetedChecks": {
+    "targetedMasterChecks": {
       "passed": 18,
       "total": 18,
       "failed": 0
     },
+    "preDeploymentChecks": {
+      "passed": 9,
+      "total": 9,
+      "failed": 0
+    },
     "viewportsVerified": [
       "1440x900",
+      "768x1024",
       "360x800",
       "320x640",
       "800x360"
     ]
   },
+  "packageJsonDiffRequiredForBuild": false,
   "deployment": {
     "committedLocally": true,
     "pushedToGitHub": false,

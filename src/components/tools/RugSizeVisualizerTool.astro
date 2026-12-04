@@ -863,16 +863,16 @@
         refBox?.classList.remove('hidden');
         if (state.roomType === 'living') {
           state.furn = { width: 2.2, depth: 0.9 };
-          if (lblW) lblW.textContent = `Sofa W (${UNIT_LBL[state.unit]})`;
-          if (lblD) lblD.textContent = `Sofa D (${UNIT_LBL[state.unit]})`;
+          if (lblW) lblW.innerHTML = `Sofa W (<span class="unit-lbl">${UNIT_LBL[state.unit]}</span>)`;
+          if (lblD) lblD.innerHTML = `Sofa D (<span class="unit-lbl">${UNIT_LBL[state.unit]}</span>)`;
         } else if (state.roomType === 'bedroom') {
           state.furn = { width: 1.6, depth: 2.0 };
-          if (lblW) lblW.textContent = `Bed W (${UNIT_LBL[state.unit]})`;
-          if (lblD) lblD.textContent = `Bed L (${UNIT_LBL[state.unit]})`;
+          if (lblW) lblW.innerHTML = `Bed W (<span class="unit-lbl">${UNIT_LBL[state.unit]}</span>)`;
+          if (lblD) lblD.innerHTML = `Bed L (<span class="unit-lbl">${UNIT_LBL[state.unit]}</span>)`;
         } else if (state.roomType === 'dining') {
           state.furn = { width: 1.6, depth: 0.9 };
-          if (lblW) lblW.textContent = `Table W (${UNIT_LBL[state.unit]})`;
-          if (lblD) lblD.textContent = `Table L (${UNIT_LBL[state.unit]})`;
+          if (lblW) lblW.innerHTML = `Table W (<span class="unit-lbl">${UNIT_LBL[state.unit]}</span>)`;
+          if (lblD) lblD.innerHTML = `Table L (<span class="unit-lbl">${UNIT_LBL[state.unit]}</span>)`;
         }
         updateUnitLabels();
       }

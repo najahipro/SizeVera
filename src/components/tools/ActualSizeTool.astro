@@ -1051,20 +1051,34 @@
 
     // Calibration Modal Logic
     let pendingPpi = state.ppi;
+    function syncCalControlsFromPpi(ppiVal: number, source: 'slider' | 'measured' | 'ppi' | 'open') {
+      pendingPpi = Math.max(40, Math.min(800, ppiVal));
+      const cardW = Math.max(200, Math.min(540, Math.round((pendingPpi / 25.4) * 85.60)));
+      if (el.calCardPreview) {
+        el.calCardPreview.style.width = `${cardW}px`;
+        el.calCardPreview.style.height = `${Math.round(cardW * (53.98 / 85.60))}px`;
+      }
+      if (source !== 'slider' && el.calSlider) {
+        el.calSlider.value = String(cardW);
+      }
+      if (el.calPpiReadout) el.calPpiReadout.textContent = `${pendingPpi.toFixed(1)} PPI`;
+      if (source !== 'ppi' && el.calPpiInput) el.calPpiInput.value = pendingPpi.toFixed(1);
+      if (source !== 'measured' && el.calMeasuredMm) {
+        el.calMeasuredMm.value = ((300 / pendingPpi) * 25.4).toFixed(1);
+      }
+    }
     function updateCalFromSlider(pxWidth: string | number) {
       const w = Number(pxWidth);
       if (el.calCardPreview) {
         el.calCardPreview.style.width = `${w}px`;
         el.calCardPreview.style.height = `${Math.round(w * (53.98 / 85.60))}px`;
       }
-      pendingPpi = (w / 85.60) * 25.4;
-      if (el.calPpiReadout) el.calPpiReadout.textContent = `${pendingPpi.toFixed(1)} PPI`;
-      if (el.calPpiInput) el.calPpiInput.value = pendingPpi.toFixed(1);
+      syncCalControlsFromPpi((w / 85.60) * 25.4, 'slider');
     }
 
     document.getElementById('btn-open-calibrate')?.addEventListener('click', () => {
       if (el.calModal) {
-        updateCalFromSlider(el.calSlider?.value || 323);
+        syncCalControlsFromPpi(state.ppi, 'open');
         el.calModal.showModal();
       }
     });
@@ -1106,24 +1120,21 @@
     el.calMeasuredMm?.addEventListener('input', () => {
       if (!el.calMeasuredMm) return;
       const mm = parseFloat(el.calMeasuredMm.value);
-      if (!isNaN(mm) && mm > 10) {
-        pendingPpi = (300 / mm) * 25.4;
-        if (el.calPpiReadout) el.calPpiReadout.textContent = `${pendingPpi.toFixed(1)} PPI`;
-        if (el.calPpiInput) el.calPpiInput.value = pendingPpi.toFixed(1);
+      if (!isNaN(mm) && mm >= 10 && mm <= 200) {
+        syncCalControlsFromPpi((300 / mm) * 25.4, 'measured');
       }
     });
 
     el.calPpiInput?.addEventListener('input', () => {
       if (!el.calPpiInput) return;
       const ppi = parseFloat(el.calPpiInput.value);
-      if (!isNaN(ppi) && ppi >= 40) {
-        pendingPpi = ppi;
-        if (el.calPpiReadout) el.calPpiReadout.textContent = `${pendingPpi.toFixed(1)} PPI`;
+      if (!isNaN(ppi) && ppi >= 40 && ppi <= 800) {
+        syncCalControlsFromPpi(ppi, 'ppi');
       }
     });
 
     document.getElementById('btn-apply-cal')?.addEventListener('click', () => {
-      state.ppi = pendingPpi;
+      state.ppi = Math.round(pendingPpi * 100) / 100;
       state.calibrated = true;
 
       // Save to shared localStorage contract

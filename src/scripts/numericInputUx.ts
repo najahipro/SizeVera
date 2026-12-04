@@ -20,7 +20,9 @@ if (nativeValueDescriptor?.get && nativeValueDescriptor.set) {
 }
 
 function isNumericInput(target: EventTarget | null): target is HTMLInputElement {
-  return target instanceof HTMLInputElement && target.type === 'number';
+  return target instanceof HTMLInputElement
+    && target.type === 'number'
+    && target.dataset.allowInvalidInput !== 'true';
 }
 
 function isTemporarilyInvalid(input: HTMLInputElement): boolean {

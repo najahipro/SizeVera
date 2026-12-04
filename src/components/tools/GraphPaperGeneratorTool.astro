@@ -68,7 +68,7 @@
 
 <script>
   import { downloadVectorPdf, downloadBatchVectorPdf, printVectorPdf } from '../../core/printing/vectorPdf';
-  import { buildGraphDocument, displayToMm, mmToDisplay, resolvePage, type GraphSettings } from '../../core/printing/gridGeometry';
+  import { buildCalibrationDocument, buildGraphDocument, displayToMm, mmToDisplay, resolvePage, type GraphSettings } from '../../core/printing/gridGeometry';
 
   const root = document.getElementById('graph-generator-root') as HTMLElement | null;
   if (root) {
@@ -145,8 +145,6 @@
         else if (item.type === 'text') { el=document.createElementNS(ns,'text'); el.setAttribute('x',String(item.x)); el.setAttribute('y',String(item.y)); el.setAttribute('fill',`rgb(${item.color.r*255},${item.color.g*255},${item.color.b*255})`); el.setAttribute('font-size',String(item.sizeMm)); el.setAttribute('text-anchor',item.align==='center'?'middle':item.align==='right'?'end':'start'); el.textContent=item.text; }
         if (el) svg.appendChild(el);
       }
-      try { const pageInfo=resolvePage(settings.paperId,settings.customWidth,settings.customHeight,settings.orientation); const label=$('graph-paper-label'); if(label) label.textContent=`${settings.paperId==='custom'? 'Custom':pageInfo.name} · ${pageInfo.widthMm} × ${pageInfo.heightMm} mm`; } catch {}
-      (($('custom-paper-fields') as HTMLElement|null)?.classList.toggle('hidden', settings.paperId !== 'custom'));
     }
 
     function getPresets(): Record<string, GraphSettings> { try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { return {}; } }
@@ -203,7 +201,7 @@
     (($('preset-batch') as HTMLElement|null)?.addEventListener('click',async()=>{const presets=getPresets();const docs=Object.values(presets).map(preset=>{try{return buildGraphDocument(preset)}catch{return null}}).filter((doc): doc is NonNullable<typeof doc>=>Boolean(doc));if(docs.length===0){setError('Save at least one valid preset before batch export.');return;}await downloadBatchVectorPdf(docs,'sizevera-saved-graphs.pdf');}));
     (($('graph-download') as HTMLElement|null)?.addEventListener('click',async()=>{const doc=buildAndValidate();if(doc)await downloadVectorPdf(doc,'sizevera-graph-paper.pdf');}));
     (($('graph-print') as HTMLElement|null)?.addEventListener('click',async()=>{const doc=buildAndValidate();if(doc)await printVectorPdf(doc);}));
-    (($('graph-calibration') as HTMLElement|null)?.addEventListener('click',async()=>{const { buildCalibrationDocument }=await import('../../core/printing/gridGeometry');await downloadVectorPdf(buildCalibrationDocument(),'sizevera-grid-calibration.pdf');}));
+    (($('graph-calibration') as HTMLElement|null)?.addEventListener('click',async()=>{await downloadVectorPdf(buildCalibrationDocument(),'sizevera-grid-calibration.pdf');}));
     renderPresets(); applySettings();
   }
 </script>
