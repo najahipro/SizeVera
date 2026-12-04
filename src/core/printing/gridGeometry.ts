@@ -71,6 +71,37 @@ function line(items: VectorItem[], x1: number, y1: number, x2: number, y2: numbe
   items.push({ type: 'line', x1, y1, x2, y2, stroke: hexToRgb(color), widthMm, dash });
 }
 
+function clipLineToRect(
+  x1: number, y1: number, x2: number, y2: number,
+  minX: number, minY: number, maxX: number, maxY: number
+): [number, number, number, number] | null {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  let t0 = 0;
+  let t1 = 1;
+  const checks: [number, number][] = [
+    [-dx, x1 - minX],
+    [dx, maxX - x1],
+    [-dy, y1 - minY],
+    [dy, maxY - y1],
+  ];
+  for (const [p, q] of checks) {
+    if (Math.abs(p) < 1e-12) {
+      if (q < 0) return null;
+    } else {
+      const t = q / p;
+      if (p < 0) {
+        if (t > t1) return null;
+        if (t > t0) t0 = t;
+      } else {
+        if (t < t0) return null;
+        if (t < t1) t1 = t;
+      }
+    }
+  }
+  return [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy];
+}
+
 function text(items: VectorItem[], x: number, y: number, value: string, color = '#111827') {
   items.push({ type: 'text', x, y, text: value, sizeMm: 2.1, align: 'center', color: hexToRgb(color), font: 'Helvetica-Bold' });
 }
@@ -107,8 +138,8 @@ export function buildGraphDocument(settings: GraphSettings): PrintableDocument {
 
   const items: VectorItem[] = [];
   if (settings.backgroundColor) items.push({ type: 'rect', x: 0, y: 0, width: page.widthMm, height: page.heightMm, fill: hexToRgb(settings.backgroundColor) });
-  const majorColor = settings.inkSaver ? '#FFFFFF' : settings.gridColor;
-  const minorColor = settings.inkSaver ? '#D1D5DB' : settings.gridColor;
+  const majorColor = settings.inkSaver ? '#64748B' : settings.gridColor;
+  const minorColor = settings.inkSaver ? '#CBD5E1' : settings.gridColor;
   const x0 = settings.margin + rulerInset;
   const y0 = settings.margin + rulerInset;
   const columns = Math.floor((usableX + 1e-6) / spacingX);
@@ -123,9 +154,23 @@ export function buildGraphDocument(settings: GraphSettings): PrintableDocument {
   } else if (settings.mode === 'isometric') {
     const dx = spacingX * Math.cos(Math.PI / 6);
     const dy = spacingY * 0.5;
-    for (let index = -Math.ceil(rows * 2); index <= rows * 2 + 1; index++) {
-      line(items, originX, originY + index * dy, originX + columns * dx, originY + index * dy - dy * columns, minorColor, weight);
-      line(items, originX, originY + index * dy, originX + columns * dx, originY + index * dy + dy * columns, minorColor, weight);
+    const minX = x0;
+    const minY = y0;
+    const maxX = x0 + usableX;
+    const maxY = y0 + usableY;
+    const isoCols = Math.ceil(usableX / dx) + 2;
+    const isoRows = Math.ceil(usableY / dy) + 2;
+    for (let col = 0; col <= isoCols; col++) {
+      const vx = minX + col * dx;
+      if (vx <= maxX + 1e-6) {
+        line(items, vx, minY, vx, maxY, minorColor, weight);
+      }
+    }
+    for (let index = -isoCols - isoRows; index <= isoCols + isoRows; index++) {
+      const c1 = clipLineToRect(minX, minY + index * dy, maxX, minY + index * dy - (maxX - minX) * (dy / dx), minX, minY, maxX, maxY);
+      if (c1) line(items, c1[0], c1[1], c1[2], c1[3], minorColor, weight);
+      const c2 = clipLineToRect(minX, minY + index * dy, maxX, minY + index * dy + (maxX - minX) * (dy / dx), minX, minY, maxX, maxY);
+      if (c2) line(items, c2[0], c2[1], c2[2], c2[3], minorColor, weight);
     }
   } else {
     for (let column = 0; column <= columns; column++) {
@@ -172,11 +217,24 @@ export function buildCustomGridDocument(settings: CustomSettings): PrintableDocu
     columns = settings.columns; rows = settings.rows;
     gridWidth = usableWidth; gridHeight = usableHeight;
   } else {
-    if (settings.gridWidth < 1 || settings.gridHeight < 1) throw new Error('Exact grid dimensions must be positive.');
-    const columnsFloat = settings.gridWidth / displayToMm(settings.spacingX, settings.unit);
-    const rowsFloat = settings.gridHeight / displayToMm(settings.spacingY, settings.unit);
-    if (Math.abs(columnsFloat - Math.round(columnsFloat)) > 1e-6 || Math.abs(rowsFloat - Math.round(rowsFloat)) > 1e-6) throw new Error('Exact grid dimensions must divide evenly by cell dimensions.');
-    columns = Math.round(columnsFloat); rows = Math.round(rowsFloat); gridWidth = settings.gridWidth; gridHeight = settings.gridHeight;
+    const gwMm = displayToMm(settings.gridWidth, settings.unit);
+    const ghMm = displayToMm(settings.gridHeight, settings.unit);
+    const cwMm = displayToMm(settings.spacingX, settings.unit);
+    const chMm = displayToMm(settings.spacingY, settings.unit);
+    if (gwMm < 1 || ghMm < 1 || cwMm <= 0 || chMm <= 0) throw new Error('Exact grid dimensions must be positive.');
+    const columnsFloat = gwMm / cwMm;
+    const rowsFloat = ghMm / chMm;
+    const roundedCols = Math.max(1, Math.round(columnsFloat));
+    const roundedRows = Math.max(1, Math.round(rowsFloat));
+    const colErrMm = Math.abs(gwMm - roundedCols * cwMm);
+    const rowErrMm = Math.abs(ghMm - roundedRows * chMm);
+    if ((Math.abs(columnsFloat - roundedCols) > 0.015 && colErrMm > 0.15) || (Math.abs(rowsFloat - roundedRows) > 0.015 && rowErrMm > 0.15)) {
+      throw new Error('Exact grid dimensions must divide evenly by cell dimensions.');
+    }
+    columns = roundedCols;
+    rows = roundedRows;
+    gridWidth = gwMm;
+    gridHeight = ghMm;
   }
   if (columns < 1 || rows < 1 || gridWidth <= 0 || gridHeight <= 0) throw new Error('Grid does not fit the selected printable area.');
   if (gridWidth > usableWidth + 1e-6 || gridHeight > usableHeight + 1e-6) throw new Error('Grid dimensions exceed the printable area.');
@@ -187,9 +245,19 @@ export function buildCustomGridDocument(settings: CustomSettings): PrintableDocu
   const ch = gridHeight / rows;
   const items: VectorItem[] = [];
   if (settings.backgroundColor) items.push({ type: 'rect', x: 0, y: 0, width: page.widthMm, height: page.heightMm, fill: hexToRgb(settings.backgroundColor) });
-  const gridColor = settings.inkSaver ? '#D1D5DB' : settings.gridColor;
-  for (let column = 0; column <= columns; column++) line(items, originX + column * cw, originY, originX + column * cw, originY + gridHeight, gridColor, column === 0 || column === columns ? Math.max(weight, settings.border ? weight : weight) : weight);
-  for (let row = 0; row <= rows; row++) line(items, originX, originY + row * ch, originX + gridWidth, originY + row * ch, gridColor, row === 0 || row === rows ? Math.max(weight, settings.border ? weight : weight) : weight);
+  const gridColor = settings.inkSaver ? '#CBD5E1' : settings.gridColor;
+  const startCol = settings.border ? 0 : 1;
+  const endCol = settings.border ? columns : columns - 1;
+  const startRow = settings.border ? 0 : 1;
+  const endRow = settings.border ? rows : rows - 1;
+  for (let column = startCol; column <= endCol; column++) {
+    const isOuter = column === 0 || column === columns;
+    line(items, originX + column * cw, originY, originX + column * cw, originY + gridHeight, gridColor, isOuter ? Math.max(weight, weight * 1.35) : weight);
+  }
+  for (let row = startRow; row <= endRow; row++) {
+    const isOuter = row === 0 || row === rows;
+    line(items, originX, originY + row * ch, originX + gridWidth, originY + row * ch, gridColor, isOuter ? Math.max(weight, weight * 1.35) : weight);
+  }
   if (settings.showRulers) addEdgeRulers(items, page.widthMm, page.heightMm, settings.unit);
   const pages = Array.from({ length: settings.copies }, () => ({ widthMm: page.widthMm, heightMm: page.heightMm, orientation: settings.orientation, marginsMm: settings.margin, items: [...items] }));
   return { title: `Custom Grid — ${page.name}`, pages };

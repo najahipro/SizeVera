@@ -160,7 +160,7 @@
 
       <!-- COMPACT RESULTS TABLE DIRECTLY BELOW VISUALIZATION -->
       <div id="comparison-results-container" class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
-        <div class="overflow-x-auto max-h-[170px] overflow-y-auto">
+        <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-medium">
@@ -256,7 +256,10 @@
 
     function formatNumber(val: number): string {
       if (!Number.isFinite(val)) return '0.00';
-      if (currentUnit === 'mm') return val.toFixed(1);
+      if (currentUnit === 'mm') {
+        const s2 = val.toFixed(2);
+        return s2.endsWith('00') ? val.toFixed(1) : s2;
+      }
       const s3 = val.toFixed(3);
       return s3.endsWith('0') ? val.toFixed(2) : s3;
     }
@@ -441,19 +444,20 @@
             const wBadgeW = Math.max(68, wLabel.length * 7.5 + 16);
 
             // Top dimension line
-            const dimY = item.y - 12;
+            const dimY = Math.max(14, item.y - 12);
+            const badgeCenterX = Math.max(wBadgeW / 2 + 4, Math.min(820 - wBadgeW / 2 - 4, item.x + item.widthPx / 2));
             svgHtml += `
               <line x1="${item.x}" y1="${dimY}" x2="${item.x + item.widthPx}" y2="${dimY}" stroke="${item.color.stroke}" stroke-width="1.1" marker-start="url(#comp-arrow-start)" marker-end="url(#comp-arrow-end)" />
               <line x1="${item.x}" y1="${dimY - 4}" x2="${item.x}" y2="${dimY + 4}" stroke="${item.color.stroke}" stroke-width="1" />
               <line x1="${item.x + item.widthPx}" y1="${dimY - 4}" x2="${item.x + item.widthPx}" y2="${dimY + 4}" stroke="${item.color.stroke}" stroke-width="1" />
-              <rect x="${item.x + item.widthPx / 2 - wBadgeW / 2}" y="${dimY - 9}" width="${wBadgeW}" height="18" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" stroke-width="1" />
-              <text x="${item.x + item.widthPx / 2}" y="${dimY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="currentColor" class="text-slate-800 dark:text-slate-100">${wLabel}</text>
+              <rect x="${badgeCenterX - wBadgeW / 2}" y="${dimY - 9}" width="${wBadgeW}" height="18" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" stroke-width="1" />
+              <text x="${badgeCenterX}" y="${dimY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="currentColor" class="text-slate-800 dark:text-slate-100">${wLabel}</text>
             `;
 
             // Right height dimension line for rectangle
             if (item.shape === 'rectangle') {
-              const hx = item.x + item.widthPx + 12;
               const hBadgeW = Math.max(56, hLabel.length * 7.5 + 14);
+              const hx = Math.min(820 - hBadgeW / 2 - 4, item.x + item.widthPx + 12);
               svgHtml += `
                 <line x1="${hx}" y1="${item.y}" x2="${hx}" y2="${layout.baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" marker-start="url(#comp-arrow-start)" marker-end="url(#comp-arrow-end)" />
                 <line x1="${hx - 4}" y1="${item.y}" x2="${hx + 4}" y2="${item.y}" stroke="${item.color.stroke}" stroke-width="1" />
@@ -573,17 +577,27 @@
       } else if (action === 'width') {
         const val = parseFloat(target.value);
         if (Number.isFinite(val) && val > 0) {
+          target.removeAttribute('aria-invalid');
+          target.classList.remove('border-red-500');
           obj.widthMm = convertToMm(val, currentUnit);
           if (obj.shape !== 'rectangle') {
             obj.heightMm = obj.widthMm;
           }
           renderCanvas();
+        } else {
+          target.setAttribute('aria-invalid', 'true');
+          target.classList.add('border-red-500');
         }
       } else if (action === 'height') {
         const val = parseFloat(target.value);
         if (Number.isFinite(val) && val > 0) {
+          target.removeAttribute('aria-invalid');
+          target.classList.remove('border-red-500');
           obj.heightMm = convertToMm(val, currentUnit);
           renderCanvas();
+        } else {
+          target.setAttribute('aria-invalid', 'true');
+          target.classList.add('border-red-500');
         }
       }
     });
@@ -709,6 +723,14 @@
           ? 'layout-btn px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap'
           : 'layout-btn px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
       });
+      const centerBtn = document.getElementById('btn-center') as HTMLButtonElement | null;
+      if (centerBtn) {
+        const isSide = mode === 'side';
+        centerBtn.disabled = isSide;
+        centerBtn.title = isSide ? 'Available in Overlay modes' : 'Re-center overlay view';
+        centerBtn.classList.toggle('opacity-50', isSide);
+        centerBtn.classList.toggle('cursor-not-allowed', isSide);
+      }
       renderCanvas();
     }
 
@@ -800,7 +822,7 @@
     }
 
     renderControls();
-    renderCanvas();
+    setLayout('side');
   }
 
   // Initialize on load and view transitions

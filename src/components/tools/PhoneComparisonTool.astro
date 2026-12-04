@@ -425,8 +425,8 @@
       if (state.layout === 'side') {
         // Enforce minimum pixel gap between phone silhouettes so labels never collide (especially in narrow Side Profile)
         const minGap = isProfile
-          ? (items.length === 2 ? 180 : items.length === 3 ? 160 : 135)
-          : (items.length === 2 ? 96 : 64);
+          ? (items.length === 2 ? 180 : items.length === 3 ? 160 : 140)
+          : (items.length === 2 ? 96 : items.length === 3 ? 76 : 78);
         const pixelGap = Math.max(gapMm * scale, minGap);
         const renderedW = items.reduce((s, i) => s + (isProfile ? i.thicknessMm : i.widthMm) * scale, 0)
           + pixelGap * (items.length - 1);
@@ -479,6 +479,7 @@
         // Overlay view works for both front and side profile!
         const cx = 410;
         const sortedItems = [...items].sort((a, b) => b.heightMm - a.heightMm);
+        const topMostY = baselineY - Math.max(...sortedItems.map(it => it.heightMm * scale));
 
         sortedItems.forEach((item, i) => {
           const wDimMm = isProfile ? item.thicknessMm : item.widthMm;
@@ -493,7 +494,8 @@
           if (state.showDimensions) {
             const safeName = escapeHtml(item.name);
             const wText = isProfile ? `${fmtDim(item.thicknessMm, 2)} thick` : `${fmtDim(item.heightMm)} × ${fmtDim(item.widthMm)}`;
-            svgHtml += `<text x="${cx}" y="${y - 8 - i * 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${item.color.stroke}">${safeName}: ${wText}</text>`;
+            const labelY = Math.max(14, topMostY - 10 - (sortedItems.length - 1 - i) * 15);
+            svgHtml += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${item.color.stroke}">${safeName}: ${wText}</text>`;
           }
         });
       }
@@ -621,6 +623,7 @@
         p.isOpen = false;
         if (p.isCustom) {
           p.isVerified = false;
+          p.resolution = null;
           p.sourceName = 'Custom Specification';
         }
         renderControls();
@@ -653,9 +656,18 @@
         renderCanvas();
       } else {
         const val = parseFloat(target.value);
-        if (action === 'custom-h' && val > 0) p.heightMm = toMm(val);
-        if (action === 'custom-w' && val > 0) p.widthMm = toMm(val);
-        if (action === 'custom-t' && val > 0) p.thicknessMm = toMm(val);
+        if (action === 'custom-h' || action === 'custom-w' || action === 'custom-t') {
+          if (!target.value.trim() || !Number.isFinite(val) || val <= 0) {
+            target.setAttribute('aria-invalid', 'true');
+            target.classList.add('border-red-500');
+            return;
+          }
+          target.removeAttribute('aria-invalid');
+          target.classList.remove('border-red-500');
+          if (action === 'custom-h') p.heightMm = toMm(val);
+          if (action === 'custom-w') p.widthMm = toMm(val);
+          if (action === 'custom-t') p.thicknessMm = toMm(val);
+        }
         if (action === 'custom-weight') p.weightG = isNaN(val) ? null : val;
         if (action === 'custom-display') p.displayDiagonalIn = isNaN(val) ? null : val;
         renderCanvas();

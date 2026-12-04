@@ -10,95 +10,95 @@ const titles: Record<string,string> = {
   'graph-paper-generator':'Graph Paper Generator',
   'custom-grid-paper-generator':'Custom Grid Paper Generator'
 };
+const fieldClass = 'mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none';
+const labelClass = 'text-xs font-medium text-slate-600 dark:text-slate-300';
+const secondaryBtnClass = 'h-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold transition';
 ---
 <div class="w-full flex flex-col gap-6" data-printable-tool={toolId}>
   <section aria-label={`${titles[toolId]} workspace`} class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-row shadow-sm">
-    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-3">
+    <aside class="order-2 lg:order-1 w-full lg:w-[336px] shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-4 flex flex-col gap-3">
       {toolId === 'printable-ruler' && (
-        <><div class="font-semibold text-sm">Ruler Settings</div>
-          <label class="text-xs text-slate-500">Ruler length (mm)<input id="length" type="number" min="10" max="1000" value="150" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
-          <label class="text-xs text-slate-500">Ruler width (mm)<input id="width" type="number" min="12" max="100" value="25" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
-          <label class="text-xs text-slate-500">Metric step<select id="step" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="1">1 mm</option><option value="0.5">0.5 mm</option><option value="5">5 mm</option></select></label>
-          <label class="text-xs text-slate-500">Scale<select id="scale" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="metric">Metric</option><option value="imperial">Imperial</option><option value="dual">Dual</option></select></label>
-          <label class="text-xs text-slate-500">Ruler orientation<select id="orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
-          <div class="grid grid-cols-2 gap-2"><button id="reset-ruler" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Reset</button><button id="fullscreen-preview" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Fullscreen preview</button></div>
+        <><div class="font-semibold text-sm text-slate-900 dark:text-slate-100">Ruler Settings</div>
+          <label class={labelClass}>Ruler length (mm)<input id="length" type="number" min="10" max="1000" value="150" class={fieldClass}></label>
+          <label class={labelClass}>Ruler width (mm)<input id="width" type="number" min="12" max="100" value="25" class={fieldClass}></label>
+          <label class={labelClass}>Metric step<select id="step" class={fieldClass}><option value="1">1 mm</option><option value="0.5">0.5 mm</option><option value="5">5 mm</option></select></label>
+          <label class={labelClass}>Scale<select id="scale" class={fieldClass}><option value="metric">Metric</option><option value="imperial">Imperial</option><option value="dual">Dual</option></select></label>
+          <label class={labelClass}>Ruler orientation<select id="orientation" class={fieldClass}><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><button id="reset-ruler" type="button" class={secondaryBtnClass}>Reset</button><button id="fullscreen-preview" type="button" class={secondaryBtnClass}>Fullscreen preview</button></div>
           <p id="ruler-validation-error" role="alert" aria-live="assertive" class="hidden rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"></p>
         </>
       )}
       {toolId === 'printable-ring-sizer' && (
-        <><div class="font-semibold text-sm">Ring Sizer Settings</div>
-          <label class="text-xs text-slate-500">Mode<select id="mode" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="circles">Ring size circles</option><option value="strip">Measuring strip</option></select></label>
-          <label class="text-xs text-slate-500">Sizing system<select id="system" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="us">US / Canada</option><option value="uk">UK / Australia</option><option value="eu">Europe</option><option value="jp">Japan</option><option value="ch">Switzerland</option><option value="hk">Hong Kong</option></select></label>
-          <label class="text-xs text-slate-500">Minimum size<select id="min" class="mt-1 w-full border rounded px-2 py-1.5 text-sm">{RING_SIZE_TABLE.map(entry => <option value={entry.us} selected={entry.us === '4'}>{entry.us}</option>)}</select></label>
-          <label class="text-xs text-slate-500">Maximum size<select id="max" class="mt-1 w-full border rounded px-2 py-1.5 text-sm">{RING_SIZE_TABLE.map(entry => <option value={entry.us} selected={entry.us === '13'}>{entry.us}</option>)}</select></label>
-          <label class="text-xs text-slate-500">Increment<select id="increment" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="0.5">Half size</option><option value="1">Whole size</option></select></label>
+        <><div class="font-semibold text-sm text-slate-900 dark:text-slate-100">Ring Sizer Settings</div>
+          <label class={labelClass}>Mode<select id="mode" class={fieldClass}><option value="circles">Ring size circles</option><option value="strip">Measuring strip</option></select></label>
+          <label class={labelClass}>Sizing system<select id="system" class={fieldClass}><option value="us">US / Canada</option><option value="uk">UK / Australia</option><option value="eu">Europe</option><option value="jp">Japan</option><option value="ch">Switzerland</option><option value="hk">Hong Kong</option></select></label>
+          <label class={labelClass}>Minimum size<select id="min" class={fieldClass}>{RING_SIZE_TABLE.map(entry => <option value={entry.us} selected={entry.us === '4'}>{entry.us}</option>)}</select></label>
+          <label class={labelClass}>Maximum size<select id="max" class={fieldClass}>{RING_SIZE_TABLE.map(entry => <option value={entry.us} selected={entry.us === '13'}>{entry.us}</option>)}</select></label>
+          <label class={labelClass}>Increment<select id="increment" class={fieldClass}><option value="0.5">Half size</option><option value="1">Whole size</option></select></label>
         </>
       )}
       {toolId === 'printable-protractor' && (
-        <><div class="font-semibold text-sm">Protractor Settings</div>
-          <label class="text-xs text-slate-500">Protractor type<select id="ptype" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="180">180° semicircle</option><option value="360">360° circle</option></select></label>
+        <><div class="font-semibold text-sm text-slate-900 dark:text-slate-100">Protractor Settings</div>
+          <label class={labelClass}>Protractor type<select id="ptype" class={fieldClass}><option value="180">180° semicircle</option><option value="360">360° circle</option></select></label>
           <div>
-            <label class="text-xs text-slate-500">Diameter (mm)<input id="diameter" type="number" min="50" max="280" value="150" step="0.5" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
-            <p id="protractor-max-hint" class="mt-1 text-xs text-slate-500">Max allowed diameter: <span id="protractor-max-val" class="font-mono font-medium text-slate-700 dark:text-slate-300">190.0</span> mm</p>
+            <label class={labelClass}>Diameter (mm)<input id="diameter" type="number" min="50" max="280" value="150" step="0.5" class={fieldClass}></label>
+            <p id="protractor-max-hint" class="mt-1 text-xs text-slate-600 dark:text-slate-400">Max allowed diameter: <span id="protractor-max-val" class="font-mono font-medium text-slate-800 dark:text-slate-200">190.0</span> mm</p>
             <p id="protractor-validation-error" role="alert" aria-live="assertive" class="hidden mt-1.5 rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"></p>
           </div>
-          <label class="text-xs text-slate-500">Graduation step<select id="step" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="1">1°</option><option value="2">2°</option><option value="5">5°</option><option value="10">10°</option><option value="15">15°</option><option value="30">30°</option></select></label>
-          <label class="text-xs text-slate-500">Numbered scale<select id="scale" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="dual">Dual</option><option value="single">Single</option></select></label>
-          <label class="flex items-center gap-2 text-xs"><input id="crosshair" type="checkbox" checked>Center crosshair</label>
-          <label class="flex items-center gap-2 text-xs"><input id="cut" type="checkbox" checked>Cut outline</label>
+          <label class={labelClass}>Graduation step<select id="step" class={fieldClass}><option value="1">1°</option><option value="2">2°</option><option value="5">5°</option><option value="10">10°</option><option value="15">15°</option><option value="30">30°</option></select></label>
+          <label class={labelClass}>Numbered scale<select id="scale" class={fieldClass}><option value="dual">Dual</option><option value="single">Single</option></select></label>
+          <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input id="crosshair" type="checkbox" checked class="accent-blue-600">Center crosshair</label>
+          <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input id="cut" type="checkbox" checked class="accent-blue-600">Cut outline</label>
         </>
       )}
       {(toolId === 'graph-paper-generator' || toolId === 'custom-grid-paper-generator') && (
-        <><div class="font-semibold text-sm">Grid Settings</div>
-          {toolId === 'graph-paper-generator' ? <label class="text-xs text-slate-500">Graph type<select id="gtype" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="square">Square grid</option><option value="engineering">Engineering</option><option value="dot">Dot grid</option><option value="isometric">Isometric</option><option value="cartesian">Cartesian</option></select></label> : <label class="text-xs text-slate-500">Grid mode<select id="mode" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="spacing">Grid spacing</option><option value="count">Rows & columns</option><option value="exact">Exact dimensions</option></select></label>}
-          <label class="text-xs text-slate-500">Spacing (mm)<input id="spacing" type="number" min="0.25" max="50" step="0.25" value="5" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
-          {toolId === 'custom-grid-paper-generator' && <><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Cell width (mm)<input id="cell-width" type="number" min="1" max="200" step="0.25" value="20" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Cell height (mm)<input id="cell-height" type="number" min="1" max="200" step="0.25" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div><label class="text-xs text-slate-500">Grid width (mm)<input id="grid-width" type="number" min="1" max="1000" value="180" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Grid height (mm)<input id="grid-height" type="number" min="1" max="1000" value="270" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Alignment<select id="align" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="center">Centered</option><option value="start">Start at margin</option></select></label></>}
-          {toolId === 'custom-grid-paper-generator' && <><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Columns<input id="cols" type="number" min="1" max="100" value="9" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Rows<input id="rows" type="number" min="1" max="150" value="27" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Cell width (mm)<input id="cell-width" type="number" min="1" max="200" step="0.25" value="20" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Cell height (mm)<input id="cell-height" type="number" min="1" max="200" step="0.25" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div><label class="text-xs text-slate-500">Grid width (mm)<input id="grid-width" type="number" min="1" max="1000" value="160" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Grid height (mm)<input id="grid-height" type="number" min="1" max="1000" value="240" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Alignment<select id="align" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="center">Centered</option><option value="start">Start at margin</option></select></label></>}
-          <label class="text-xs text-slate-500">Paper size<select id="paper" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="a5">A5</option><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="custom">Custom</option></select></label>
-          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Paper orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
-          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
-          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
-          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
-          <label class="text-xs text-slate-500">Copies<input id="copies" type="number" min="1" max="10" value="1" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>
-          <label class="flex items-center gap-2 text-xs"><input id="verify" type="checkbox">Show verification marks</label>
+        <><div class="font-semibold text-sm text-slate-900 dark:text-slate-100">Grid Settings</div>
+          {toolId === 'graph-paper-generator' ? <label class={labelClass}>Graph type<select id="gtype" class={fieldClass}><option value="square">Square grid</option><option value="engineering">Engineering</option><option value="dot">Dot grid</option><option value="isometric">Isometric</option><option value="cartesian">Cartesian</option></select></label> : <label class={labelClass}>Grid mode<select id="mode" class={fieldClass}><option value="spacing">Grid spacing</option><option value="count">Rows & columns</option><option value="exact">Exact dimensions</option></select></label>}
+          <label class={labelClass}>Spacing (mm)<input id="spacing" type="number" min="0.25" max="50" step="0.25" value="5" class={fieldClass}></label>
+          {toolId === 'custom-grid-paper-generator' && <><div class="grid grid-cols-2 gap-2"><label class={labelClass}>Columns<input id="cols" type="number" min="1" max="100" value="9" class={fieldClass}></label><label class={labelClass}>Rows<input id="rows" type="number" min="1" max="150" value="27" class={fieldClass}></label></div><div class="grid grid-cols-2 gap-2"><label class={labelClass}>Cell width (mm)<input id="cell-width" type="number" min="1" max="200" step="0.25" value="20" class={fieldClass}></label><label class={labelClass}>Cell height (mm)<input id="cell-height" type="number" min="1" max="200" step="0.25" value="10" class={fieldClass}></label></div><label class={labelClass}>Grid width (mm)<input id="grid-width" type="number" min="1" max="1000" value="160" class={fieldClass}></label><label class={labelClass}>Grid height (mm)<input id="grid-height" type="number" min="1" max="1000" value="240" class={fieldClass}></label><label class={labelClass}>Alignment<select id="align" class={fieldClass}><option value="center">Centered</option><option value="start">Start at margin</option></select></label></>}
+          <label class={labelClass}>Paper size<select id="paper" class={fieldClass}><option value="a5">A5</option><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="custom">Custom</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><label class={labelClass}>Paper orientation<select id="paper-orientation" class={fieldClass}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class={labelClass}>Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class={fieldClass}></label></div>
+          <div class="grid grid-cols-2 gap-2"><label class={labelClass}>Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class={fieldClass}></label><label class={labelClass}>Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class={fieldClass}></label></div>
+          <label class={labelClass}>Copies<input id="copies" type="number" min="1" max="10" value="1" class={fieldClass}></label>
+          <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input id="verify" type="checkbox" class="accent-blue-600">Show verification marks</label>
         </>
       )}
       {toolId === 'printable-protractor' && (
-        <><div class="font-semibold text-sm">Paper &amp; Print Settings</div>
-          <label class="text-xs text-slate-500">Paper size<select id="paper" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="a6">A6</option><option value="a5">A5</option><option value="a4" selected>A4</option><option value="a3">A3</option><option value="a2">A2</option><option value="letter">US Letter</option><option value="legal">US Legal</option><option value="tabloid">Tabloid</option><option value="custom">Custom</option></select></label>
-          <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" step="1" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
-          <div id="protractor-custom-group" class="hidden grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="20" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="20" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
-          <label class="text-xs text-slate-500">Copies<select id="copies" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="1">1 copy</option><option value="2">2 copies</option><option value="3">3 copies</option><option value="4">4 copies</option><option value="5">5 copies</option><option value="6">6 copies</option></select></label>
-          <div class="grid grid-cols-2 gap-2"><button id="reset-protractor" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Reset</button><button id="fullscreen-preview" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Fullscreen preview</button></div>
+        <><div class="font-semibold text-sm text-slate-900 dark:text-slate-100">Paper &amp; Print Settings</div>
+          <label class={labelClass}>Paper size<select id="paper" class={fieldClass}><option value="a6">A6</option><option value="a5">A5</option><option value="a4" selected>A4</option><option value="a3">A3</option><option value="a2">A2</option><option value="letter">US Letter</option><option value="legal">US Legal</option><option value="tabloid">Tabloid</option><option value="custom">Custom</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><label class={labelClass}>Orientation<select id="paper-orientation" class={fieldClass}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class={labelClass}>Margin (mm)<input id="margin" type="number" min="0" max="50" step="1" value="10" class={fieldClass}></label></div>
+          <div id="protractor-custom-group" class="hidden grid grid-cols-2 gap-2"><label class={labelClass}>Custom width (mm)<input id="custom-width" type="number" min="20" max="1000" value="210" class={fieldClass}></label><label class={labelClass}>Custom height (mm)<input id="custom-height" type="number" min="20" max="1000" value="297" class={fieldClass}></label></div>
+          <label class={labelClass}>Copies<select id="copies" class={fieldClass}><option value="1">1 copy</option><option value="2">2 copies</option><option value="3">3 copies</option><option value="4">4 copies</option><option value="5">5 copies</option><option value="6">6 copies</option></select></label>
+          <div class="grid grid-cols-2 gap-2"><button id="reset-protractor" type="button" class={secondaryBtnClass}>Reset</button><button id="fullscreen-preview" type="button" class={secondaryBtnClass}>Fullscreen preview</button></div>
         </>
       )}
       {toolId !== 'graph-paper-generator' && toolId !== 'custom-grid-paper-generator' && toolId !== 'printable-protractor' && (
-        <>{toolId === 'printable-ruler' && <label class="text-xs text-slate-500">Copies<input id="copies" type="number" min="1" max="10" value="1" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label>}        <label class="text-xs text-slate-500">Paper size<select id="paper" class="mt-1 w-full border rounded px-2 py-1.5 text-sm">{toolId === 'printable-ruler' ? RULER_PAPER_SIZES.map(page => <option value={page.id} selected={page.id === 'a4'}>{page.name}</option>) : <><option value="a5">A5</option><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="custom">Custom</option></>}</select></label>
-        <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Paper orientation<select id="paper-orientation" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>
-        {toolId === 'printable-ruler' ? <div id="ruler-custom-paper" class="hidden grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="20" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="20" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div> : <div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label><label class="text-xs text-slate-500">Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class="mt-1 w-full border rounded px-2 py-1.5 text-sm"></label></div>}</>
+        <>{toolId === 'printable-ruler' && <label class={labelClass}>Copies<input id="copies" type="number" min="1" max="10" value="1" class={fieldClass}></label>}        <label class={labelClass}>Paper size<select id="paper" class={fieldClass}>{toolId === 'printable-ruler' ? RULER_PAPER_SIZES.map(page => <option value={page.id} selected={page.id === 'a4'}>{page.name}</option>) : <><option value="a5">A5</option><option value="a4" selected>A4</option><option value="letter">US Letter</option><option value="custom">Custom</option></>}</select></label>
+        <div class="grid grid-cols-2 gap-2"><label class={labelClass}>Paper orientation<select id="paper-orientation" class={fieldClass}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class={labelClass}>Margin (mm)<input id="margin" type="number" min="0" max="50" value="10" class={fieldClass}></label></div>
+        {toolId === 'printable-ruler' ? <div id="ruler-custom-paper" class="hidden grid grid-cols-2 gap-2"><label class={labelClass}>Custom width (mm)<input id="custom-width" type="number" min="20" max="1000" value="210" class={fieldClass}></label><label class={labelClass}>Custom height (mm)<input id="custom-height" type="number" min="20" max="1000" value="297" class={fieldClass}></label></div> : <div class="grid grid-cols-2 gap-2"><label class={labelClass}>Custom width (mm)<input id="custom-width" type="number" min="1" max="1000" value="210" class={fieldClass}></label><label class={labelClass}>Custom height (mm)<input id="custom-height" type="number" min="1" max="1000" value="297" class={fieldClass}></label></div>}</>
       )}
       {toolId === 'printable-ring-sizer' && (
         <div class="grid grid-cols-2 gap-2">
-          <button id="reset-ring-sizer" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Reset</button>
-          <button id="fullscreen-preview" type="button" class="h-9 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Fullscreen preview</button>
+          <button id="reset-ring-sizer" type="button" class={secondaryBtnClass}>Reset</button>
+          <button id="fullscreen-preview" type="button" class={secondaryBtnClass}>Fullscreen preview</button>
         </div>
       )}
       <div class="mt-2 flex flex-col gap-2">
-        <button id="download-pdf" type="button" class="h-10 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Download PDF</button>
-        <button id="print-pdf" type="button" class="h-10 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold">Print</button>
+        <button id="download-pdf" type="button" class="h-10 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition">Download PDF</button>
+        <button id="print-pdf" type="button" class="h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition">Print</button>
       </div>
       <div id="action-status" role="status" aria-live="polite" class="hidden rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-slate-700 dark:border-blue-900 dark:bg-slate-800 dark:text-slate-100"></div>
     </aside>
 
     <div class="order-1 lg:order-2 flex-1 min-w-0 bg-slate-100 dark:bg-slate-950 flex flex-col">
-      <div class="h-11 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between px-4">
-        <span id="paper-label" class="text-xs font-mono text-slate-500">A4 · 210 × 297 mm</span>
-        <div class="flex items-center gap-2"><button id="zoom-out" type="button" aria-label="Zoom out" class="text-sm px-2">−</button><span id="zoom-label" class="text-xs">78%</span><button id="zoom-in" type="button" aria-label="Zoom in" class="text-sm px-2">+</button>
-          {(toolId === 'printable-ring-sizer' || toolId === 'printable-ruler') && <><button id="previous-page" type="button" aria-label="Previous preview page" class="hidden text-xs px-2">Previous</button><span id="page-label" class="hidden text-xs" aria-live="polite"></span><button id="next-page" type="button" aria-label="Next preview page" class="hidden text-xs px-2">Next</button></>}
+      <div class="h-11 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between px-4 text-slate-700 dark:text-slate-200">
+        <span id="paper-label" class="text-xs font-mono text-slate-600 dark:text-slate-300">A4 · 210 × 297 mm</span>
+        <div class="flex items-center gap-2"><button id="zoom-out" type="button" aria-label="Zoom out" class="text-sm px-2 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white">−</button><span id="zoom-label" class="text-xs font-mono text-slate-700 dark:text-slate-200">78%</span><button id="zoom-in" type="button" aria-label="Zoom in" class="text-sm px-2 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white">+</button>
+          {(toolId === 'printable-ring-sizer' || toolId === 'printable-ruler') && <><button id="previous-page" type="button" aria-label="Previous preview page" class="hidden text-xs px-2 text-slate-700 dark:text-slate-200">Previous</button><span id="page-label" class="hidden text-xs font-mono text-slate-700 dark:text-slate-200" aria-live="polite"></span><button id="next-page" type="button" aria-label="Next preview page" class="hidden text-xs px-2 text-slate-700 dark:text-slate-200">Next</button></>}
         </div>
       </div>
       <div id="preview-stage" class="min-h-[360px] sm:min-h-[480px] lg:min-h-[620px] p-3 sm:p-4 lg:p-6 flex items-start justify-center overflow-auto"><svg id="preview-svg" xmlns="http://www.w3.org/2000/svg" class="bg-white shadow-lg" role="img" aria-label="Printable preview"></svg></div>
-      <div class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs text-slate-500"><strong id="output-summary" aria-live="polite">Ready</strong><div class="mt-1">Print at 100% or Actual Size. Disable “Fit to page” and verify against the printed calibration marks.</div></div>
+      <div class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs text-slate-600 dark:text-slate-300"><strong id="output-summary" aria-live="polite" class="text-slate-900 dark:text-slate-100">Ready</strong><div class="mt-1">Print at 100% or Actual Size. Disable “Fit to page” and verify against the printed calibration marks.</div></div>
     </div>
   </section>
 </div>
@@ -404,14 +404,38 @@ const titles: Record<string,string> = {
       } catch (error) {
         const svg = $('preview-svg') as unknown as SVGSVGElement;
         svg?.replaceChildren();
+        const label = $('paper-label');
+        if (label) {
+          if (toolId === 'printable-ruler') {
+            const paperId = ($('paper') as HTMLSelectElement | null)?.value || 'a4';
+            const orient = ($('paper-orientation') as HTMLSelectElement | null)?.value || 'portrait';
+            const opt = RULER_PAPER_SIZES.find(o => o.id === paperId);
+            const rawW = paperId === 'custom' ? num('custom-width', 210) : (opt?.widthMm ?? 210);
+            const rawH = paperId === 'custom' ? num('custom-height', 297) : (opt?.heightMm ?? 297);
+            const w = orient === 'landscape' ? Math.max(rawW, rawH) : Math.min(rawW, rawH);
+            const h = orient === 'landscape' ? Math.min(rawW, rawH) : Math.max(rawW, rawH);
+            label.textContent = `${opt?.name || 'Custom'} · ${Number(w.toFixed(1))} × ${Number(h.toFixed(1))} mm`;
+          } else {
+            const p = paper();
+            label.textContent = `${p.name} · ${Number(p.w.toFixed(1))} × ${Number(p.h.toFixed(1))} mm`;
+          }
+        }
         const message = error instanceof Error ? error.message : 'Unable to build this printable.';
         const summary = $('output-summary');
         if (summary) summary.textContent = message;
         if (toolId === 'printable-ruler') showRulerValidation(message);
+        const downloadBtn = $('download-pdf') as HTMLButtonElement | null;
+        const printBtn = $('print-pdf') as HTMLButtonElement | null;
+        if (downloadBtn) downloadBtn.disabled = true;
+        if (printBtn) printBtn.disabled = true;
         status(message);
         return;
       }
       if (toolId === 'printable-ruler') clearRulerValidation();
+      const downloadBtn = $('download-pdf') as HTMLButtonElement | null;
+      const printBtn = $('print-pdf') as HTMLButtonElement | null;
+      if (downloadBtn && !rulerExportBusy) downloadBtn.disabled = false;
+      if (printBtn && !rulerExportBusy) printBtn.disabled = false;
       const actionStatus = $('action-status');
       if (actionStatus) {
         actionStatus.textContent = '';

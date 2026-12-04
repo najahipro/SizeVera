@@ -373,7 +373,7 @@
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${col.stroke};"></span>
                 <input type="text" data-act="name" data-id="${b.id}" value="${b.name}" aria-label="Box name" class="w-full px-1.5 py-0.5 rounded border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-blue-600 bg-transparent text-xs font-semibold text-slate-900 dark:text-slate-100 outline-hidden">
               </div>
-              ${state.boxes.length > 1 ? `<button type="button" data-act="remove" data-id="${b.id}" aria-label="Remove box" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs px-1">&times;</button>` : ''}
+              ${state.boxes.length > 1 ? `<button type="button" data-act="remove" data-id="${b.id}" aria-label="Remove box" class="min-w-[24px] min-h-[24px] inline-flex items-center justify-center rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm transition">&times;</button>` : ''}
             </div>
 
             <select data-act="preset" data-id="${b.id}" aria-label="Illustrative box preset" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 focus:border-blue-600 outline-hidden">
@@ -383,15 +383,15 @@
             <div class="grid grid-cols-3 gap-1.5">
               <label class="flex flex-col gap-0.5">
                 <span class="text-[11px] text-slate-500 dark:text-slate-400">L (${UNIT_LBL[state.unit]})</span>
-                <input type="number" min="0.1" step="0.5" data-act="l" data-id="${b.id}" value="${(b.l * UNIT_MULT[state.unit]).toFixed(1).replace(/\.0$/, '')}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+                <input type="number" min="0.01" step="any" data-act="l" data-id="${b.id}" value="${Number((b.l * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' || state.unit === 'in' ? 2 : 1))}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
               </label>
               <label class="flex flex-col gap-0.5">
                 <span class="text-[11px] text-slate-500 dark:text-slate-400">W (${UNIT_LBL[state.unit]})</span>
-                <input type="number" min="0.1" step="0.5" data-act="w" data-id="${b.id}" value="${(b.w * UNIT_MULT[state.unit]).toFixed(1).replace(/\.0$/, '')}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+                <input type="number" min="0.01" step="any" data-act="w" data-id="${b.id}" value="${Number((b.w * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' || state.unit === 'in' ? 2 : 1))}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
               </label>
               <label class="flex flex-col gap-0.5">
                 <span class="text-[11px] text-slate-500 dark:text-slate-400">H (${UNIT_LBL[state.unit]})</span>
-                <input type="number" min="0.1" step="0.5" data-act="h" data-id="${b.id}" value="${(b.h * UNIT_MULT[state.unit]).toFixed(1).replace(/\.0$/, '')}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
+                <input type="number" min="0.01" step="any" data-act="h" data-id="${b.id}" value="${Number((b.h * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' || state.unit === 'in' ? 2 : 1))}" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
               </label>
             </div>
           </div>
@@ -430,8 +430,16 @@
         inp.addEventListener('input', () => {
           const bx = state.boxes.find(x => x.id === Number(inp.dataset.id));
           const act = inp.dataset.act as 'l' | 'w' | 'h';
+          const parsed = parseFloat(inp.value);
+          if (!inp.value.trim() || !Number.isFinite(parsed) || parsed <= 0) {
+            inp.setAttribute('aria-invalid', 'true');
+            inp.classList.add('border-red-500');
+            return;
+          }
+          inp.removeAttribute('aria-invalid');
+          inp.classList.remove('border-red-500');
           if (bx && act) {
-            bx[act] = toCm(inp.value);
+            bx[act] = toCm(parsed);
             bx.preset = 'custom';
             const presetSel = boxContainer.querySelector(`select[data-act="preset"][data-id="${bx.id}"]`) as HTMLSelectElement | null;
             if (presetSel) presetSel.value = 'custom';
@@ -670,11 +678,12 @@
       const objX = (svgW - objPixW) / 2;
       const objY = (svgH - objPixH) / 2;
 
+      const boxLabelY = Math.max(18, boxY - 8);
       svg.innerHTML = `
         <rect x="${boxX}" y="${boxY}" width="${boxPixW}" height="${boxPixH}" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="2" rx="4"/>
-        <text x="${boxX + 10}" y="${boxY + 20}" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2563EB">Box Interior (${fmtLen(bl)} × ${fmtLen(bw)} ${u})</text>
+        ${state.showDims ? `<text x="${boxX + boxPixW / 2}" y="${boxLabelY}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2563EB">Box Interior (${fmtLen(bl)} × ${fmtLen(bw)} ${u})</text>` : ''}
         <rect x="${objX}" y="${objY}" width="${objPixW}" height="${objPixH}" fill="${res.fits ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)'}" stroke="${res.fits ? '#10B981' : '#EF4444'}" stroke-width="2" rx="3"/>
-        <text x="${objX + objPixW / 2}" y="${objY + objPixH / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="${res.fits ? '#047857' : '#B91C1C'}">Object (${fmtLen(ol)} × ${fmtLen(ow)} ${u})</text>
+        ${state.showDims ? `<text x="${objX + objPixW / 2}" y="${objY + objPixH / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="${res.fits ? '#047857' : '#B91C1C'}">Object (${fmtLen(ol)} × ${fmtLen(ow)} ${u})</text>` : ''}
       `;
     }
 
@@ -871,12 +880,44 @@
       state.proj = 'iso';
       state.wireframe = false;
       state.showDims = true;
+      state.showGrid = true;
       state.boxes = [
         { id: 1, name: 'Box A', l: 40, w: 30, h: 20, preset: 'md' },
         { id: 2, name: 'Box B', l: 50, w: 35, h: 25, preset: 'lg' }
       ];
       const wallInp = root.querySelector('#in-wall-thick') as HTMLInputElement | null;
       if (wallInp) wallInp.value = '0';
+      const chkWire = root.querySelector('#chk-wireframe') as HTMLInputElement | null;
+      const chkDims = root.querySelector('#chk-dims') as HTMLInputElement | null;
+      const chkGrid = root.querySelector('#chk-grid') as HTMLInputElement | null;
+      if (chkWire) chkWire.checked = false;
+      if (chkDims) chkDims.checked = true;
+      if (chkGrid) chkGrid.checked = true;
+      root.querySelectorAll('.unit-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.unit === 'cm';
+        b.classList.toggle('bg-blue-600', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('font-semibold', isActive);
+        b.classList.toggle('shadow-xs', isActive);
+        b.classList.toggle('text-slate-600', !isActive);
+        b.classList.toggle('dark:text-slate-300', !isActive);
+      });
+      root.querySelectorAll('.proj-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.proj === 'iso';
+        b.classList.toggle('bg-blue-600', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('font-semibold', isActive);
+        b.classList.toggle('shadow-xs', isActive);
+        b.classList.toggle('text-slate-600', !isActive);
+        b.classList.toggle('dark:text-slate-300', !isActive);
+      });
+      root.querySelector('#basis-ext')?.classList.add('bg-blue-600', 'text-white');
+      root.querySelector('#basis-int')?.classList.remove('bg-blue-600', 'text-white');
+      const canvas = root.querySelector('#vis-canvas-box') as HTMLElement | null;
+      if (canvas) {
+        canvas.style.backgroundImage = 'linear-gradient(to right, rgba(226, 232, 240, 0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 232, 240, 0.5) 1px, transparent 1px)';
+        canvas.style.backgroundSize = '32px 32px';
+      }
       updateUnitLabels();
       renderBoxSlots();
       render();

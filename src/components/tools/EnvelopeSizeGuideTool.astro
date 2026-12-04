@@ -44,9 +44,9 @@
               <button id="btn-paper-custom" type="button" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Custom</button>
             </div>
             <div class="relative">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input id="paper-search" type="text" autocomplete="off" value="A4 (210.00 × 297.00 mm)" placeholder="Search A-series, US Letter, Legal..." class="w-full pl-8 pr-8 py-2.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
-              <button id="paper-dropdown-toggle" type="button" aria-label="Toggle paper formats list" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:text-white dark:hover:text-white">
+              <svg class="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="paper-search" type="text" autocomplete="off" value="A4 (210.00 × 297.00 mm)" placeholder="Search A-series, US Letter, Legal..." class="w-full pl-8 pr-9 py-2.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+              <button id="paper-dropdown-toggle" type="button" aria-label="Toggle paper formats list" class="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
               </button>
             </div>
@@ -57,17 +57,18 @@
           <div class="border border-slate-200 dark:border-slate-800 rounded p-2.5 bg-slate-50 dark:bg-slate-800/40 flex flex-col gap-2.5">
             <div class="grid grid-cols-2 gap-1">
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-slate-400 dark:text-slate-400">Width (<span class="unit-lbl">mm</span>)</span>
-                <input id="in-paper-w" type="number" step="0.1" min="10" value="210" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-mono text-xs dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+                <span class="text-xs text-slate-600 dark:text-slate-400">Width (<span class="unit-lbl">mm</span>)</span>
+                <input id="in-paper-w" type="number" step="0.1" min="10" value="210" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
               </label>
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-slate-400 dark:text-slate-400">Height (<span class="unit-lbl">mm</span>)</span>
-                <input id="in-paper-h" type="number" step="0.1" min="10" value="297" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-mono text-xs dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
+                <span class="text-xs text-slate-600 dark:text-slate-400">Height (<span class="unit-lbl">mm</span>)</span>
+                <input id="in-paper-h" type="number" step="0.1" min="10" value="297" class="w-full px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs dark:text-white tabular-nums focus:border-blue-600 dark:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 outline-none" />
               </label>
             </div>
+            <p id="env-dim-hint" class="hidden text-[11px] font-medium text-amber-700 dark:text-amber-400" role="status"></p>
 
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs text-slate-400 dark:text-slate-400">Orientation</span>
+              <span class="text-xs text-slate-600 dark:text-slate-400">Orientation</span>
               <div class="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md p-1 gap-1" role="group" aria-label="Paper orientation">
                 <button id="orient-portrait" type="button" class="px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-medium transition-colors duration-150 ease-in-out">Portrait</button>
                 <button id="orient-landscape" type="button" class="px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white dark:hover:text-white text-xs transition-colors duration-150 ease-in-out">Landscape</button>
@@ -1027,6 +1028,33 @@
         }
       }
 
+      // Synchronize orientation button active styles
+      const orientP = document.getElementById('orient-portrait');
+      const orientL = document.getElementById('orient-landscape');
+      if (orientP && orientL) {
+        const isPort = state.orientation === 'portrait';
+        orientP.setAttribute('aria-pressed', String(isPort));
+        orientL.setAttribute('aria-pressed', String(!isPort));
+        orientP.className = isPort
+          ? 'px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-medium transition-colors duration-150 ease-in-out'
+          : 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs transition-colors duration-150 ease-in-out';
+        orientL.className = !isPort
+          ? 'px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-medium transition-colors duration-150 ease-in-out'
+          : 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs transition-colors duration-150 ease-in-out';
+      }
+
+      // Synchronize folding method button active styles
+      document.querySelectorAll('.fold-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.fold === state.foldMethod;
+        b.setAttribute('aria-pressed', String(isActive));
+        b.className = isActive
+          ? 'fold-btn px-2 py-2.5 rounded-md border border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors duration-150 ease-in-out'
+          : 'fold-btn px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs transition-colors duration-150 ease-in-out';
+      });
+
+      const foldDirEl = document.getElementById('fold-direction') as HTMLSelectElement | null;
+      if (foldDirEl) foldDirEl.value = state.foldDir;
+
       updateFoldDirectionOptions();
       renderFindView();
     } else {
@@ -1034,6 +1062,10 @@
       document.getElementById('env-controls-compare')?.classList.remove('hidden');
       document.getElementById('view-find')?.classList.add('hidden');
       document.getElementById('view-compare')?.classList.remove('hidden');
+      const chkDims = document.getElementById('chk-cmp-dims') as HTMLInputElement | null;
+      const chkGrid = document.getElementById('chk-cmp-grid') as HTMLInputElement | null;
+      if (chkDims) chkDims.checked = state.cmpShowDims;
+      if (chkGrid) chkGrid.checked = state.cmpShowGrid;
       renderCompareView();
     }
   }
@@ -1093,21 +1125,32 @@
     });
 
     // Inputs
+    const envDimHint = document.getElementById('env-dim-hint');
     const handleWInput = (e: Event) => {
-      const val = (e.target as HTMLInputElement).value;
-      if (val) {
-        state.paperW = toMm(val);
-        state.isCustomPaper = true;
-        renderAll();
+      const raw = (e.target as HTMLInputElement).value.trim();
+      const num = parseFloat(raw);
+      if (raw === '' || !Number.isFinite(num) || num <= 0) {
+        if (envDimHint) { envDimHint.textContent = 'Enter a positive paper width.'; envDimHint.classList.remove('hidden'); }
+        return;
       }
+      envDimHint?.classList.add('hidden');
+      state.paperW = toMm(raw);
+      state.isCustomPaper = true;
+      state.selectedEnvelopeId = null;
+      renderAll();
     };
     const handleHInput = (e: Event) => {
-      const val = (e.target as HTMLInputElement).value;
-      if (val) {
-        state.paperH = toMm(val);
-        state.isCustomPaper = true;
-        renderAll();
+      const raw = (e.target as HTMLInputElement).value.trim();
+      const num = parseFloat(raw);
+      if (raw === '' || !Number.isFinite(num) || num <= 0) {
+        if (envDimHint) { envDimHint.textContent = 'Enter a positive paper height.'; envDimHint.classList.remove('hidden'); }
+        return;
       }
+      envDimHint?.classList.add('hidden');
+      state.paperH = toMm(raw);
+      state.isCustomPaper = true;
+      state.selectedEnvelopeId = null;
+      renderAll();
     };
     const handleClrInput = (e: Event) => {
       const val = (e.target as HTMLInputElement).value;
@@ -1291,6 +1334,7 @@
       state.paperId = 'a4';
       state.paperW = 210;
       state.paperH = 297;
+      state.isCustomPaper = false;
       state.orientation = 'portrait';
       state.foldMethod = 'tri';
       state.foldDir = 'long';
@@ -1304,9 +1348,10 @@
         { slotId: 2, envId: 'c5', orient: 'portrait', isCustom: false, w: 162, h: 229, name: 'C5', search: '', isOpen: false },
         { slotId: 3, envId: 'dl', orient: 'portrait', isCustom: false, w: 110, h: 220, name: 'DL', search: '', isOpen: false }
       ];
+      document.getElementById('env-dim-hint')?.classList.add('hidden');
       if (paperSearch) paperSearch.value = 'A4 (210.00 × 297.00 mm)';
       if (cmpSide) cmpSide.className = 'px-2 py-1 rounded-md bg-blue-600 text-white text-xs font-semibold transition-colors duration-150 ease-in-out';
-      if (cmpOverlay) cmpOverlay.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white text-xs transition-colors duration-150 ease-in-out';
+      if (cmpOverlay) cmpOverlay.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs transition-colors duration-150 ease-in-out';
       renderAll();
     });
 

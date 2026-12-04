@@ -315,9 +315,9 @@
         totalW = Math.max(totalW, state.wallWidthCm);
       }
 
-      const gapPx = state.layout === 'side' ? (items.length > 2 ? 64 : 48) : 0;
-      const availW = 680 - gapPx * (items.length - 1);
-      const availH = 240;
+      const gapPx = state.layout === 'side' ? (items.length >= 4 ? 74 : items.length > 2 ? 64 : 48) : 0;
+      const availW = 660 - gapPx * (items.length - 1);
+      const availH = 225;
       const scale = Math.min(availW / Math.max(totalW, 1), availH / maxH);
 
       const isDark = document.documentElement.classList.contains('dark');
@@ -327,10 +327,10 @@
       const badgeStroke = isDark ? '#475569' : '#CBD5E1';
       const baselineStroke = isDark ? '#475569' : '#CBD5E1';
 
-      const baselineY = 320;
+      const baselineY = 304;
       let svgHtml = `<line x1="30" y1="${baselineY}" x2="790" y2="${baselineY}" stroke="${baselineStroke}" stroke-width="1" stroke-dasharray="4 4" />`;
 
-      // Wall reference visualization
+      // Wall reference visualization (positioned cleanly below the aspect-ratio labels)
       if (state.showWallRef) {
         const wallPx = state.wallWidthCm * scale;
         const wx1 = 410 - wallPx / 2;
@@ -340,10 +340,10 @@
           : `${(state.wallWidthCm / 2.54).toFixed(1)} in`;
 
         svgHtml += `
-          <line x1="${wx1}" y1="${baselineY + 34}" x2="${wx2}" y2="${baselineY + 34}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 3" />
-          <line x1="${wx1}" y1="${baselineY + 28}" x2="${wx1}" y2="${baselineY + 40}" stroke="#64748B" stroke-width="1.5" />
-          <line x1="${wx2}" y1="${baselineY + 28}" x2="${wx2}" y2="${baselineY + 40}" stroke="#64748B" stroke-width="1.5" />
-          <text x="410" y="${baselineY + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">Wall / Cabinet Width: ${wallLabel}</text>
+          <line x1="${wx1}" y1="${baselineY + 46}" x2="${wx2}" y2="${baselineY + 46}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 3" />
+          <line x1="${wx1}" y1="${baselineY + 40}" x2="${wx1}" y2="${baselineY + 52}" stroke="#64748B" stroke-width="1.5" />
+          <line x1="${wx2}" y1="${baselineY + 40}" x2="${wx2}" y2="${baselineY + 52}" stroke="#64748B" stroke-width="1.5" />
+          <text x="410" y="${baselineY + 62}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">Wall / Cabinet Width: ${wallLabel}</text>
         `;
       }
 
@@ -466,7 +466,7 @@
 
     function renderViewingDistances(items: Array<any>) {
       if (!viewingDistEl) return;
-      viewingDistEl.innerHTML = items.slice(0, 2).map(item => {
+      viewingDistEl.innerHTML = items.map(item => {
         const vd = calculateViewingDistance(item.diagIn);
         const smpteFt = `${(vd.smpteMeters.min * 3.28084).toFixed(1)} – ${(vd.smpteMeters.max * 3.28084).toFixed(1)} ft`;
         const thxFt = `${(vd.thxMeters.min * 3.28084).toFixed(1)} – ${(vd.thxMeters.max * 3.28084).toFixed(1)} ft`;
@@ -493,16 +493,27 @@
       if (!tv) return;
 
       const action = target.dataset.action;
-      const val = parseFloat(target.value);
-      if (isNaN(val) || val <= 0) return;
+      const raw = target.value.trim();
+      const val = parseFloat(raw);
+      if (!raw || !Number.isFinite(val) || val <= 0 || (action === 'diag' && (val < 15 || val > 150))) {
+        target.setAttribute('aria-invalid', 'true');
+        target.classList.add('border-red-500');
+        return;
+      }
+      target.removeAttribute('aria-invalid');
+      target.classList.remove('border-red-500');
 
       if (action === 'diag') {
-        tv.diagIn = Math.min(150, Math.max(15, val));
+        tv.diagIn = val;
         const idx = state.tvs.indexOf(tv);
         const headerEl = card.querySelector('[data-tv-header]');
         if (headerEl && idx >= 0) {
           headerEl.textContent = `${COLORS[idx % COLORS.length].label} (${tv.diagIn}")`;
         }
+        card.querySelectorAll<HTMLButtonElement>('[data-action="preset"]').forEach(btn => {
+          const isMatch = Number(btn.dataset.val) === tv.diagIn;
+          btn.className = `px-1.5 py-0.5 rounded border font-mono text-[10px] ${isMatch ? 'border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'} transition-colors`;
+        });
       }
       if (action === 'arW') tv.arW = val;
       if (action === 'arH') tv.arH = val;

@@ -65,7 +65,7 @@ export function calculateBraceletSize(
   const totalLengthMm = totalLengthCm * 10;
 
   // Recommended illustrative range
-  const minRangeCm = Math.max(wristCm + 0.5, totalLengthCm - 0.7);
+  const minRangeCm = allowanceCm === 0 ? wristCm : Math.max(wristCm + 0.5, totalLengthCm - 0.7);
   const maxRangeCm = totalLengthCm + 0.5;
 
   // Proportional ratio for concentric or scaled circle rendering

@@ -114,7 +114,7 @@
           <svg class="w-4 h-4 fullscreen-exit-icon hidden shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
-          <span class="fullscreen-exit-icon whitespace-nowrap">Exit Fullscreen</span>
+          <span class="fullscreen-exit-icon hidden whitespace-nowrap">Exit Fullscreen</span>
         </button>
 
         <!-- Lock/Unlock Markers -->
@@ -123,13 +123,14 @@
           id="btn-lock-markers"
           title="Lock measurement markers"
           aria-label="Lock or unlock measurement markers"
-          class="h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition inline-flex items-center justify-center"
+          aria-pressed="false"
+          class="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition inline-flex items-center justify-center gap-1"
         >
           <svg id="icon-unlocked" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <rect x="5" y="11" width="14" height="10" rx="2" stroke-width="2" />
             <path d="M8 11V7a4 4 0 018 0" stroke-width="2" stroke-linecap="round" />
           </svg>
-          <svg id="icon-locked" class="w-4 h-4 hidden text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <svg id="icon-locked" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <rect x="5" y="11" width="14" height="10" rx="2" stroke-width="2" />
             <path d="M8 11V7a4 4 0 018 0v4" stroke-width="2" stroke-linecap="round" />
           </svg>
@@ -234,27 +235,27 @@
         <!-- Left Draggable Marker -->
         <div
           id="marker-left"
-          class="ruler-marker absolute top-0 bottom-0 w-8 -translate-x-1/2 cursor-ew-resize z-20 flex flex-col items-center justify-between py-1 group focus:outline-none"
+          class="ruler-marker absolute top-0 bottom-0 w-8 -translate-x-1/2 cursor-ew-resize z-20 flex flex-col items-center justify-between py-1 group focus:outline-none touch-none"
           tabindex="0"
           role="slider"
           aria-label="Left measurement marker"
         >
-          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
-          <div class="w-0.5 h-full bg-blue-600 group-hover:bg-blue-700"></div>
-          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30 shrink-0"></div>
+          <div class="marker-line w-0.5 flex-1 bg-blue-600 group-hover:bg-blue-700"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30 shrink-0"></div>
         </div>
 
         <!-- Right Draggable Marker -->
         <div
           id="marker-right"
-          class="ruler-marker absolute top-0 bottom-0 w-8 -translate-x-1/2 cursor-ew-resize z-20 flex flex-col items-center justify-between py-1 group focus:outline-none"
+          class="ruler-marker absolute top-0 bottom-0 w-8 -translate-x-1/2 cursor-ew-resize z-20 flex flex-col items-center justify-between py-1 group focus:outline-none touch-none"
           tabindex="0"
           role="slider"
           aria-label="Right measurement marker"
         >
-          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
-          <div class="w-0.5 h-full bg-blue-600 group-hover:bg-blue-700"></div>
-          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30 shrink-0"></div>
+          <div class="marker-line w-0.5 flex-1 bg-blue-600 group-hover:bg-blue-700"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-sm border-2 border-white ring-2 ring-blue-600/30 shrink-0"></div>
         </div>
 
       </div>
@@ -345,7 +346,7 @@
     aria-modal="true"
     aria-labelledby="calibration-modal-title"
   >
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-4">
 
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
         <h3 id="calibration-modal-title" class="text-base font-bold text-slate-900 dark:text-white">
@@ -681,18 +682,38 @@
 
     if (isVertical) {
       markerLeft.style.top = `${leftMarkerPx}px`;
-      markerLeft.style.left = '50%';
+      markerLeft.style.bottom = 'auto';
+      markerLeft.style.left = '0';
+      markerLeft.style.right = '0';
+      markerLeft.style.width = '100%';
+      markerLeft.style.height = '32px';
+      markerLeft.style.transform = 'translateY(-50%)';
       markerRight.style.top = `${rightMarkerPx}px`;
-      markerRight.style.left = '50%';
+      markerRight.style.bottom = 'auto';
+      markerRight.style.left = '0';
+      markerRight.style.right = '0';
+      markerRight.style.width = '100%';
+      markerRight.style.height = '32px';
+      markerRight.style.transform = 'translateY(-50%)';
       markerSpanArea.style.top = `${startPx}px`;
       markerSpanArea.style.height = `${spanWidth}px`;
       markerSpanArea.style.left = '0';
       markerSpanArea.style.width = '100%';
     } else {
       markerLeft.style.left = `${leftMarkerPx}px`;
+      markerLeft.style.right = 'auto';
       markerLeft.style.top = '0';
+      markerLeft.style.bottom = '0';
+      markerLeft.style.width = '32px';
+      markerLeft.style.height = 'auto';
+      markerLeft.style.transform = 'translateX(-50%)';
       markerRight.style.left = `${rightMarkerPx}px`;
+      markerRight.style.right = 'auto';
       markerRight.style.top = '0';
+      markerRight.style.bottom = '0';
+      markerRight.style.width = '32px';
+      markerRight.style.height = 'auto';
+      markerRight.style.transform = 'translateX(-50%)';
       markerSpanArea.style.left = `${startPx}px`;
       markerSpanArea.style.width = `${spanWidth}px`;
       markerSpanArea.style.top = '0';
@@ -715,12 +736,21 @@
   }
 
   // Pointer & Dragging Events
-  function handleMarkerDrag(e: MouseEvent | TouchEvent) {
+  function handleMarkerDrag(e: PointerEvent | MouseEvent | TouchEvent) {
     if (!activeMarkerDrag || isLocked || !rulerContainer) return;
 
     const rect = rulerContainer.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : (e as MouseEvent).clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : (e as MouseEvent).clientY;
+    let clientX = 0;
+    let clientY = 0;
+    if ('touches' in e && e.touches.length > 0) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else if ('clientX' in e) {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    } else {
+      return;
+    }
 
     const pos = isVertical ? (clientY - rect.top) : (clientX - rect.left);
     const maxBound = isVertical ? rect.height : rect.width;
@@ -736,15 +766,23 @@
     updateMarkers();
   }
 
-  markerLeft?.addEventListener('mousedown', () => { if (!isLocked) activeMarkerDrag = 'left'; });
-  markerRight?.addEventListener('mousedown', () => { if (!isLocked) activeMarkerDrag = 'right'; });
-  markerLeft?.addEventListener('touchstart', () => { if (!isLocked) activeMarkerDrag = 'left'; }, { passive: true });
-  markerRight?.addEventListener('touchstart', () => { if (!isLocked) activeMarkerDrag = 'right'; }, { passive: true });
+  function startMarkerDrag(which: 'left' | 'right', el: HTMLElement | null, e: PointerEvent) {
+    if (isLocked) return;
+    e.preventDefault();
+    activeMarkerDrag = which;
+    try { el?.setPointerCapture(e.pointerId); } catch {}
+  }
 
-  window.addEventListener('mousemove', handleMarkerDrag);
-  window.addEventListener('touchmove', handleMarkerDrag, { passive: true });
-  window.addEventListener('mouseup', () => { activeMarkerDrag = null; });
-  window.addEventListener('touchend', () => { activeMarkerDrag = null; });
+  markerLeft?.addEventListener('pointerdown', (e) => startMarkerDrag('left', markerLeft, e));
+  markerRight?.addEventListener('pointerdown', (e) => startMarkerDrag('right', markerRight, e));
+  markerLeft?.addEventListener('pointermove', handleMarkerDrag);
+  markerRight?.addEventListener('pointermove', handleMarkerDrag);
+  markerLeft?.addEventListener('pointerup', () => { activeMarkerDrag = null; });
+  markerRight?.addEventListener('pointerup', () => { activeMarkerDrag = null; });
+  markerLeft?.addEventListener('pointercancel', () => { activeMarkerDrag = null; });
+  markerRight?.addEventListener('pointercancel', () => { activeMarkerDrag = null; });
+  window.addEventListener('pointermove', handleMarkerDrag);
+  window.addEventListener('pointerup', () => { activeMarkerDrag = null; });
 
   // Keyboard navigation for markers
   function handleMarkerKeyboard(e: KeyboardEvent, isLeft: boolean) {
@@ -816,6 +854,7 @@
 
   // Orientation Toggle
   function setOrientation(vertical: boolean) {
+    const prevSpanMm = pixelsToMm(Math.abs(rightMarkerPx - leftMarkerPx), calibrationState.ppi);
     isVertical = vertical;
     if (!rulerContainer) return;
 
@@ -837,16 +876,42 @@
       btnOrientVertical?.classList.add('text-slate-600', 'dark:text-slate-400');
     }
 
+    [markerLeft, markerRight].forEach((m) => {
+      if (!m) return;
+      m.classList.toggle('flex-row', isVertical);
+      m.classList.toggle('px-1', isVertical);
+      m.classList.toggle('cursor-ns-resize', isVertical);
+      m.classList.toggle('flex-col', !isVertical);
+      m.classList.toggle('py-1', !isVertical);
+      m.classList.toggle('cursor-ew-resize', !isVertical);
+      const line = m.querySelector('.marker-line');
+      if (line) {
+        line.classList.toggle('h-0.5', isVertical);
+        line.classList.toggle('w-0.5', !isVertical);
+      }
+    });
+
     renderRulerGraduations();
     updateMarkers();
+
+    const nextSpanMm = pixelsToMm(Math.abs(rightMarkerPx - leftMarkerPx), calibrationState.ppi);
+    if (isVertical && prevSpanMm - nextSpanMm > 0.5 && exactMeasurementMessage) {
+      exactMeasurementMessage.textContent = `Measurement span adjusted from ${prevSpanMm.toFixed(1)} mm to ${nextSpanMm.toFixed(1)} mm to fit the vertical ruler height.`;
+      exactMeasurementMessage.classList.remove('hidden');
+    }
   }
 
   btnOrientHorizontal?.addEventListener('click', () => setOrientation(false));
   btnOrientVertical?.addEventListener('click', () => setOrientation(true));
 
-  // Lock/Unlock Toggle
-  btnLockMarkers?.addEventListener('click', () => {
-    isLocked = !isLocked;
+  function syncLockUI() {
+    btnLockMarkers?.setAttribute('aria-pressed', String(isLocked));
+    if (btnLockMarkers) {
+      btnLockMarkers.title = isLocked ? 'Unlock measurement markers' : 'Lock measurement markers';
+      btnLockMarkers.className = isLocked
+        ? 'h-8 px-2.5 rounded-lg border border-blue-600 bg-blue-600 text-white hover:bg-blue-700 transition inline-flex items-center justify-center gap-1 shadow-xs'
+        : 'h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition inline-flex items-center justify-center gap-1';
+    }
     if (isLocked) {
       iconUnlocked?.classList.add('hidden');
       iconLocked?.classList.remove('hidden');
@@ -858,6 +923,12 @@
       markerLeft?.classList.remove('cursor-not-allowed', 'opacity-80');
       markerRight?.classList.remove('cursor-not-allowed', 'opacity-80');
     }
+  }
+
+  // Lock/Unlock Toggle
+  btnLockMarkers?.addEventListener('click', () => {
+    isLocked = !isLocked;
+    syncLockUI();
   });
 
   // Reset Button (BUG-003)
@@ -865,10 +936,7 @@
     // Unlock markers if locked
     if (isLocked) {
       isLocked = false;
-      iconUnlocked?.classList.remove('hidden');
-      iconLocked?.classList.add('hidden');
-      markerLeft?.classList.remove('cursor-not-allowed', 'opacity-80');
-      markerRight?.classList.remove('cursor-not-allowed', 'opacity-80');
+      syncLockUI();
     }
     // Clear any stale validation banners
     if (exactMeasurementMessage) {
@@ -972,13 +1040,15 @@
   });
 
   btnPpiMinus?.addEventListener('click', () => {
-    const val = (validateDraftPpi(false) ?? calibrationState.ppi) - 0.5;
-    if (inputPpiValue) inputPpiValue.value = Math.max(30, val).toFixed(1);
+    const val = Math.max(30, (validateDraftPpi(false) ?? calibrationState.ppi) - 0.5);
+    if (inputPpiValue) inputPpiValue.value = val.toFixed(1);
+    applyManualPpi(val);
   });
 
   btnPpiPlus?.addEventListener('click', () => {
-    const val = (validateDraftPpi(false) ?? calibrationState.ppi) + 0.5;
-    if (inputPpiValue) inputPpiValue.value = Math.min(800, val).toFixed(1);
+    const val = Math.min(800, (validateDraftPpi(false) ?? calibrationState.ppi) + 0.5);
+    if (inputPpiValue) inputPpiValue.value = val.toFixed(1);
+    applyManualPpi(val);
   });
 
   // Calibration Modal Interactions
@@ -1011,7 +1081,12 @@
         instructions.textContent = 'Hold a physical millimeter ruler against the 100 mm calibration bar and adjust the slider until both end marks align with 0 and 100 mm.';
       }
     }
-    if (fitMsg) fitMsg.classList.toggle('hidden', refPx <= maxW);
+    if (fitMsg) {
+      fitMsg.textContent = activeCalMethod === 'card'
+        ? 'The bank card outline may not fit this dialog width. Switch to Physical Ruler calibration or rotate your device to landscape.'
+        : 'The 100 mm reference bar exceeds this dialog width. Rotate your device to landscape or adjust the slider.';
+      fitMsg.classList.toggle('hidden', refPx <= maxW);
+    }
   }
 
   function syncModalMethodUI() {

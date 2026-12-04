@@ -352,18 +352,18 @@
       if (!elProtRoot) return;
 
       const is360 = mode === '360';
-      const actualCy = is360 ? 240 : cy;
-      const R = (is360 ? 185 : 245) * (sizePct / 100);
+      const actualCy = cy;
+      const R = (is360 ? 175 : 225) * (sizePct / 100);
 
       const isDark = document.documentElement.classList.contains('dark');
       const bodyFill = highContrast
-        ? (isDark ? 'rgba(248, 250, 252, 0.07)' : 'rgba(15, 23, 42, 0.08)')
+        ? (isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(226, 232, 240, 0.95)')
         : (isDark ? 'rgba(30, 41, 59, 0.92)' : 'rgba(255, 255, 255, 0.94)');
       const ringStroke = highContrast
-        ? (isDark ? '#CBD5E1' : '#0F172A')
+        ? (isDark ? '#F8FAFC' : '#0F172A')
         : (isDark ? '#64748B' : '#CBD5E1');
       const tickColor = highContrast
-        ? (isDark ? '#CBD5E1' : '#0F172A')
+        ? (isDark ? '#E2E8F0' : '#0F172A')
         : (isDark ? '#94A3B8' : '#64748B');
       const majorTickColor = isDark ? '#F8FAFC' : '#0F172A';
       const labelFill = isDark ? '#F8FAFC' : '#0F172A';
@@ -441,30 +441,39 @@
       // Readout Badge along the Bisector
       const midWorld = baseWorld + sweepSigned / 2;
       const pRead = polarToSvg(cx, actualCy, R * 0.44, midWorld);
+      const dispAngleStr = Number.isInteger(angle * 10) ? angle.toFixed(1) : angle.toFixed(2);
+      const badgeW = dispAngleStr.length > 5 ? 64 : 56;
       html += `
-        <rect x="${pRead.x - 28}" y="${pRead.y - 11}" width="56" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#BFDBFE" stroke-width="1" />
-        <text x="${pRead.x}" y="${pRead.y + 4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2563EB">${angle.toFixed(1)}°</text>
+        <rect x="${pRead.x - badgeW / 2}" y="${pRead.y - 11}" width="${badgeW}" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#BFDBFE" stroke-width="1" />
+        <text x="${pRead.x}" y="${pRead.y + 4.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2563EB">${dispAngleStr}°</text>
       `;
 
-      // Movable Center Point Vertex Handle
-      html += `<circle cx="${cx}" cy="${actualCy}" r="6" fill="#0F172A" stroke="#FFFFFF" stroke-width="2" class="cursor-move hover:scale-110 transition-transform" data-handle="center" role="button" aria-label="Drag protractor center vertex" />`;
+      // Movable Center Point Vertex Handle (always locked to exact arm intersection cx, actualCy)
+      html += `<circle cx="${cx}" cy="${actualCy}" r="6" fill="#0F172A" stroke="#FFFFFF" stroke-width="2" class="cursor-move" data-handle="center" role="button" aria-label="Drag protractor center vertex" />`;
 
       elProtRoot.innerHTML = html;
       updateStats();
     }
 
+    function formatDeg(val: number): string {
+      const rounded2 = Math.round(val * 100) / 100;
+      return Math.abs(rounded2 * 10 - Math.round(rounded2 * 10)) < 1e-6
+        ? rounded2.toFixed(1)
+        : rounded2.toFixed(2);
+    }
+
     function updateStats() {
       const stats = getProtractorStats(angle, mode);
-      if (elResAngle) elResAngle.textContent = `${stats.angle.toFixed(1)}°`;
-      if (elResInner) elResInner.textContent = `${stats.innerAngle.toFixed(1)}°`;
+      if (elResAngle) elResAngle.textContent = `${formatDeg(stats.angle)}°`;
+      if (elResInner) elResInner.textContent = `${formatDeg(stats.innerAngle)}°`;
 
       if (elResSuppLabel && elResSupp) {
         if (mode === '360' && stats.isReflex) {
           elResSuppLabel.textContent = 'Reflex angle:';
-          elResSupp.textContent = `${stats.angle.toFixed(1)}°`;
+          elResSupp.textContent = `${formatDeg(stats.angle)}°`;
         } else {
           elResSuppLabel.textContent = 'Supplementary angle:';
-          elResSupp.textContent = `${stats.supplementaryAngle.toFixed(1)}°`;
+          elResSupp.textContent = `${formatDeg(stats.supplementaryAngle)}°`;
         }
       }
 
@@ -472,18 +481,47 @@
       if (elResClass) elResClass.textContent = stats.classification;
     }
 
-    function setAngle(val: number) {
+    function showAngleHint(msg: string | null) {
+      let hintEl = document.getElementById('protractor-angle-hint');
+      if (!hintEl && elInputAngle?.parentElement) {
+        hintEl = document.createElement('p');
+        hintEl.id = 'protractor-angle-hint';
+        hintEl.setAttribute('role', 'status');
+        hintEl.className = 'text-[11px] font-medium text-amber-700 dark:text-amber-400 mt-1 hidden';
+        elInputAngle.parentElement.insertAdjacentElement('afterend', hintEl);
+      }
+      if (!hintEl) return;
+      if (msg) {
+        hintEl.textContent = msg;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.textContent = '';
+        hintEl.classList.add('hidden');
+      }
+    }
+
+    function setAngle(val: number, opts: { fromTyping?: boolean } = {}) {
       const max = mode === '180' ? 180 : 360;
+      const outOfRange = val < 0 || val > max;
       let clamped = Math.max(0, Math.min(max, val));
-      if (snap > 0) {
+      if (snap > 0 && !opts.fromTyping) {
         clamped = applyAngleSnapping(clamped, snap);
         clamped = Math.max(0, Math.min(max, clamped));
       }
-      angle = Math.round(clamped * 10) / 10;
-      if (elInputAngle) elInputAngle.value = angle.toFixed(1);
+      // Preserve up to 2 decimal places of canonical precision (e.g., 45.75° -> 0.7985 rad)
+      angle = Math.round(clamped * 100) / 100;
+      if (outOfRange) {
+        showAngleHint(`Angle clamped to 0°–${max}° for ${mode}° mode.`);
+      } else {
+        showAngleHint(null);
+      }
+      if (elInputAngle && (!opts.fromTyping || outOfRange)) {
+        elInputAngle.value = formatDeg(angle);
+      }
 
       root?.querySelectorAll('.angle-preset').forEach(btn => {
-        const active = Number((btn as HTMLElement).dataset.angle) === angle;
+        const active = Math.abs(Number((btn as HTMLElement).dataset.angle) - angle) < 1e-6;
+        btn.setAttribute('aria-pressed', String(active));
         btn.className = active
           ? 'angle-preset py-1 px-2 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold transition-colors'
           : 'angle-preset py-1 px-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors';
@@ -511,14 +549,11 @@
       pt.x = e.clientX;
       pt.y = e.clientY;
       const svgPt = pt.matrixTransform(elSvg.getScreenCTM()?.inverse());
-      const is360 = mode === '360';
-      const actualCy = is360 ? 240 : cy;
+      const actualCy = cy;
 
       if (draggingHandle === 'center') {
         cx = Math.max(120, Math.min(680, svgPt.x));
-        if (!is360) {
-          cy = Math.max(180, Math.min(420, svgPt.y));
-        }
+        cy = Math.max(120, Math.min(420, svgPt.y));
         renderProtractor();
       } else if (draggingHandle === 'meas') {
         const rawDeg = svgToAngle(cx, actualCy, svgPt.x, svgPt.y);
@@ -556,6 +591,7 @@
             ? 'mode-btn py-1 px-2.5 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors'
             : 'mode-btn py-1 px-2.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
         });
+        cy = mode === '360' ? 240 : 340;
         if (mode === '180' && angle > 180) {
           setAngle(180);
         } else {
@@ -583,8 +619,24 @@
 
     // Exact Angle Input & Adjustment
     elInputAngle.addEventListener('input', () => {
-      const val = parseFloat(elInputAngle.value);
+      const raw = elInputAngle.value.trim();
+      if (raw === '') {
+        showAngleHint(`Enter an angle between 0° and ${mode === '180' ? 180 : 360}°.`);
+        return;
+      }
+      const val = parseFloat(raw);
       if (Number.isFinite(val)) {
+        setAngle(val, { fromTyping: true });
+      } else {
+        showAngleHint(`Enter a valid numeric angle (0°–${mode === '180' ? 180 : 360}°).`);
+      }
+    });
+    elInputAngle.addEventListener('blur', () => {
+      const val = parseFloat(elInputAngle.value);
+      if (!Number.isFinite(val)) {
+        elInputAngle.value = formatDeg(angle);
+        showAngleHint(null);
+      } else {
         setAngle(val);
       }
     });
@@ -725,8 +777,13 @@
 
     const btnAppearance = document.getElementById('btn-appearance');
     if (btnAppearance) {
+      btnAppearance.setAttribute('aria-pressed', 'false');
       btnAppearance.addEventListener('click', () => {
         highContrast = !highContrast;
+        btnAppearance.setAttribute('aria-pressed', String(highContrast));
+        btnAppearance.className = highContrast
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
         renderProtractor();
       });
     }
@@ -735,7 +792,7 @@
     if (btnCenter) {
       btnCenter.addEventListener('click', () => {
         cx = 400;
-        cy = 340;
+        cy = mode === '360' ? 240 : 340;
         renderProtractor();
       });
     }

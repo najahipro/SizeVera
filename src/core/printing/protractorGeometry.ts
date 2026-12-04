@@ -238,7 +238,8 @@ function buildPageItems(config: ProtractorConfig, page: { widthMm: number; heigh
   }
 
   // Calibration Lines - positioned strictly outside the protractor without overlapping any markings
-  if (config.type === '180') {
+  // Omit calibration bars on invalid out-of-bounds warning previews so oversized warning geometry never overlaps them.
+  if (!isWarning && config.type === '180') {
     // In 180° mode, the protractor is entirely above cy (y <= cy).
     // Both 50 mm calibration lines are placed cleanly in the bottom half of the page (y > cy).
     const availableBottomSpace = page.heightMm - config.marginMm - 6 - (cy + 6);
@@ -279,7 +280,7 @@ function buildPageItems(config: ProtractorConfig, page: { widthMm: number; heigh
       items.push({ type: 'line', x1: horizontalX + 50, y1: horizontalY - 2.5, x2: horizontalX + 50, y2: horizontalY + 2.5, stroke: normalInk, widthMm: 0.35 });
       items.push({ type: 'text', x: horizontalX + 25, y: horizontalY - 3.5, text: '50 mm horizontal', sizeMm: 2.0, align: 'center', color: normalInk });
     }
-  } else {
+  } else if (!isWarning) {
     // 360° circular mode:
     // Horizontal line sits above the circle (below header)
     const horizontalX = (page.widthMm - 50) / 2;
@@ -336,7 +337,14 @@ export function buildProtractorPreviewDocument(config: ProtractorConfig): { doc:
     const doc = buildProtractorDocument(config);
     return { doc, isValid: true };
   } catch (error) {
-    const page = resolveProtractorPage(config);
+    let page: { widthMm: number; heightMm: number; name: string };
+    try {
+      page = resolveProtractorPage(config);
+    } catch {
+      page = config.orientation === 'landscape'
+        ? { widthMm: 297, heightMm: 210, name: 'A4' }
+        : { widthMm: 210, heightMm: 297, name: 'A4' };
+    }
     const m = Math.max(0, Math.min(50, Number.isFinite(config.marginMm) ? config.marginMm : 10));
     const items = buildPageItems(config, page, true);
 

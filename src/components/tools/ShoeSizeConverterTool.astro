@@ -143,6 +143,7 @@
           value="26.5"
           class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none"
         />
+        <p id="foot-len-hint" role="alert" class="hidden text-[11px] font-medium text-red-600 dark:text-red-400 leading-snug"></p>
       </div>
 
       <!-- Reference Selector -->
@@ -210,7 +211,7 @@
         <button
           id="btn-copy"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold shadow-xs transition"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold shadow-xs transition whitespace-nowrap shrink-0"
         >
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
@@ -467,7 +468,17 @@
       const table = getCurrentTable();
       let row: ShoeSizeEntry | undefined;
 
+      const footLenHint = root?.querySelector('#foot-len-hint') as HTMLElement | null;
+      const clearFootHint = () => {
+        if (footLenHint) {
+          footLenHint.textContent = '';
+          footLenHint.classList.add('hidden');
+        }
+        inFootLen?.removeAttribute('aria-invalid');
+      };
+
       if (state.method === 'size') {
+        clearFootHint();
         if (!state.sizeVal) {
           if (resPrimary) resPrimary.textContent = '—';
           if (resLabel) resLabel.textContent = 'Select a shoe size';
@@ -489,15 +500,41 @@
           resLabel.textContent = `Converted Size (${getSystemLabel(state.fromSys)} ${state.sizeVal} → ${getSystemLabel(state.toSys)})`;
         }
       } else {
+        const minCm = table[0]?.cm ?? 17.0;
+        const maxCm = table[table.length - 1]?.cm ?? 31.0;
+        const fmtBound = (cmVal: number) =>
+          state.lUnit === 'mm' ? `${Math.round(cmVal * 10)} mm` : state.lUnit === 'in' ? `${(cmVal / 2.54).toFixed(1)} in` : `${cmVal.toFixed(1)} cm`;
         if (!Number.isFinite(state.footCm) || state.footCm <= 0) {
+          if (footLenHint) {
+            footLenHint.textContent = `Enter a valid foot length between ${fmtBound(minCm)} and ${fmtBound(maxCm)}.`;
+            footLenHint.classList.remove('hidden');
+          }
+          inFootLen?.setAttribute('aria-invalid', 'true');
           if (resPrimary) resPrimary.textContent = '—';
           if (resLabel) resLabel.textContent = 'Enter a valid foot length';
           if (resAlt1) resAlt1.textContent = state.cat === 'kids' ? 'US Kids / Youth: —' : 'US Women: —';
           if (resAlt2) resAlt2.textContent = state.cat === 'kids' ? 'UK Kids: —' : 'UK: —';
           if (resLen) resLen.textContent = 'Length: —';
+          if (footLengthLabel) footLengthLabel.textContent = '—';
           updateBrandTable('');
           return;
         }
+        if (state.footCm < minCm - 1.5 || state.footCm > maxCm + 1.5) {
+          if (footLenHint) {
+            footLenHint.textContent = `Out of range for ${getCategoryLabel()} (${fmtBound(minCm)} – ${fmtBound(maxCm)}).`;
+            footLenHint.classList.remove('hidden');
+          }
+          inFootLen?.setAttribute('aria-invalid', 'true');
+          if (resPrimary) resPrimary.textContent = 'Out of range';
+          if (resLabel) resLabel.textContent = `Supported ${getCategoryLabel()} range: ${fmtBound(minCm)} – ${fmtBound(maxCm)}`;
+          if (resAlt1) resAlt1.textContent = state.cat === 'kids' ? 'US Kids / Youth: —' : 'US Women: —';
+          if (resAlt2) resAlt2.textContent = state.cat === 'kids' ? 'UK Kids: —' : 'UK: —';
+          if (resLen) resLen.textContent = `Entered: ${state.footCm.toFixed(1)} cm`;
+          if (footLengthLabel) footLengthLabel.textContent = 'Out of range';
+          updateBrandTable('');
+          return;
+        }
+        clearFootHint();
         row = findClosestShoeByFootLength(state.footCm, state.cat, state.kidsSub);
         if (resLabel) {
           resLabel.textContent = `Estimated Size (~${state.footCm.toFixed(1)} cm → ${getSystemLabel(state.toSys)})`;
@@ -607,6 +644,11 @@
       if (chartUsMenHeading) {
         chartUsMenHeading.textContent = state.cat === 'kids' ? 'US Kids / Youth' : 'US Men';
       }
+      if (filtered.length === 0) {
+        const safeQ = filter.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        chartTbody.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center font-sans text-slate-500 dark:text-slate-400">No matching sizes found for "${safeQ}".</td></tr>`;
+        return;
+      }
       chartTbody.innerHTML = filtered.map(r => `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
           <td class="py-1.5 px-3 font-semibold">${r.eu}</td>
@@ -628,7 +670,9 @@
       });
       if (kidsWrap) kidsWrap.classList.toggle('hidden', state.cat !== 'kids');
       root?.querySelectorAll('option[value="us_w"]').forEach(option => {
-        (option as HTMLOptionElement).disabled = state.cat === 'kids';
+        const opt = option as HTMLOptionElement;
+        opt.disabled = state.cat === 'kids';
+        opt.hidden = state.cat === 'kids';
       });
       root?.querySelectorAll('option[value="us_m"]').forEach(option => {
         (option as HTMLOptionElement).textContent = state.cat === 'kids' ? 'US Kids / Youth' : 'US Men';
@@ -811,7 +855,9 @@
       if (kidsWrap) kidsWrap.classList.add('hidden');
       if (kidsSubcat) kidsSubcat.value = 'youth';
       root.querySelectorAll('option[value="us_w"]').forEach(option => {
-        (option as HTMLOptionElement).disabled = false;
+        const opt = option as HTMLOptionElement;
+        opt.disabled = false;
+        opt.hidden = false;
       });
       root.querySelectorAll('option[value="us_m"]').forEach(option => {
         (option as HTMLOptionElement).textContent = 'US Men';

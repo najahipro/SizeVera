@@ -4,15 +4,15 @@
  * Standards & Official Manufacturer Sources:
  * - ISO 9407:2019 (Footwear — Sizing and marking — Mondopoint system)
  * - Nike Official Sizing Guides (US Market):
- *   - Men: https://www.nike.com/size-fit/mens-footwear-sizing-chart
- *   - Women: https://www.nike.com/size-fit/womens-footwear-sizing-chart
- *   - Kids: https://www.nike.com/size-fit/kids-footwear-sizing-chart
+ *   - Men: https://www.nike.com/size-fit/mens-footwear
+ *   - Women: https://www.nike.com/size-fit/womens-footwear
+ *   - Kids: https://www.nike.com/size-fit/kids-footwear
  * - Adidas Official Sizing Charts (US Market):
  *   - Adult & Kids: https://www.adidas.com/us/help/size_charts
  * - New Balance Official Size Guide (US Market):
  *   - Men & Women: https://www.newbalance.com/size-guide.html
  * - Converse Official Size Guide (US Market — Chuck Taylor All Star / Chuck 70):
- *   - Adult & Kids: https://www.converse.com/size-guide
+ *   - Adult & Kids: https://www.converse.com/us/en/size-chart-guide
  *
  * Verification Date: December 2026
  */
@@ -56,9 +56,9 @@ export const BRAND_OFFICIAL_SOURCES = [
     id: 'nike',
     brand: 'Nike',
     urls: {
-      men: 'https://www.nike.com/size-fit/mens-footwear-sizing-chart',
-      women: 'https://www.nike.com/size-fit/womens-footwear-sizing-chart',
-      kids: 'https://www.nike.com/size-fit/kids-footwear-sizing-chart'
+      men: 'https://www.nike.com/size-fit/mens-footwear',
+      women: 'https://www.nike.com/size-fit/womens-footwear',
+      kids: 'https://www.nike.com/size-fit/kids-footwear'
     }
   },
   {
@@ -83,9 +83,9 @@ export const BRAND_OFFICIAL_SOURCES = [
     id: 'converse',
     brand: 'Converse Chuck Taylor',
     urls: {
-      men: 'https://www.converse.com/size-guide',
-      women: 'https://www.converse.com/size-guide',
-      kids: 'https://www.converse.com/size-guide'
+      men: 'https://www.converse.com/us/en/size-chart-guide',
+      women: 'https://www.converse.com/us/en/size-chart-guide',
+      kids: 'https://www.converse.com/us/en/size-chart-guide'
     }
   }
 ] as const;
@@ -155,12 +155,12 @@ export const KIDS_LITTLE_TABLE: ShoeSizeEntry[] = [
   { eu: '34', us_m: '2.5Y',  us_w: '2.5Y',  uk: '2',    cm: 21.5, inches: 8.46 }
 ];
 
-const NIKE_MEN_URL = 'https://www.nike.com/size-fit/mens-footwear-sizing-chart';
-const NIKE_WOMEN_URL = 'https://www.nike.com/size-fit/womens-footwear-sizing-chart';
-const NIKE_KIDS_URL = 'https://www.nike.com/size-fit/kids-footwear-sizing-chart';
+const NIKE_MEN_URL = 'https://www.nike.com/size-fit/mens-footwear';
+const NIKE_WOMEN_URL = 'https://www.nike.com/size-fit/womens-footwear';
+const NIKE_KIDS_URL = 'https://www.nike.com/size-fit/kids-footwear';
 const ADIDAS_URL = 'https://www.adidas.com/us/help/size_charts';
 const NB_URL = 'https://www.newbalance.com/size-guide.html';
-const CONVERSE_URL = 'https://www.converse.com/size-guide';
+const CONVERSE_URL = 'https://www.converse.com/us/en/size-chart-guide';
 
 /**
  * Verified Official Manufacturer Brand Comparison Registry

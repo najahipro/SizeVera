@@ -394,13 +394,16 @@
           svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 34}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B" class="dark:fill-slate-400">${fmtDim(item.w)} × ${fmtDim(item.h)}</text>`;
 
           if (state.showDimensions) {
+            const wText = fmtDim(item.w);
+            const wBadgeW = Math.max(56, wText.length * 6.8 + 14);
+            const dimY = Math.max(16, y - 12);
             // Top width arrow
             svgHtml += `
-              <line x1="${curX}" y1="${y - 12}" x2="${curX + wPx}" y2="${y - 12}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <line x1="${curX}" y1="${y - 16}" x2="${curX}" y2="${y - 8}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <line x1="${curX + wPx}" y1="${y - 16}" x2="${curX + wPx}" y2="${y - 8}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <rect x="${curX + wPx / 2 - 28}" y="${y - 21}" width="56" height="18" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
-              <text x="${curX + wPx / 2}" y="${y - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#0F172A" class="dark:fill-white">${fmtDim(item.w)}</text>
+              <line x1="${curX}" y1="${dimY}" x2="${curX + wPx}" y2="${dimY}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX}" y1="${dimY - 4}" x2="${curX}" y2="${dimY + 4}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <line x1="${curX + wPx}" y1="${dimY - 4}" x2="${curX + wPx}" y2="${dimY + 4}" stroke="${item.color.stroke}" stroke-width="1.1" />
+              <rect x="${curX + wPx / 2 - wBadgeW / 2}" y="${dimY - 9}" width="${wBadgeW}" height="18" rx="3" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
+              <text x="${curX + wPx / 2}" y="${dimY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#0F172A" class="dark:fill-white">${wText}</text>
             `;
 
             // Height indicator alongside vertical dimension line (rotated so it never collides with adjacent sheets)
@@ -571,8 +574,15 @@
         if (newInput) { newInput.focus(); newInput.setSelectionRange(p.search.length, p.search.length); }
       } else {
         const val = parseFloat(target.value);
-        if (action === 'custom-w' && Number.isFinite(val) && val > 0) p.w = toMm(val);
-        if (action === 'custom-h' && Number.isFinite(val) && val > 0) p.h = toMm(val);
+        if (!target.value.trim() || !Number.isFinite(val) || val <= 0) {
+          target.setAttribute('aria-invalid', 'true');
+          target.classList.add('border-red-500');
+          return;
+        }
+        target.removeAttribute('aria-invalid');
+        target.classList.remove('border-red-500');
+        if (action === 'custom-w') p.w = toMm(val);
+        if (action === 'custom-h') p.h = toMm(val);
         renderCanvas();
       }
     });

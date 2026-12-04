@@ -372,6 +372,20 @@
           resLabel.textContent = `${label} (${RING_SYSTEM_LABELS[state.fromSys]} ${state.sizeVal} → ${RING_SYSTEM_LABELS[state.toSys]})`;
         }
       } else if (state.method === 'diam') {
+        if (!Number.isFinite(state.diamMm) || state.diamMm < 13.0 || state.diamMm > 24.0) {
+          if (resLabel) resLabel.textContent = 'Supported diameter range: 13.0 – 24.0 mm (0.51 – 0.94 in)';
+          if (resPrimary) resPrimary.textContent = !Number.isFinite(state.diamMm) || state.diamMm <= 0 ? '—' : 'Out of range';
+          if (resDiam) resDiam.textContent = Number.isFinite(state.diamMm) && state.diamMm > 0 ? `Diameter: ${state.diamMm.toFixed(2)} mm` : 'Diameter: —';
+          if (resCirc) resCirc.textContent = 'Circumference: —';
+          if (svgDiam) svgDiam.textContent = '—';
+          if (svgCirc) svgCirc.textContent = '—';
+          if (tbody) tbody.innerHTML = '';
+          inMeasure?.setAttribute('aria-invalid', 'true');
+          inMeasure?.classList.add('border-red-500');
+          return;
+        }
+        inMeasure?.removeAttribute('aria-invalid');
+        inMeasure?.classList.remove('border-red-500');
         state.circMm = calculateCircumferenceFromDiameter(state.diamMm);
         const match = findClosestRingByDiameter(state.diamMm);
         row = match.entry;
@@ -379,6 +393,20 @@
           resLabel.textContent = `Closest Ring Size (${state.diamMm.toFixed(2)} mm Diameter → ${RING_SYSTEM_LABELS[state.toSys]})`;
         }
       } else {
+        if (!Number.isFinite(state.circMm) || state.circMm < 40.8 || state.circMm > 75.4) {
+          if (resLabel) resLabel.textContent = 'Supported circumference range: 40.8 – 75.4 mm (1.61 – 2.97 in)';
+          if (resPrimary) resPrimary.textContent = !Number.isFinite(state.circMm) || state.circMm <= 0 ? '—' : 'Out of range';
+          if (resDiam) resDiam.textContent = 'Diameter: —';
+          if (resCirc) resCirc.textContent = Number.isFinite(state.circMm) && state.circMm > 0 ? `Circumference: ${state.circMm.toFixed(2)} mm` : 'Circumference: —';
+          if (svgDiam) svgDiam.textContent = '—';
+          if (svgCirc) svgCirc.textContent = '—';
+          if (tbody) tbody.innerHTML = '';
+          inMeasure?.setAttribute('aria-invalid', 'true');
+          inMeasure?.classList.add('border-red-500');
+          return;
+        }
+        inMeasure?.removeAttribute('aria-invalid');
+        inMeasure?.classList.remove('border-red-500');
         state.diamMm = calculateDiameterFromCircumference(state.circMm);
         const match = findClosestRingByCircumference(state.circMm);
         row = match.entry;
@@ -427,8 +455,15 @@
       if (!chartTbody) return;
       const q = filter.trim().toLowerCase();
       const filtered = RING_SIZE_TABLE.filter(r =>
-        !q || Object.values(r).some(v => String(v).toLowerCase().includes(q))
+        !q || [r.us, r.uk, r.eu, r.jp, r.ch, r.hk, `${r.diamMm.toFixed(2)} mm`, `${r.circMm.toFixed(2)} mm`]
+          .some(v => String(v).toLowerCase().includes(q))
       );
+
+      if (filtered.length === 0) {
+        const safeQ = filter.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        chartTbody.innerHTML = `<tr><td colspan="8" class="py-4 px-3 text-center font-sans text-slate-500 dark:text-slate-400">No matching ring sizes found for "${safeQ}".</td></tr>`;
+        return;
+      }
 
       chartTbody.innerHTML = filtered.map(r => {
         return `
@@ -525,18 +560,23 @@
     });
 
     inMeasure?.addEventListener('input', () => {
-      const v = parseFloat(inMeasure.value);
-      if (Number.isFinite(v) && v > 0) {
-        const mm = state.mUnit === 'in' ? v * 25.4 : v;
-        if (state.method === 'diam') {
-          state.diamMm = mm;
-          state.circMm = calculateCircumferenceFromDiameter(mm);
-        } else {
-          state.circMm = mm;
-          state.diamMm = calculateDiameterFromCircumference(mm);
-        }
+      const raw = inMeasure.value.trim();
+      const v = parseFloat(raw);
+      if (!raw || !Number.isFinite(v) || v <= 0) {
+        if (state.method === 'diam') state.diamMm = NaN;
+        else state.circMm = NaN;
         convert();
+        return;
       }
+      const mm = state.mUnit === 'in' ? v * 25.4 : v;
+      if (state.method === 'diam') {
+        state.diamMm = mm;
+        state.circMm = calculateCircumferenceFromDiameter(mm);
+      } else {
+        state.circMm = mm;
+        state.diamMm = calculateDiameterFromCircumference(mm);
+      }
+      convert();
     });
 
     chartSearch?.addEventListener('input', () => {

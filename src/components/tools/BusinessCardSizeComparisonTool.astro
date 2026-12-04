@@ -379,8 +379,8 @@
                   <input type="text" data-action="search" value="${p.search}" placeholder="Search card format..." class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:border-blue-500 outline-none text-slate-900 dark:text-white">
                   <div class="max-h-36 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                     ${filtered.map(item => `
-                      <button type="button" data-action="pick-card" data-card-id="${item.id}" class="w-full px-2 py-1.5 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 ${item.id === p.cardId ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'text-slate-800 dark:text-slate-200'}">
-                        <span class="text-xs truncate">${item.name}</span>
+                      <button type="button" data-action="pick-card" data-card-id="${item.id}" title="${item.name}" class="w-full px-2 py-1.5 text-left flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 ${item.id === p.cardId ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium' : 'text-slate-800 dark:text-slate-200'}">
+                        <span class="text-xs leading-snug">${item.name}</span>
                         <span class="font-mono text-[10px] text-slate-400 shrink-0">${item.standardType}</span>
                       </button>
                     `).join('')}
@@ -420,7 +420,7 @@
       const items = state.cards.map((c, idx) => ({ ...c, color: COLORS[idx % COLORS.length] }));
       const maxH = Math.max(...items.map(i => i.h), 1);
       const totalW = state.layout === 'side' ? items.reduce((s, i) => s + i.w, 0) : Math.max(...items.map(i => i.w), 1);
-      const gapPx = state.layout === 'side' ? 64 : 0;
+      const gapPx = state.layout === 'side' ? (items.length >= 3 ? 76 : 64) : 0;
       const availW = 540 - gapPx * (items.length - 1);
       const availH = 110;
       const scale = Math.min(availW / totalW, availH / maxH);
@@ -437,12 +437,13 @@
           const hPx = item.h * scale;
           const y = baselineY - hPx;
           svgHtml += `<rect x="${curX}" y="${y}" width="${wPx}" height="${hPx}" rx="2" fill="${item.color.fill}" stroke="${item.color.stroke}" stroke-width="1.75" />`;
-          svgHtml += `<text x="${curX + wPx / 2}" y="${baselineY + 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A" class="dark:fill-white">Card ${String.fromCharCode(65 + idx)} · ${fmtDim(item.w)} × ${fmtDim(item.h)}</text>`;
+          const bottomLabelY = items.length >= 3 && idx % 2 === 1 ? baselineY + 32 : baselineY + 18;
+          svgHtml += `<text x="${curX + wPx / 2}" y="${bottomLabelY}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#0F172A" class="dark:fill-white">Card ${String.fromCharCode(65 + idx)} · ${fmtDim(item.w)} × ${fmtDim(item.h)}</text>`;
 
           if (state.showDimensions) {
             svgHtml += `
               <line x1="${curX}" y1="${y - 10}" x2="${curX + wPx}" y2="${y - 10}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <rect x="${curX + wPx / 2 - 28}" y="${y - 19}" width="56" height="16" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <rect x="${curX + wPx / 2 - 28}" y="${y - 19}" width="56" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
               <text x="${curX + wPx / 2}" y="${y - 7}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F172A" class="dark:fill-white">${fmtDim(item.w)}</text>
             `;
             const onLeft = idx === 0;
@@ -450,7 +451,7 @@
             const badgeX = onLeft ? hx - 54 : hx + 4;
             svgHtml += `
               <line x1="${hx}" y1="${y}" x2="${hx}" y2="${baselineY}" stroke="${item.color.stroke}" stroke-width="1.1" />
-              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="50" height="16" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <rect x="${badgeX}" y="${y + hPx / 2 - 8}" width="50" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
               <text x="${badgeX + 25}" y="${y + hPx / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F172A" class="dark:fill-white">${fmtDim(item.h)}</text>
             `;
           }
@@ -483,7 +484,10 @@
       if (elSafeError) {
         if (!prepress.isValidSafe) {
           elSafeError.classList.remove('hidden');
-          elSafeError.textContent = `Safe margin of ${fmtDim(state.safeMm)} per edge exceeds card boundaries: safe area width (${fmtDim(prepress.safeW)}) or height (${fmtDim(prepress.safeH)}) would be zero or negative.`;
+          const invalidAxes: string[] = [];
+          if (prepress.safeW <= 0) invalidAxes.push(`safe width (${fmtDim(prepress.safeW)})`);
+          if (prepress.safeH <= 0) invalidAxes.push(`safe height (${fmtDim(prepress.safeH)})`);
+          elSafeError.textContent = `Safe margin of ${fmtDim(state.safeMm)} per edge exceeds card boundaries: ${invalidAxes.join(' and ')} must be greater than zero.`;
         } else {
           elSafeError.classList.add('hidden');
         }
@@ -515,10 +519,14 @@
 
       if (state.showDimensions) {
         const topY = cy - fh / 2 - 14;
+        if (state.showBleed) {
+          pHtml += `
+            <line x1="${cx - fw / 2}" y1="${topY}" x2="${cx + fw / 2}" y2="${topY}" stroke="#D97706" stroke-width="1.1" />
+            <rect x="${cx - 64}" y="${topY - 10}" width="128" height="18" rx="3" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
+            <text x="${cx}" y="${topY + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F172A" class="dark:fill-white">Full: ${fmtDim(fullW)} × ${fmtDim(fullH)}</text>
+          `;
+        }
         pHtml += `
-          <line x1="${cx - fw / 2}" y1="${topY}" x2="${cx + fw / 2}" y2="${topY}" stroke="#D97706" stroke-width="1.1" />
-          <rect x="${cx - 64}" y="${topY - 10}" width="128" height="18" rx="3" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
-          <text x="${cx}" y="${topY + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F172A" class="dark:fill-white">Full: ${fmtDim(fullW)} × ${fmtDim(fullH)}</text>
           <text x="${cx}" y="${cy + fh / 2 + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#2563EB">Trim: ${fmtDim(card.w)} × ${fmtDim(card.h)}${prepress.isValidSafe ? `  ·  Safe: ${fmtDim(safeW)} × ${fmtDim(safeH)}` : '  ·  Safe: None'}</text>
         `;
       }
@@ -679,8 +687,13 @@
     root.querySelector('#layout-side')?.addEventListener('click', () => setLayoutMode('side'));
     root.querySelector('#layout-overlay')?.addEventListener('click', () => setLayoutMode('overlay'));
 
-    root.querySelector('#toggle-dims')?.addEventListener('click', () => {
+    root.querySelector('#toggle-dims')?.addEventListener('click', (e) => {
       state.showDimensions = !state.showDimensions;
+      const btn = e.currentTarget as HTMLElement;
+      btn.setAttribute('aria-pressed', String(state.showDimensions));
+      btn.className = state.showDimensions
+        ? 'h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition'
+        : 'h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition';
       renderCanvas();
     });
 

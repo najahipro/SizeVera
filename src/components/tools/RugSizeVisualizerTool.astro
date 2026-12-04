@@ -304,13 +304,13 @@
             <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
               <label class="flex items-center gap-1">
                 <span>${rug.shape === 'circle' ? 'Dia:' : 'W:'}</span>
-                <input type="number" step="${state.unit === 'm' || state.unit === 'ft' ? '0.1' : state.unit === 'in' ? '1' : '5'}" data-rug-w="${rug.id}" value="${(rug.w * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' ? 2 : state.unit === 'in' ? 1 : 0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                <input type="number" step="any" data-rug-w="${rug.id}" value="${Number((rug.w * UNIT_MULT[state.unit]).toFixed(2))}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
                 <span>${u}</span>
               </label>
               ${rug.shape === 'rect' ? `
                 <label class="flex items-center gap-1">
                   <span>L:</span>
-                  <input type="number" step="${state.unit === 'm' || state.unit === 'ft' ? '0.1' : state.unit === 'in' ? '1' : '5'}" data-rug-l="${rug.id}" value="${(rug.l * UNIT_MULT[state.unit]).toFixed(state.unit === 'm' || state.unit === 'ft' ? 2 : state.unit === 'in' ? 1 : 0)}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
+                  <input type="number" step="any" data-rug-l="${rug.id}" value="${Number((rug.l * UNIT_MULT[state.unit]).toFixed(2))}" class="w-16 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px]">
                   <span>${u}</span>
                 </label>
               ` : `<span></span>`}
@@ -342,12 +342,25 @@
         });
       });
 
+      const syncAutoRugName = (r: RugItem) => {
+        const prefixMatch = r.name.match(/^(Rug [A-Z0-9]+)\s*\([^)]*\)$/);
+        if (prefixMatch) {
+          const u = UNIT_LBL[state.unit];
+          r.name = r.shape === 'rect'
+            ? `${prefixMatch[1]} (${fmtLen(r.w)}×${fmtLen(r.l)} ${u})`
+            : `${prefixMatch[1]} (Ø${fmtLen(r.w)} ${u})`;
+          const nameInp = container.querySelector<HTMLInputElement>(`[data-rug-name="${r.id}"]`);
+          if (nameInp && document.activeElement !== nameInp) nameInp.value = r.name;
+        }
+      };
+
       container.querySelectorAll<HTMLSelectElement>('[data-rug-shape]').forEach(sel => {
         sel.addEventListener('change', () => {
           const r = state.rugs.find(x => x.id === sel.dataset.rugShape);
           if (r) {
             r.shape = sel.value as 'rect' | 'circle';
             if (r.shape === 'circle') r.l = r.w;
+            syncAutoRugName(r);
             render();
           }
         });
@@ -356,9 +369,18 @@
       container.querySelectorAll<HTMLInputElement>('[data-rug-w]').forEach(inp => {
         inp.addEventListener('input', () => {
           const r = state.rugs.find(x => x.id === inp.dataset.rugW);
+          const parsed = parseFloat(inp.value);
+          if (!inp.value.trim() || !Number.isFinite(parsed) || parsed <= 0) {
+            inp.setAttribute('aria-invalid', 'true');
+            inp.classList.add('border-red-500');
+            return;
+          }
+          inp.removeAttribute('aria-invalid');
+          inp.classList.remove('border-red-500');
           if (r) {
-            r.w = toMeters(inp.value);
+            r.w = toMeters(parsed);
             if (r.shape === 'circle') r.l = r.w;
+            syncAutoRugName(r);
             renderSvg();
           }
         });
@@ -367,8 +389,17 @@
       container.querySelectorAll<HTMLInputElement>('[data-rug-l]').forEach(inp => {
         inp.addEventListener('input', () => {
           const r = state.rugs.find(x => x.id === inp.dataset.rugL);
+          const parsed = parseFloat(inp.value);
+          if (!inp.value.trim() || !Number.isFinite(parsed) || parsed <= 0) {
+            inp.setAttribute('aria-invalid', 'true');
+            inp.classList.add('border-red-500');
+            return;
+          }
+          inp.removeAttribute('aria-invalid');
+          inp.classList.remove('border-red-500');
           if (r && r.shape === 'rect') {
-            r.l = toMeters(inp.value);
+            r.l = toMeters(parsed);
+            syncAutoRugName(r);
             renderSvg();
           }
         });
@@ -511,7 +542,7 @@
         const cy = svgH / 2;
 
         let markup = `
-          <rect x="${cx - (state.room.width * scale) / 2}" y="${cy - (state.room.length * scale) / 2}" width="${state.room.width * scale}" height="${state.room.length * scale}" fill="none" stroke="#0F172A" stroke-width="2" stroke-dasharray="4 4" rx="2"/>
+          <rect x="${cx - (state.room.width * scale) / 2}" y="${cy - (state.room.length * scale) / 2}" width="${state.room.width * scale}" height="${state.room.length * scale}" fill="none" class="stroke-slate-900 dark:stroke-slate-200" stroke-width="2" stroke-dasharray="4 4" rx="2"/>
         `;
 
         // Render visible rugs in reverse so smallest or largest don't hide each other
@@ -538,7 +569,10 @@
       }
 
       // Handle Room Placement mode
-      headline.textContent = `Room Placement view (${fmtLen(state.room.width)} × ${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]})`;
+      const hasOversizedRug = visibleRugs.some(r => r.w > state.room.width + 1e-6 || r.l > state.room.length + 1e-6);
+      headline.textContent = hasOversizedRug
+        ? `Room Placement (${fmtLen(state.room.width)} × ${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]}) · Warning: Rug exceeds room dimensions`
+        : `Room Placement view (${fmtLen(state.room.width)} × ${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]})`;
       const pad = 35;
       svgScale = Math.min((svgW - 2 * pad) / state.room.width, (svgH - 2 * pad) / state.room.length);
       const roomPixW = state.room.width * svgScale;
@@ -551,9 +585,10 @@
 
       // Grid
       if (state.showGrid) {
+        const gridStep = Math.max(8, svgScale * 0.5);
         markup += `<defs>
-          <pattern id="rug-grid-pat" width="${svgScale * 0.5}" height="${svgScale * 0.5}" patternUnits="userSpaceOnUse">
-            <path d="M ${svgScale * 0.5} 0 L 0 0 0 ${svgScale * 0.5}" fill="none" stroke="rgba(226, 232, 240, 0.6)" stroke-width="0.8"/>
+          <pattern id="rug-grid-pat" width="${gridStep}" height="${gridStep}" patternUnits="userSpaceOnUse">
+            <path d="M ${gridStep} 0 L 0 0 0 ${gridStep}" fill="none" class="stroke-slate-200/80 dark:stroke-slate-700/60" stroke-width="0.8"/>
           </pattern>
         </defs>
         <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="url(#rug-grid-pat)" />`;
@@ -561,9 +596,9 @@
 
       // Room border
       markup += `
-        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="none" stroke="#0F172A" stroke-width="2.5" rx="2"/>
-        <text x="${roomOriginX + roomPixW / 2}" y="${roomOriginY - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${fmtLen(state.room.width)} ${UNIT_LBL[state.unit]}</text>
-        <text x="${roomOriginX - 8}" y="${roomOriginY + roomPixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]}</text>
+        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="none" class="stroke-slate-900 dark:stroke-slate-200" stroke-width="2.5" rx="2"/>
+        <text x="${roomOriginX + roomPixW / 2}" y="${Math.max(14, roomOriginY - 8)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" class="fill-slate-600 dark:fill-slate-300">${fmtLen(state.room.width)} ${UNIT_LBL[state.unit]}</text>
+        <text x="${Math.max(36, roomOriginX - 8)}" y="${roomOriginY + roomPixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" class="fill-slate-600 dark:fill-slate-300">${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]}</text>
       `;
 
       // 1. RENDER RUGS BEHIND FURNITURE!

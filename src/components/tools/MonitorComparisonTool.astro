@@ -288,8 +288,8 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
-              <span>Ratio: <strong class="text-slate-900 dark:text-white font-semibold">${dims.simplifiedRatio}</strong></span>
-              <span>PPI: <strong class="text-blue-600 dark:text-blue-400 font-semibold">${ppiSpecs.ppi.toFixed(2)}</strong></span>
+              <span>Ratio: <strong data-mon-ratio class="text-slate-900 dark:text-white font-semibold">${dims.simplifiedRatio}</strong></span>
+              <span>PPI: <strong data-mon-ppi class="text-blue-600 dark:text-blue-400 font-semibold">${ppiSpecs.ppi.toFixed(2)}</strong></span>
             </div>
           </div>
         `;
@@ -467,7 +467,13 @@
         renderCanvas();
       } else {
         const val = parseFloat(target.value);
-        if (isNaN(val) || val <= 0) return;
+        if (!target.value.trim() || !Number.isFinite(val) || val <= 0) {
+          target.setAttribute('aria-invalid', 'true');
+          target.classList.add('border-red-500');
+          return;
+        }
+        target.removeAttribute('aria-invalid');
+        target.classList.remove('border-red-500');
         if (action === 'diag') m.diag = Math.min(65, Math.max(10, val));
         if (action === 'resW') {
           if (m.orientation === 'portrait') m.resH = Math.round(val);
@@ -477,6 +483,11 @@
           if (m.orientation === 'portrait') m.resW = Math.round(val);
           else m.resH = Math.round(val);
         }
+        const updated = getMonitorMetrics(m);
+        const ratioEl = card.querySelector('[data-mon-ratio]');
+        const ppiEl = card.querySelector('[data-mon-ppi]');
+        if (ratioEl) ratioEl.textContent = updated.dims.simplifiedRatio;
+        if (ppiEl) ppiEl.textContent = updated.ppiSpecs.ppi.toFixed(2);
         renderCanvas();
       }
     });

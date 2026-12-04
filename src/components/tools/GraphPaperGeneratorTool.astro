@@ -1,67 +1,67 @@
 <div id="graph-generator-root" data-grid-tool="graph" class="w-full flex flex-col gap-6">
   <section aria-label="Graph Paper Generator workspace" class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-col lg:flex-row">
     <aside class="order-2 lg:order-1 w-full shrink-0 border-t border-slate-200 p-4 dark:border-slate-800 lg:w-[336px] lg:border-t-0 lg:border-r">
-      <div class="mb-3 font-semibold text-sm">Graph Settings</div>
+      <div class="mb-3 font-semibold text-sm text-slate-900 dark:text-slate-100">Graph Settings</div>
       <div class="grid gap-3">
-        <label class="text-xs text-slate-500">Graph type
-          <select id="graph-type" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="square">Square grid</option><option value="engineering">Engineering grid</option><option value="dot">Dot grid</option><option value="isometric">Isometric grid</option><option value="cartesian">Cartesian coordinate</option></select>
+        <label class="text-xs text-slate-600 dark:text-slate-300">Graph type
+          <select id="graph-type" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"><option value="square">Square grid</option><option value="engineering">Engineering grid</option><option value="dot">Dot grid</option><option value="isometric">Isometric grid</option><option value="cartesian">Cartesian coordinate</option></select>
         </label>
-        <label class="text-xs text-slate-500">Paper size
-          <select id="paper-size" class="mt-1 w-full rounded border px-2 py-1.5 text-sm">
+        <label class="text-xs text-slate-600 dark:text-slate-300">Paper size
+          <select id="paper-size" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm">
             <option value="a0">A0</option><option value="a1">A1</option><option value="a2">A2</option><option value="a3">A3</option><option value="a4" selected>A4</option><option value="a5">A5</option><option value="a6">A6</option><option value="letter">US Letter</option><option value="legal">US Legal</option><option value="arch-c">Architectural C</option><option value="arch-d">Architectural D</option><option value="arch-e">Architectural E</option><option value="custom">Custom</option>
           </select>
         </label>
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-xs text-slate-500">Orientation<select id="orientation" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-          <label class="text-xs text-slate-500">Unit<select id="unit" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"><option value="mm">Millimeters</option><option value="cm">Centimeters</option><option value="in">Inches</option></select></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Orientation<select id="orientation" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Unit<select id="unit" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"><option value="mm">Millimeters</option><option value="cm">Centimeters</option><option value="in">Inches</option></select></label>
         </div>
         <div id="custom-paper-fields" class="hidden grid grid-cols-2 gap-2">
-          <label class="text-xs text-slate-500">Width<input id="custom-width" type="number" min="20" max="1500" step="0.1" value="210" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
-          <label class="text-xs text-slate-500">Height<input id="custom-height" type="number" min="20" max="1500" step="0.1" value="297" class="mt-1 w-full border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Width<input id="custom-width" type="number" min="1" max="1500" step="any" value="210" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Height<input id="custom-height" type="number" min="1" max="1500" step="any" value="297" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-xs text-slate-500">Spacing X<input id="spacing-x" type="number" min="0.01" max="100" step="any" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
-          <label class="text-xs text-slate-500">Spacing Y<input id="spacing-y" type="number" min="0.01" max="100" step="any" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Spacing X<input id="spacing-x" type="number" min="0.01" max="100" step="any" value="5" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Spacing Y<input id="spacing-y" type="number" min="0.01" max="100" step="any" value="5" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-xs text-slate-500">Line weight (mm)<input id="line-weight" type="number" min="0.1" max="2" step="0.05" value="0.25" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
-          <label class="text-xs text-slate-500">Major every<input id="major-every" type="number" min="2" max="50" step="1" value="5" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Line weight (mm)<input id="line-weight" type="number" min="0.1" max="2" step="0.05" value="0.25" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Major every<input id="major-every" type="number" min="2" max="50" step="1" value="5" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-xs text-slate-500">Grid color<input id="grid-color" type="color" value="#64748b" class="mt-1 h-9 w-full rounded border p-1"></label>
-          <label class="text-xs text-slate-500">Background<input id="background-color" type="color" value="#ffffff" class="mt-1 h-9 w-full rounded border p-1"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Grid color<input id="grid-color" type="color" value="#64748b" class="mt-1 h-9 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1"></label>
+          <label class="text-xs text-slate-600 dark:text-slate-300">Background<input id="background-color" type="color" value="#ffffff" class="mt-1 h-9 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1"></label>
         </div>
-        <label class="text-xs text-slate-500">Margin (mm)<input id="margin" type="number" min="0" max="50" step="0.5" value="10" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
-        <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs text-slate-600 dark:text-slate-300">Margin (mm)<input id="margin" type="number" min="0" max="50" step="0.5" value="10" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
+        <div class="grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-200">
           <label class="flex items-center gap-2 text-xs"><input id="ink-saver" type="checkbox">Ink saver</label>
           <label class="flex items-center gap-2 text-xs"><input id="edge-rulers" type="checkbox">Edge rulers</label>
         </div>
-        <label class="text-xs text-slate-500">Copies<input id="copies" type="number" min="1" max="20" value="1" class="mt-1 w-full rounded border px-2 py-1.5 text-sm"></label>
-        <p id="graph-error" class="min-h-4 text-xs text-red-600" role="alert"></p>
+        <label class="text-xs text-slate-600 dark:text-slate-300">Copies<input id="copies" type="number" min="1" max="20" value="1" class="mt-1 w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-sm"></label>
+        <p id="graph-error" class="min-h-4 text-xs font-medium text-red-600 dark:text-red-400" role="alert"></p>
         <div class="grid grid-cols-2 gap-2">
-          <button id="graph-reset" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Reset</button>
-          <button id="graph-fullscreen" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Fullscreen</button>
+          <button id="graph-reset" type="button" class="h-9 rounded-lg border border-slate-300 text-slate-700 dark:text-slate-200 text-sm font-semibold dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Reset</button>
+          <button id="graph-fullscreen" type="button" class="h-9 rounded-lg border border-slate-300 text-slate-700 dark:text-slate-200 text-sm font-semibold dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Fullscreen</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button id="graph-download" type="button" class="h-10 rounded-lg bg-blue-600 text-white text-sm font-semibold">Download PDF</button>
-          <button id="graph-print" type="button" class="h-10 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Print</button>
+          <button id="graph-download" type="button" class="h-10 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold">Download PDF</button>
+          <button id="graph-print" type="button" class="h-10 rounded-lg border border-slate-300 text-slate-700 dark:text-slate-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Print</button>
         </div>
-        <button id="graph-calibration" type="button" class="h-9 rounded-lg border border-slate-300 text-sm font-semibold dark:border-slate-700">Download Calibration PDF</button>
+        <button id="graph-calibration" type="button" class="h-9 rounded-lg border border-slate-300 text-slate-700 dark:text-slate-200 text-sm font-semibold dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Download Calibration PDF</button>
         <div class="rounded-lg border border-slate-200 p-2 dark:border-slate-800">
-          <div class="mb-2 text-xs font-semibold">Saved presets</div>
-          <div class="flex gap-2"><input id="preset-name" type="text" maxlength="40" placeholder="Preset name" class="min-w-0 flex-1 rounded border px-2 py-1 text-xs"><button id="preset-save" type="button" class="rounded border px-2 text-xs">Save</button></div>
+          <div class="mb-2 text-xs font-semibold text-slate-800 dark:text-slate-200">Saved presets</div>
+          <div class="flex gap-2"><input id="preset-name" type="text" maxlength="40" placeholder="Preset name" class="min-w-0 flex-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"><button id="preset-save" type="button" class="rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-2 text-xs">Save</button></div>
           <div id="preset-list" class="mt-2 max-h-32 space-y-1 overflow-y-auto"></div>
-          <button id="preset-batch" type="button" class="mt-2 h-8 w-full rounded border text-xs">Download Saved Batch</button>
+          <button id="preset-batch" type="button" class="mt-2 h-8 w-full rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs">Download Saved Batch</button>
         </div>
       </div>
     </aside>
     <div id="graph-workspace" class="order-1 lg:order-2 flex min-w-0 flex-1 flex-col bg-slate-100 dark:bg-slate-950">
       <div class="flex h-11 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
-        <span id="graph-paper-label" class="text-xs font-mono text-slate-500">A4 · 210 × 297 mm</span>
-        <div class="flex items-center gap-2"><button id="graph-zoom-out" type="button" class="px-2 text-sm">−</button><span id="graph-zoom-label" class="text-xs">78%</span><button id="graph-zoom-in" type="button" class="px-2 text-sm">+</button></div>
+        <span id="graph-paper-label" class="text-xs font-mono text-slate-600 dark:text-slate-300">A4 · 210 × 297 mm</span>
+        <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200"><button id="graph-zoom-out" type="button" class="px-2 text-sm">−</button><span id="graph-zoom-label" class="text-xs">78%</span><button id="graph-zoom-in" type="button" class="px-2 text-sm">+</button></div>
       </div>
       <div class="flex min-h-[360px] sm:min-h-[480px] lg:min-h-[620px] items-start justify-center overflow-auto p-3 sm:p-4 lg:p-6"><svg id="graph-preview" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Graph paper preview"></svg></div>
-      <div class="border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900"><strong>Print at 100% or Actual Size.</strong> Disable Fit to Page and verify with a calibration sheet.</div>
+      <div class="border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:text-slate-300 dark:border-slate-800 dark:bg-slate-900"><strong class="text-slate-900 dark:text-slate-100">Print at 100% or Actual Size.</strong> Disable Fit to Page and verify with a calibration sheet.</div>
     </div>
   </section>
 </div>
@@ -96,13 +96,43 @@
     }
 
     function setError(text: string) { const el = $('graph-error'); if (el) el.textContent = text; }
+    function setExportDisabled(disabled: boolean) {
+      (['graph-download', 'graph-print'] as const).forEach(id => {
+        const b = $(id) as HTMLButtonElement | null;
+        if (b) { b.disabled = disabled; b.setAttribute('aria-disabled', String(disabled)); }
+      });
+    }
+    function syncHeaderAndFields() {
+      (($('custom-paper-fields') as HTMLElement|null)?.classList.toggle('hidden', settings.paperId !== 'custom'));
+      try {
+        const pageInfo = resolvePage(settings.paperId, settings.customWidth, settings.customHeight, settings.orientation);
+        const label = $('graph-paper-label');
+        if (label) label.textContent = `${settings.paperId === 'custom' ? 'Custom' : pageInfo.name} · ${Number(pageInfo.widthMm.toFixed(2))} × ${Number(pageInfo.heightMm.toFixed(2))} mm`;
+      } catch {}
+    }
     function buildAndValidate() {
-      try { syncFromControls(); const doc = buildGraphDocument(settings); setError(''); return doc; } catch (error) { setError(error instanceof Error ? error.message : 'Invalid grid settings.'); return null; }
+      syncFromControls();
+      syncHeaderAndFields();
+      try {
+        const doc = buildGraphDocument(settings);
+        setError('');
+        setExportDisabled(false);
+        return doc;
+      } catch (error) {
+        setError(error instanceof Error ? error.message : 'Invalid grid settings.');
+        setExportDisabled(true);
+        return null;
+      }
     }
 
     function renderPreview() {
-      const doc = buildAndValidate(); if (!doc) return;
-      const page = doc.pages[0]; const svg = $('graph-preview') as unknown as SVGSVGElement | null; if (!svg) return;
+      const doc = buildAndValidate();
+      const svg = $('graph-preview') as unknown as SVGSVGElement | null;
+      if (!doc) {
+        if (svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+        return;
+      }
+      const page = doc.pages[0]; if (!svg) return;
       svg.setAttribute('viewBox', `0 0 ${page.widthMm} ${page.heightMm}`);
       svg.style.width = `${page.widthMm * zoom / 100 * 3.7795}px`; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; svg.style.aspectRatio = `${page.widthMm} / ${page.heightMm}`;
       while (svg.firstChild) svg.removeChild(svg.firstChild);

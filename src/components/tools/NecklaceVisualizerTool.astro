@@ -331,10 +331,16 @@
       });
     }
 
+    function secondaryUnitText(lengthIn: number): string {
+      return state.unit === 'cm'
+        ? `${lengthIn.toFixed(1).replace(/\.0$/, '')} in`
+        : `${necklaceLengthFromInches(lengthIn, 'cm').toFixed(2)} cm`;
+    }
+
     function syncNecklaceSummary(n: NecklaceItem, card: HTMLElement) {
       const summary = card.querySelector('[data-role="trade-summary"]');
       if (summary) {
-        summary.textContent = `${getNecklaceTradeCategory(n.lengthIn)} · ${necklaceLengthFromInches(n.lengthIn, 'cm').toFixed(2)} cm`;
+        summary.textContent = `${getNecklaceTradeCategory(n.lengthIn)} · ${secondaryUnitText(n.lengthIn)}`;
       }
     }
 
@@ -399,10 +405,10 @@
                       data-action="set-color"
                       data-color-id="${c.id}"
                       aria-label="${c.name}"
-                      class="w-3.5 h-3.5 rounded-full border transition ${
+                      class="w-4 h-4 min-w-[20px] min-h-[20px] rounded-full border transition ${
                         n.colorId === c.id
                           ? 'border-slate-900 dark:border-white scale-110 shadow-xs'
-                          : 'border-transparent opacity-70 hover:opacity-100'
+                          : 'border-transparent opacity-80 hover:opacity-100'
                       }"
                       style="background-color: ${c.hex}"
                     ></button>
@@ -461,7 +467,7 @@
             </div>
 
             <div class="flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-              <span data-role="trade-summary" class="font-mono">${getNecklaceTradeCategory(n.lengthIn)} · ${necklaceLengthFromInches(n.lengthIn, 'cm').toFixed(2)} cm</span>
+              <span data-role="trade-summary" class="font-mono text-slate-600 dark:text-slate-300">${getNecklaceTradeCategory(n.lengthIn)} · ${secondaryUnitText(n.lengthIn)}</span>
               <label class="inline-flex items-center gap-1">
                 <span>Pendant (${state.unit}):</span>
                 <input
@@ -550,7 +556,7 @@
             curvesHtml += `
               <line x1="${anchorOnCurveX}" y1="${anchorOnCurveY}" x2="${labelX - 6}" y2="${labelY}" stroke="${hex}" stroke-width="1" stroke-dasharray="2 2" opacity="0.75" />
               <circle cx="${anchorOnCurveX}" cy="${anchorOnCurveY}" r="2.5" fill="${hex}" />
-              <rect x="${labelX}" y="${labelY - 11}" width="118" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+              <rect x="${labelX}" y="${labelY - 11}" width="118" height="22" rx="4" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
               <circle cx="${labelX + 12}" cy="${labelY}" r="3.5" fill="${hex}" />
               <text x="${labelX + 22}" y="${labelY + 4}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A" class="dark:fill-white">${fmtVal(n.lengthIn)}</text>
             `;
@@ -575,16 +581,22 @@
 
     function renderTable() {
       if (!tbody) return;
-      const layering = computeNecklaceLayering(state.necklaces);
+      const visibleNecklaces = state.necklaces.filter(n => n.visible);
+      const visibleLayering = computeNecklaceLayering(visibleNecklaces);
+      const visibleDiffMap = new Map(visibleLayering.map(r => [r.item.id, r]));
+      const allLayering = computeNecklaceLayering(state.necklaces);
 
-      tbody.innerHTML = layering.map(res => {
+      tbody.innerHTML = allLayering.map(res => {
         const n = res.item;
         const hex = getColorHex(n.colorId);
         const cmVal = res.lengthCm.toFixed(2);
-        let diffStr = '<span class="text-slate-400">Shortest</span>';
+        const visMatch = visibleDiffMap.get(n.id);
+        let diffStr = !n.visible
+          ? '<span class="text-slate-400 italic">Hidden</span>'
+          : '<span class="text-slate-500 dark:text-slate-400">Shortest</span>';
 
-        if (res.adjacentDiffIn !== null && res.adjacentDiffCm !== null) {
-          diffStr = `<span class="text-blue-600 dark:text-blue-400 font-semibold">+${res.adjacentDiffIn.toFixed(1).replace(/\.0$/, '')} in</span> <span class="text-slate-400">(+${res.adjacentDiffCm.toFixed(2)} cm)</span>`;
+        if (n.visible && visMatch && visMatch.adjacentDiffIn !== null && visMatch.adjacentDiffCm !== null) {
+          diffStr = `<span class="text-blue-600 dark:text-blue-400 font-semibold">+${visMatch.adjacentDiffIn.toFixed(1).replace(/\.0$/, '')} in</span> <span class="text-slate-500 dark:text-slate-400">(+${visMatch.adjacentDiffCm.toFixed(2)} cm)</span>`;
         }
 
         return `
@@ -690,7 +702,14 @@
         renderCanvas();
       } else if (action === 'length-input') {
         const inVal = necklaceLengthToInches(val, state.unit);
-        n.lengthIn = Math.min(40, Math.max(12, inVal));
+        if (inVal < 12 || inVal > 40) {
+          target.setAttribute('aria-invalid', 'true');
+          target.classList.add('border-red-500');
+          return;
+        }
+        target.removeAttribute('aria-invalid');
+        target.classList.remove('border-red-500');
+        n.lengthIn = inVal;
         const sliderEl = card.querySelector('[data-action="slider"]') as HTMLInputElement | null;
         if (sliderEl) sliderEl.value = n.lengthIn.toString();
         syncNecklaceSummary(n, card);
@@ -701,6 +720,26 @@
         n.pendantIn = Math.min(4, Math.max(0, inVal));
         renderCanvas();
       }
+    });
+
+    panel?.addEventListener('change', e => {
+      const target = e.target as HTMLInputElement;
+      if (target.dataset.action !== 'length-input') return;
+      const card = target.closest('[data-neck-id]') as HTMLElement | null;
+      if (!card) return;
+      const n = state.necklaces.find(x => x.id === Number(card.dataset.neckId));
+      if (!n) return;
+      const val = parseFloat(target.value);
+      const inVal = Number.isFinite(val) ? Math.min(40, Math.max(12, necklaceLengthToInches(val, state.unit))) : n.lengthIn;
+      n.lengthIn = inVal;
+      target.value = formatControlValue(n.lengthIn);
+      target.removeAttribute('aria-invalid');
+      target.classList.remove('border-red-500');
+      const sliderEl = card.querySelector('[data-action="slider"]') as HTMLInputElement | null;
+      if (sliderEl) sliderEl.value = n.lengthIn.toString();
+      syncNecklaceSummary(n, card);
+      renderPresets();
+      renderCanvas();
     });
 
     btnAdd?.addEventListener('click', () => {

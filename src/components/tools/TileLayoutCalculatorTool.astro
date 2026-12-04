@@ -355,14 +355,16 @@
 
       // Update text outputs
       const fmtBoxes = (n: number) => `${n} ${n === 1 ? 'box' : 'boxes'}`;
-      quickSummary.textContent = `Conservative: ${res.conservativeEstimateTiles} tiles (${fmtBoxes(res.boxesNeededConservative)})`;
-      canvasTitle.textContent = `Straight Grid Layout (${res.totalPositions} positions: ${res.fullTilesCount} full, ${res.cutTilesCount} cut)`;
+      const fmtTiles = (n: number) => `${n} ${n === 1 ? 'tile' : 'tiles'}`;
+      const fmtPos = (n: number) => `${n} ${n === 1 ? 'position' : 'positions'}`;
+      quickSummary.textContent = `Conservative: ${fmtTiles(res.conservativeEstimateTiles)} (${fmtBoxes(res.boxesNeededConservative)})`;
+      canvasTitle.textContent = `Straight Grid Layout (${fmtPos(res.totalPositions)}: ${res.fullTilesCount} full, ${res.cutTilesCount} cut)`;
 
-      resAreaTiles.textContent = `${res.areaEstimateTiles} tiles`;
+      resAreaTiles.textContent = fmtTiles(res.areaEstimateTiles);
       resAreaBoxes.textContent = `(${fmtBoxes(res.boxesNeededArea)})`;
       resAreaCost.textContent = `${state.currency}${res.totalCostArea.toFixed(2)}`;
 
-      resConsTiles.textContent = `${res.conservativeEstimateTiles} tiles`;
+      resConsTiles.textContent = fmtTiles(res.conservativeEstimateTiles);
       resConsBoxes.textContent = `(${fmtBoxes(res.boxesNeededConservative)})`;
       resConsCost.textContent = `${state.currency}${res.totalCostConservative.toFixed(2)}`;
 
@@ -383,10 +385,13 @@
 
       // Bounded SVG rendering: if positions > 800, render representative grid pattern to prevent DOM freezing
       if (res.totalPositions > 800) {
+        const cx = rx + pixW / 2;
+        const cy = ry + pixH / 2;
         markup += `
           <rect x="${rx}" y="${ry}" width="${pixW}" height="${pixH}" fill="rgba(37, 99, 235, 0.12)" stroke="#3B82F6" stroke-width="1.5"/>
-          <text x="${rx + pixW / 2}" y="${ry + pixH / 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" class="fill-slate-900 dark:fill-slate-100">Dense Layout (${res.totalPositions} Tiles)</text>
-          <text x="${rx + pixW / 2}" y="${ry + pixH / 2 + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" class="fill-blue-600 dark:fill-blue-300">${res.columnsCount} columns × ${res.rowsCount} rows</text>
+          <rect x="${cx - 120}" y="${cy - 22}" width="240" height="46" rx="6" class="fill-white/95 dark:fill-slate-900/95 stroke-slate-300 dark:stroke-slate-700" stroke-width="1"/>
+          <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" class="fill-slate-900 dark:fill-slate-100">Dense Layout (${res.totalPositions} Tiles)</text>
+          <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" class="fill-blue-600 dark:fill-blue-300">${res.columnsCount} columns × ${res.rowsCount} rows</text>
         `;
       } else {
         const gapPix = state.gapMm * scale;
@@ -480,16 +485,47 @@
     });
 
     root.querySelector('#btn-rot-tile')?.addEventListener('click', () => {
-      state.rotated90 = !state.rotated90;
+      const tmp = state.tileW;
+      state.tileW = state.tileL;
+      state.tileL = tmp;
+      state.rotated90 = false;
+      const wInp = root.querySelector('#in-tile-w') as HTMLInputElement | null;
+      const lInp = root.querySelector('#in-tile-l') as HTMLInputElement | null;
+      const presetSel = root.querySelector('#in-tile-preset') as HTMLSelectElement | null;
+      if (wInp) wInp.value = String(state.tileW);
+      if (lInp) lInp.value = String(state.tileL);
+      if (presetSel && state.tileW !== state.tileL) presetSel.value = 'custom';
       renderSvg();
     });
 
     root.querySelector('#in-tile-w')?.addEventListener('input', (e) => {
-      state.tileW = Math.max(1, parseFloat((e.target as HTMLInputElement).value) || 0);
+      const inp = e.target as HTMLInputElement;
+      const val = parseFloat(inp.value);
+      const presetSel = root.querySelector('#in-tile-preset') as HTMLSelectElement | null;
+      if (presetSel) presetSel.value = 'custom';
+      if (!inp.value.trim() || !Number.isFinite(val) || val < 1) {
+        inp.setAttribute('aria-invalid', 'true');
+        inp.classList.add('border-red-500');
+        return;
+      }
+      inp.removeAttribute('aria-invalid');
+      inp.classList.remove('border-red-500');
+      state.tileW = val;
       renderSvg();
     });
     root.querySelector('#in-tile-l')?.addEventListener('input', (e) => {
-      state.tileL = Math.max(1, parseFloat((e.target as HTMLInputElement).value) || 0);
+      const inp = e.target as HTMLInputElement;
+      const val = parseFloat(inp.value);
+      const presetSel = root.querySelector('#in-tile-preset') as HTMLSelectElement | null;
+      if (presetSel) presetSel.value = 'custom';
+      if (!inp.value.trim() || !Number.isFinite(val) || val < 1) {
+        inp.setAttribute('aria-invalid', 'true');
+        inp.classList.add('border-red-500');
+        return;
+      }
+      inp.removeAttribute('aria-invalid');
+      inp.classList.remove('border-red-500');
+      state.tileL = val;
       renderSvg();
     });
     root.querySelector('#in-grout')?.addEventListener('input', (e) => {

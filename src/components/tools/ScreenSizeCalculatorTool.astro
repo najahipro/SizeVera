@@ -421,19 +421,93 @@
       layerEl.innerHTML = html;
     }
 
+    function syncRatioPresetHighlight() {
+      root?.querySelectorAll('.ar-btn').forEach(b => {
+        const ar = (b as HTMLElement).dataset.ar || '';
+        const [pw, ph] = ar.split(':').map(Number);
+        const active = Math.abs(pw - state.arW) < 1e-6 && Math.abs(ph - state.arH) < 1e-6;
+        b.setAttribute('aria-pressed', String(active));
+        b.className = active
+          ? 'ar-btn py-1 rounded border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 font-mono text-xs text-blue-600 dark:text-blue-400 font-bold transition-colors'
+          : 'ar-btn py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300 transition-colors';
+      });
+    }
+
+    function syncUnitButtons() {
+      root?.querySelectorAll('.unit-btn').forEach(b => {
+        const active = (b as HTMLElement).dataset.unit === state.unit;
+        b.setAttribute('aria-pressed', String(active));
+        b.className = active
+          ? 'unit-btn py-1 px-2 rounded-md bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors'
+          : 'unit-btn py-1 px-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors';
+      });
+      root?.querySelectorAll('.unit-label').forEach(n => {
+        n.textContent = state.unit;
+      });
+    }
+
+    function syncToolbarToggles() {
+      if (btnGrid) {
+        btnGrid.setAttribute('aria-pressed', String(state.showGrid));
+        stageEl?.classList.toggle('canvas-grid-bg', state.showGrid);
+        btnGrid.className = state.showGrid
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+      if (btnDiagLine) {
+        btnDiagLine.setAttribute('aria-pressed', String(state.showDiagLine));
+        btnDiagLine.className = state.showDiagLine
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-xs font-medium transition-colors whitespace-nowrap'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors whitespace-nowrap';
+      }
+    }
+
+    function showInvalidInput(msg = 'Invalid Input') {
+      state.currentResult = null;
+      if (errorBadge) {
+        errorBadge.textContent = msg;
+        errorBadge.classList.remove('hidden');
+      }
+      if (resW) resW.textContent = '—';
+      if (resH) resH.textContent = '—';
+      if (resD) resD.textContent = '—';
+      if (resAR) resAR.textContent = '—';
+      if (resArea) resArea.textContent = '—';
+      if (layerEl) layerEl.innerHTML = '';
+    }
+
     // Event listeners
     modeSelect?.addEventListener('change', () => {
       if (!modeSelect) return;
       state.mode = modeSelect.value as any;
       updateModeVisibility();
 
-      // Synchronize inputs with previous valid calculation to prevent jarring jumps
+      // Synchronize BOTH DOM inputs AND canonical state from the previous valid calculation
+      // so compute() immediately matches every visible input without requiring a manual edit.
       if (state.currentResult) {
         const r = state.currentResult;
-        if (inW) inW.value = (state.unit === 'cm' ? r.widthCm : state.unit === 'mm' ? r.widthMm : r.widthIn).toFixed(2);
-        if (inH) inH.value = (state.unit === 'cm' ? r.heightCm : state.unit === 'mm' ? r.heightMm : r.heightIn).toFixed(2);
-        if (inDiag) inDiag.value = (state.diagUnit === 'in' ? r.diagonalIn : state.diagUnit === 'cm' ? r.diagonalCm : r.diagonalMm).toFixed(2);
+        const wNum = state.unit === 'cm' ? r.widthCm : state.unit === 'mm' ? r.widthMm : r.widthIn;
+        const hNum = state.unit === 'cm' ? r.heightCm : state.unit === 'mm' ? r.heightMm : r.heightIn;
+        const dNum = state.diagUnit === 'in' ? r.diagonalIn : state.diagUnit === 'cm' ? r.diagonalCm : r.diagonalMm;
+        state.wVal = Number(wNum.toFixed(2));
+        state.hVal = Number(hNum.toFixed(2));
+        state.diagVal = Number(dNum.toFixed(2));
+        if (inW) inW.value = state.wVal.toFixed(2);
+        if (inH) inH.value = state.hVal.toFixed(2);
+        if (inDiag) inDiag.value = state.diagVal.toFixed(2);
+      } else {
+        const pw = parseFloat(inW?.value || '');
+        const ph = parseFloat(inH?.value || '');
+        const pd = parseFloat(inDiag?.value || '');
+        const paw = parseFloat(inArW?.value || '');
+        const pah = parseFloat(inArH?.value || '');
+        if (Number.isFinite(pw) && pw > 0) state.wVal = pw;
+        if (Number.isFinite(ph) && ph > 0) state.hVal = ph;
+        if (Number.isFinite(pd) && pd > 0) state.diagVal = pd;
+        if (Number.isFinite(paw) && paw > 0) state.arW = paw;
+        if (Number.isFinite(pah) && pah > 0) state.arH = pah;
       }
+      syncRatioPresetHighlight();
       compute();
     });
 
@@ -479,9 +553,11 @@
 
     inDiag?.addEventListener('input', () => {
       const v = parseFloat(inDiag.value);
-      if (!isNaN(v) && v > 0) {
+      if (Number.isFinite(v) && v > 0) {
         state.diagVal = v;
         compute();
+      } else {
+        showInvalidInput('Enter a positive diagonal');
       }
     });
 
@@ -494,33 +570,43 @@
 
     inW?.addEventListener('input', () => {
       const v = parseFloat(inW.value);
-      if (!isNaN(v) && v > 0) {
+      if (Number.isFinite(v) && v > 0) {
         state.wVal = v;
         compute();
+      } else {
+        showInvalidInput('Enter a positive width');
       }
     });
 
     inH?.addEventListener('input', () => {
       const v = parseFloat(inH.value);
-      if (!isNaN(v) && v > 0) {
+      if (Number.isFinite(v) && v > 0) {
         state.hVal = v;
         compute();
+      } else {
+        showInvalidInput('Enter a positive height');
       }
     });
 
     inArW?.addEventListener('input', () => {
       const v = parseFloat(inArW.value);
-      if (!isNaN(v) && v > 0) {
+      if (Number.isFinite(v) && v > 0) {
         state.arW = v;
+        syncRatioPresetHighlight();
         compute();
+      } else {
+        showInvalidInput('Enter a positive ratio');
       }
     });
 
     inArH?.addEventListener('input', () => {
       const v = parseFloat(inArH.value);
-      if (!isNaN(v) && v > 0) {
+      if (Number.isFinite(v) && v > 0) {
         state.arH = v;
+        syncRatioPresetHighlight();
         compute();
+      } else {
+        showInvalidInput('Enter a positive ratio');
       }
     });
 
@@ -629,6 +715,8 @@
       state.arH = 9;
       state.wVal = 59.77;
       state.hVal = 33.62;
+      state.showGrid = true;
+      state.showDiagLine = true;
 
       if (modeSelect) modeSelect.value = 'diag-ar';
       if (inDiag) inDiag.value = '27';
@@ -638,9 +726,9 @@
       if (inArW) inArW.value = '16';
       if (inArH) inArH.value = '9';
 
-      const cmBtn = root.querySelector('.unit-btn[data-unit="cm"]') as HTMLElement | null;
-      cmBtn?.click();
-
+      syncUnitButtons();
+      syncRatioPresetHighlight();
+      syncToolbarToggles();
       updateModeVisibility();
       compute();
     });

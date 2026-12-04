@@ -392,7 +392,9 @@
       if (resScale) resScale.textContent = state.mode === 'ratio' ? '100.00%' : `${res.scalePercent}%`;
 
       if (resNote) {
-        if (state.unit === 'px' && res.hasPixelRounding) {
+        if (!state.locked) {
+          resNote.textContent = 'Unlocked mode: target width and height can be adjusted independently without locking the aspect ratio.';
+        } else if (state.unit === 'px' && res.hasPixelRounding) {
           resNote.textContent = `Exact math height: ${res.exactHeight.toFixed(2)} px · Rounded pixel output: ${res.newHeight} px (minor sub-pixel rounding).`;
         } else {
           resNote.textContent = `Exact mathematical match: rounded output matches the ${res.simplifiedRatio} ratio with zero distortion.`;
@@ -604,14 +606,10 @@
       });
     });
 
-    // Orientation Land / Port
-    function setOrientation(ori: 'land' | 'port') {
-      state.orientation = ori;
-      const isLand = ori === 'land';
-
+    function syncOrientationUI() {
+      const isLand = state.orientation === 'land';
       btnLand?.setAttribute('aria-pressed', String(isLand));
       btnPort?.setAttribute('aria-pressed', String(!isLand));
-
       if (btnLand) {
         btnLand.className = isLand
           ? 'px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shadow-2xs transition-colors'
@@ -622,6 +620,12 @@
           ? 'px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shadow-2xs transition-colors'
           : 'px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium transition-colors';
       }
+    }
+
+    // Orientation Land / Port
+    function setOrientation(ori: 'land' | 'port') {
+      state.orientation = ori;
+      syncOrientationUI();
 
       // If switching to portrait and width > height, swap to match portrait
       if (ori === 'port' && state.origW > state.origH) {
@@ -646,6 +650,9 @@
       const tempNW = state.newW;
       state.newW = state.newH;
       state.newH = tempNW;
+
+      state.orientation = state.origW >= state.origH ? 'land' : 'port';
+      syncOrientationUI();
 
       if (inOrigW) inOrigW.value = String(state.origW);
       if (inOrigH) inOrigH.value = String(state.origH);

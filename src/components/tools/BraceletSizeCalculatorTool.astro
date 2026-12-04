@@ -148,7 +148,7 @@
             <span id="res-equiv" class="font-mono text-sm sm:text-base text-slate-700 dark:text-slate-300 tabular-nums">
               7.48 inches
             </span>
-            <span id="res-range" class="font-mono text-xs text-slate-400 tabular-nums">
+            <span id="res-range" class="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               Estimated range: 18.3–19.5 cm
             </span>
           </div>
@@ -397,12 +397,12 @@
 
         <!-- Outer Bracelet Callout -->
         <line x1="${cx + rOuter * 0.707}" y1="${cy - rOuter * 0.707}" x2="${cx + rOuter + 14}" y2="${cy - rOuter * 0.707 - 10}" stroke="#14B8A6" stroke-width="1" stroke-dasharray="2 2" />
-        <rect x="${cx + rOuter + 14}" y="${cy - rOuter * 0.707 - 22}" width="96" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+        <rect x="${cx + rOuter + 14}" y="${cy - rOuter * 0.707 - 22}" width="96" height="22" rx="4" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
         <text x="${cx + rOuter + 62}" y="${cy - rOuter * 0.707 - 7}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F172A" class="dark:fill-white">${fmtUnit(totalCm)}</text>
 
         <!-- Allowance Ring Callout -->
         <line x1="${cx + (rInner + rOuter) / 2}" y1="${cy}" x2="${cx + rOuter + 14}" y2="${cy}" stroke="#14B8A6" stroke-width="1" stroke-dasharray="2 2" />
-        <rect x="${cx + rOuter + 14}" y="${cy - 11}" width="96" height="22" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+        <rect x="${cx + rOuter + 14}" y="${cy - 11}" width="96" height="22" rx="4" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
         <text x="${cx + rOuter + 62}" y="${cy + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0D9488" class="dark:fill-teal-400">+${fmtUnit(state.allowanceCm)}</text>
 
         <text x="${cx}" y="264" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748B" class="dark:fill-slate-400">Proportional circumference comparison</text>
@@ -451,19 +451,31 @@
 
     inWrist?.addEventListener('input', () => {
       const v = parseFloat(inWrist.value);
-      if (Number.isFinite(v) && v > 0) {
-        state.wristCm = convertLengthToCm(v, state.unit);
+      const cm = Number.isFinite(v) ? convertLengthToCm(v, state.unit) : NaN;
+      if (Number.isFinite(cm) && cm >= 5 && cm <= 40) {
+        inWrist.removeAttribute('aria-invalid');
+        inWrist.classList.remove('border-red-500');
+        state.wristCm = cm;
         sync();
+      } else {
+        inWrist.setAttribute('aria-invalid', 'true');
+        inWrist.classList.add('border-red-500');
       }
     });
 
     inAllowance?.addEventListener('input', () => {
       const v = parseFloat(inAllowance.value);
-      if (Number.isFinite(v) && v >= 0) {
-        state.allowanceCm = convertLengthToCm(v, state.unit);
+      const cm = Number.isFinite(v) ? convertLengthToCm(v, state.unit) : NaN;
+      if (Number.isFinite(cm) && cm >= 0 && cm <= 15) {
+        inAllowance.removeAttribute('aria-invalid');
+        inAllowance.classList.remove('border-red-500');
+        state.allowanceCm = cm;
         state.fit = 'custom';
         updateFitButtons();
         sync();
+      } else {
+        inAllowance.setAttribute('aria-invalid', 'true');
+        inAllowance.classList.add('border-red-500');
       }
     });
 

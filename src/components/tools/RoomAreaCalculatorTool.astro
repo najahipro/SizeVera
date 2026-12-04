@@ -125,8 +125,8 @@
             </div>
           </div>
 
+          <div id="comb-error-msg" class="hidden shrink-0 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 p-2.5 rounded-lg border border-amber-200 dark:border-amber-800/60 leading-snug"></div>
           <div id="combined-sections-list" class="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1"></div>
-          <div id="comb-error-msg" class="hidden text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900/50"></div>
         </div>
 
         <!-- Flooring Estimator -->
@@ -223,7 +223,7 @@
             </div>
             <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
               <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">With Waste (<span id="res-waste-label">10%</span>)</span>
-              <span id="res-area-waste" class="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400">22.00 m²</span>
+              <span id="res-area-waste" class="font-mono text-base font-bold text-emerald-700 dark:text-emerald-400">22.00 m²</span>
             </div>
             <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 rounded-lg p-3 flex flex-col gap-1">
               <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Secondary Unit</span>
@@ -418,16 +418,22 @@
           <rect x="${rx}" y="${ry}" width="${pixW}" height="${pixH}" fill="url(#room-grid-pat)" />`;
         }
 
+        const isExtremeRect = pixH < 56 || pixW < 130;
+        const rectNameY = isExtremeRect ? Math.max(24, ry - 34) : ry + pixH / 2 - 4;
+        const rectAreaY = isExtremeRect ? Math.min(svgH - 14, ry + pixH + 28) : ry + pixH / 2 + 16;
+
         markup += `
-          <rect x="${rx}" y="${ry}" width="${pixW}" height="${pixH}" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="2.5" rx="3"/>
-          <text x="${rx + pixW / 2}" y="${ry + pixH / 2 - 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="600" class="fill-slate-900 dark:fill-slate-100">${state.rect.name || 'Room'}</text>
-          <text x="${rx + pixW / 2}" y="${ry + pixH / 2 + 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#2563EB" font-weight="600">${convertArea(netM2, state.aunit).toFixed(2)} ${state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²')}</text>
+          <rect x="${rx}" y="${ry}" width="${Math.max(2, pixW)}" height="${Math.max(2, pixH)}" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="2.5" rx="3"/>
+          <text x="${rx + pixW / 2}" y="${rectNameY}" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="600" class="fill-slate-900 dark:fill-slate-100">${state.rect.name || 'Room'}</text>
+          <text x="${rx + pixW / 2}" y="${rectAreaY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#2563EB" font-weight="600">${convertArea(netM2, state.aunit).toFixed(2)} ${state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²')}</text>
         `;
 
         if (state.showDims) {
+          const topDimY = isExtremeRect ? Math.max(40, ry - 14) : Math.max(18, ry - 12);
+          const leftDimX = Math.max(58, rx - 12);
           markup += `
-            <text x="${rx + pixW / 2}" y="${ry - 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${safeW} ${state.lunit}</text>
-            <text x="${rx - 12}" y="${ry + pixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${safeL} ${state.lunit}</text>
+            <text x="${rx + pixW / 2}" y="${topDimY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${safeW} ${state.lunit}</text>
+            <text x="${leftDimX}" y="${ry + pixH / 2 + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748B">${safeL} ${state.lunit}</text>
           `;
         }
       } else if (state.mode === 'lshape') {
@@ -490,14 +496,17 @@
             <path d="${pathD}" fill="url(#l-grid-pat)" />`;
           }
 
+          const lblXRatio = (state.lshape.corner === 'top-left' || state.lshape.corner === 'bottom-left') ? 0.64 : 0.36;
+          const lblYRatio = (state.lshape.corner === 'bottom-left' || state.lshape.corner === 'bottom-right') ? 0.34 : 0.64;
+
           markup += `
             <path d="${pathD}" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round"/>
             <!-- Cutout indicator -->
             <rect x="${cutoutX}" y="${cutoutY}" width="${pixCW}" height="${pixCL}" fill="rgba(239, 68, 68, 0.06)" stroke="#EF4444" stroke-width="1.2" stroke-dasharray="3 3"/>
             <text x="${cutoutX + pixCW / 2}" y="${cutoutY + pixCL / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#EF4444">Cutout (${state.lshape.cw}×${state.lshape.cl})</text>
-            <!-- Center Room Label -->
-            <text x="${rx + pixOW * 0.4}" y="${ry + pixOL * 0.55}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" class="fill-slate-900 dark:fill-slate-100">L-Shaped Room</text>
-            <text x="${rx + pixOW * 0.4}" y="${ry + pixOL * 0.55 + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#2563EB" font-weight="600">${convertArea(netM2, state.aunit).toFixed(2)} ${state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²')}</text>
+            <!-- Center Room Label (positioned in solid quadrant opposite cutout) -->
+            <text x="${rx + pixOW * lblXRatio}" y="${ry + pixOL * lblYRatio}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" class="fill-slate-900 dark:fill-slate-100">L-Shaped Room</text>
+            <text x="${rx + pixOW * lblXRatio}" y="${ry + pixOL * lblYRatio + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#2563EB" font-weight="600">${convertArea(netM2, state.aunit).toFixed(2)} ${state.aunit === 'sq_m' ? 'm²' : (state.aunit === 'sq_ft' ? 'ft²' : 'yd²')}</text>
           `;
 
           if (state.showDims) {
@@ -558,7 +567,7 @@
       resPerim.textContent = perimM > 0 ? `${perimM.toFixed(2)} m` : 'N/A';
       resWaste.textContent = `${dispWasteArea.toFixed(2)} ${areaUnitLabel}`;
       resSec.textContent = `${dispSecArea.toFixed(2)} ${secLabel}`;
-      packsEl.textContent = `${mat.packsNeeded} packs`;
+      packsEl.textContent = `${mat.packsNeeded} ${mat.packsNeeded === 1 ? 'pack' : 'packs'}`;
     }
 
     function render() {
@@ -749,17 +758,104 @@
       updateFsBtn();
     });
 
-    // Reset
+    function syncAllControlsFromState() {
+      // Sync mode tabs & ARIA
+      const activeTabId = state.mode === 'rect' ? 'tab-rect' : (state.mode === 'lshape' ? 'tab-lshape' : 'tab-combined');
+      root.querySelectorAll('.room-mode-tab').forEach(t => {
+        const isActive = t.id === activeTabId;
+        t.setAttribute('aria-selected', String(isActive));
+        t.classList.toggle('bg-blue-600', isActive);
+        t.classList.toggle('text-white', isActive);
+        t.classList.toggle('font-semibold', isActive);
+        t.classList.toggle('shadow-xs', isActive);
+        t.classList.toggle('text-slate-600', !isActive);
+        t.classList.toggle('dark:text-slate-300', !isActive);
+      });
+      root.querySelector('#controls-rect')?.classList.toggle('hidden', state.mode !== 'rect');
+      root.querySelector('#controls-lshape')?.classList.toggle('hidden', state.mode !== 'lshape');
+      root.querySelector('#controls-combined')?.classList.toggle('hidden', state.mode !== 'combined');
+
+      // Sync area unit buttons
+      root.querySelectorAll<HTMLElement>('.room-aunit-btn').forEach(b => {
+        const isActive = b.dataset.aunit === state.aunit;
+        b.classList.toggle('bg-blue-600', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('font-semibold', isActive);
+        b.classList.toggle('shadow-xs', isActive);
+        b.classList.toggle('text-slate-600', !isActive);
+        b.classList.toggle('dark:text-slate-300', !isActive);
+      });
+
+      // Sync linear unit buttons
+      root.querySelectorAll<HTMLElement>('.room-lunit-btn').forEach(b => {
+        const isActive = b.dataset.lunit === state.lunit;
+        b.classList.toggle('bg-blue-600', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('font-semibold', isActive);
+        b.classList.toggle('shadow-xs', isActive);
+        b.classList.toggle('text-slate-600', !isActive);
+        b.classList.toggle('dark:text-slate-300', !isActive);
+      });
+
+      // Sync Rectangle inputs
+      const rectName = root.querySelector('#in-rect-name') as HTMLInputElement | null;
+      const rectW = root.querySelector('#in-rect-w') as HTMLInputElement | null;
+      const rectL = root.querySelector('#in-rect-l') as HTMLInputElement | null;
+      const chkSq = root.querySelector('#chk-square') as HTMLInputElement | null;
+      if (rectName) rectName.value = state.rect.name;
+      if (rectW) rectW.value = String(state.rect.w);
+      if (rectL) rectL.value = String(state.rect.l);
+      if (chkSq) chkSq.checked = state.rect.square;
+
+      // Sync L-shaped inputs
+      const lOw = root.querySelector('#in-l-ow') as HTMLInputElement | null;
+      const lOl = root.querySelector('#in-l-ol') as HTMLInputElement | null;
+      const lCw = root.querySelector('#in-l-cw') as HTMLInputElement | null;
+      const lCl = root.querySelector('#in-l-cl') as HTMLInputElement | null;
+      const lCorner = root.querySelector('#in-l-corner') as HTMLSelectElement | null;
+      if (lOw) lOw.value = String(state.lshape.ow);
+      if (lOl) lOl.value = String(state.lshape.ol);
+      if (lCw) lCw.value = String(state.lshape.cw);
+      if (lCl) lCl.value = String(state.lshape.cl);
+      if (lCorner) lCorner.value = state.lshape.corner;
+
+      // Sync Waste, Pack Coverage, Grid & Dimensions
+      const wasteSel = root.querySelector('#in-waste-pct') as HTMLSelectElement | null;
+      const packInp = root.querySelector('#in-pack-cov') as HTMLInputElement | null;
+      const chkGrid = root.querySelector('#chk-grid') as HTMLInputElement | null;
+      const chkDims = root.querySelector('#chk-dims') as HTMLInputElement | null;
+      if (wasteSel) wasteSel.value = String(state.wastePct);
+      if (packInp) packInp.value = String(Number(convertArea(state.packCov, state.aunit).toFixed(2)));
+      if (chkGrid) chkGrid.checked = state.showGrid;
+      if (chkDims) chkDims.checked = state.showDims;
+
+      // Hide stale error banners
+      root.querySelector('#l-error-msg')?.classList.add('hidden');
+      root.querySelector('#comb-error-msg')?.classList.add('hidden');
+
+      updateUnitLabels();
+      renderCombinedSections();
+    }
+
+    // Reset (atomically resets all state + DOM controls across all 3 modes)
     root.querySelector('#btn-reset-calc')?.addEventListener('click', () => {
       state.mode = 'rect';
       state.lunit = 'm';
       state.aunit = 'sq_m';
       state.rect = { name: 'Living Room', w: 4, l: 5, square: false };
       state.lshape = { ow: 6, ol: 5, cw: 2, cl: 2, corner: 'top-right' };
+      state.combined = [
+        { id: 'sec-1', name: 'Main Area', type: 'add', shape: 'rectangle', dim1: 5, dim2: 4, unit: 'm' },
+        { id: 'sec-2', name: 'Alcove', type: 'add', shape: 'rectangle', dim1: 2, dim2: 1.5, unit: 'm' },
+        { id: 'sec-3', name: 'Chimney / Column', type: 'subtract', shape: 'rectangle', dim1: 1, dim2: 0.5, unit: 'm' }
+      ];
+      state.nextSecId = 4;
       state.wastePct = 10;
       state.packCov = 1.8;
-      updateUnitLabels();
-      render();
+      state.showGrid = true;
+      state.showDims = true;
+      syncAllControlsFromState();
+      renderSvg();
     });
 
     // Checkboxes

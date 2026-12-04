@@ -112,6 +112,7 @@
           >
         </label>
       </div>
+      <p id="actual-dim-hint" role="alert" class="hidden text-[11px] font-medium text-red-600 dark:text-red-400 leading-snug"></p>
 
       <!-- 4. OPTIONAL CORNER RADIUS (COLLAPSED BY DEFAULT) -->
       <details id="corner-radius-details" class="border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/40">
@@ -413,7 +414,7 @@
   <dialog
     id="calibration-modal"
     aria-labelledby="cal-modal-title"
-    class="w-full max-w-xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0 text-slate-900 dark:text-slate-100 shadow-2xl backdrop:bg-slate-900/50"
+    class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0 text-slate-900 dark:text-slate-100 shadow-2xl backdrop:bg-slate-900/50"
   >
     <header class="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
       <div class="flex flex-col gap-0.5">
@@ -426,7 +427,9 @@
         aria-label="Close calibration dialog"
         class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
       >
-        ✕
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
       </button>
     </header>
 
@@ -657,8 +660,9 @@
 
       // Update scale readout
       if (state.viewMode === 'fit') {
-        const pct = Math.round(effectiveScale * 100);
-        el.scaleReadout.textContent = `Fit to Screen (${pct}% Scaled preview - Not 1:1)`;
+        const rawPct = effectiveScale * 100;
+        const pctLabel = rawPct > 0 && rawPct < 1 ? '<1%' : `${Math.round(rawPct)}%`;
+        el.scaleReadout.textContent = `Fit to Screen (${pctLabel} Scaled preview - Not 1:1)`;
       } else if (!state.calibrated) {
         el.scaleReadout.textContent = `Approximate (${state.ppi.toFixed(1)} PPI)`;
       } else {
@@ -675,6 +679,8 @@
       const u = unitSuffix();
       const labelW = `${fmt(objWcm * factor)} ${u}`;
       const labelH = `${fmt(objHcm * factor)} ${u}`;
+      const wPillW = Math.max(84, (labelW.length + 2) * 7.6 + 16);
+      const hPillW = Math.max(76, labelH.length * 7.6 + 16);
 
       let html = '';
 
@@ -683,14 +689,14 @@
         html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(37, 99, 235, 0.06)" stroke="#2563EB" stroke-width="1.5" />`;
         // Center crosshair
         html += `<path d="M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}" stroke="#2563EB" stroke-width="1" opacity="0.5" />`;
-        // Diameter dimension line above circle
-        const dimY = cy - r - 26;
+        // Diameter dimension line above circle (clamped inside viewport)
+        const dimY = Math.max(16, cy - r - 26);
         html += `
           <line x1="${cx - r}" y1="${cy}" x2="${cx - r}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
           <line x1="${cx + r}" y1="${cy}" x2="${cx + r}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3" />
           <line x1="${cx - r + 2}" y1="${dimY}" x2="${cx + r - 2}" y2="${dimY}" stroke="#2563EB" stroke-width="1.25" marker-start="url(#dim-arrow-start)" marker-end="url(#dim-arrow-end)" />
-          <rect x="${cx - 42}" y="${dimY - 11}" width="84" height="20" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
-          <text x="${cx}" y="${dimY + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#0F172A" class="dark:fill-white">Ø ${labelW}</text>
+          <rect x="${cx - wPillW / 2}" y="${dimY - 10}" width="${wPillW}" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
+          <text x="${cx}" y="${dimY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#0F172A" class="dark:fill-white">Ø ${labelW}</text>
         `;
       } else {
         const rxPx = Math.min(state.radiusCm * pxPerCm * effectiveScale, drawW / 2, drawH / 2);
@@ -698,23 +704,23 @@
         // Center crosshair
         html += `<path d="M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}" stroke="#2563EB" stroke-width="1" opacity="0.45" />`;
 
-        // Top horizontal dimension line
-        const dimY = y - 26;
+        // Top horizontal dimension line (clamped inside viewport)
+        const dimY = Math.max(16, y - 26);
         html += `
           <line x1="${x}" y1="${y - 4}" x2="${x}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" />
           <line x1="${x + drawW}" y1="${y - 4}" x2="${x + drawW}" y2="${dimY - 6}" stroke="#94A3B8" stroke-width="1" />
           <line x1="${x + 2}" y1="${dimY}" x2="${x + drawW - 2}" y2="${dimY}" stroke="#2563EB" stroke-width="1.25" marker-start="url(#dim-arrow-start)" marker-end="url(#dim-arrow-end)" />
-          <rect x="${cx - 40}" y="${dimY - 10}" width="80" height="20" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+          <rect x="${cx - wPillW / 2}" y="${dimY - 10}" width="${wPillW}" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
           <text x="${cx}" y="${dimY + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#0F172A" class="dark:fill-white">${labelW}</text>
         `;
 
-        // Right vertical dimension line
-        const dimX = x + drawW + 26;
+        // Right vertical dimension line (clamped inside viewport)
+        const dimX = Math.min(svgW - hPillW / 2 - 8, x + drawW + 26);
         html += `
           <line x1="${x + drawW + 4}" y1="${y}" x2="${dimX + 6}" y2="${y}" stroke="#94A3B8" stroke-width="1" />
           <line x1="${x + drawW + 4}" y1="${y + drawH}" x2="${dimX + 6}" y2="${y + drawH}" stroke="#94A3B8" stroke-width="1" />
           <line x1="${dimX}" y1="${y + 2}" x2="${dimX}" y2="${y + drawH - 2}" stroke="#2563EB" stroke-width="1.25" marker-start="url(#dim-arrow-start)" marker-end="url(#dim-arrow-end)" />
-          <rect x="${dimX - 36}" y="${cy - 10}" width="72" height="20" rx="4" fill="#FFFFFF" class="dark:fill-slate-900" stroke="#CBD5E1" class="dark:stroke-slate-700" stroke-width="1" />
+          <rect x="${dimX - hPillW / 2}" y="${cy - 10}" width="${hPillW}" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" class="dark:fill-slate-900 dark:stroke-slate-700" stroke-width="1" />
           <text x="${dimX}" y="${cy + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#0F172A" class="dark:fill-white">${labelH}</text>
         `;
       }
@@ -779,7 +785,13 @@
           el.circleInputs?.classList.add('hidden');
           el.circleInputs?.classList.remove('flex');
           if (el.heightWrap) el.heightWrap.classList.toggle('opacity-50', state.shape === 'square');
-          if (el.inputH) el.inputH.disabled = state.shape === 'square';
+          if (el.inputH) {
+            el.inputH.disabled = state.shape === 'square';
+            if (state.shape === 'square') {
+              state.heightCm = state.widthCm;
+              el.inputH.value = fmt(state.widthCm * CM_TO_UNIT[state.unit]);
+            }
+          }
           if (el.btnRotate) el.btnRotate.classList.toggle('hidden', state.shape === 'square');
           if (cornerDetails) {
             cornerDetails.classList.remove('opacity-50', 'pointer-events-none');
@@ -807,33 +819,52 @@
       });
     });
 
+    const actualDimHint = document.getElementById('actual-dim-hint');
+    function setDimHint(msg: string) {
+      if (!actualDimHint) return;
+      actualDimHint.textContent = msg;
+      actualDimHint.classList.toggle('hidden', !msg);
+    }
+
     // Event Listeners: Numeric Inputs
     el.inputW?.addEventListener('input', () => {
       if (!el.inputW) return;
       const val = parseFloat(el.inputW.value);
-      if (!isNaN(val) && val > 0) {
-        state.widthCm = val * UNIT_TO_CM[state.unit];
-        if (state.shape === 'square') state.heightCm = state.widthCm;
-        render();
+      if (!el.inputW.value.trim() || !Number.isFinite(val) || val <= 0) {
+        setDimHint('Enter a positive width greater than 0.');
+        return;
       }
+      setDimHint('');
+      state.widthCm = val * UNIT_TO_CM[state.unit];
+      if (state.shape === 'square') {
+        state.heightCm = state.widthCm;
+        if (el.inputH) el.inputH.value = fmt(val);
+      }
+      render();
     });
 
     el.inputH?.addEventListener('input', () => {
       if (!el.inputH) return;
       const val = parseFloat(el.inputH.value);
-      if (!isNaN(val) && val > 0) {
-        state.heightCm = val * UNIT_TO_CM[state.unit];
-        render();
+      if (!el.inputH.value.trim() || !Number.isFinite(val) || val <= 0) {
+        setDimHint('Enter a positive height greater than 0.');
+        return;
       }
+      setDimHint('');
+      state.heightCm = val * UNIT_TO_CM[state.unit];
+      render();
     });
 
     el.inputD?.addEventListener('input', () => {
       if (!el.inputD) return;
       const val = parseFloat(el.inputD.value);
-      if (!isNaN(val) && val > 0) {
-        state.diameterCm = val * UNIT_TO_CM[state.unit];
-        render();
+      if (!el.inputD.value.trim() || !Number.isFinite(val) || val <= 0) {
+        setDimHint('Enter a positive diameter greater than 0.');
+        return;
       }
+      setDimHint('');
+      state.diameterCm = val * UNIT_TO_CM[state.unit];
+      render();
     });
 
     el.inputR?.addEventListener('input', () => {

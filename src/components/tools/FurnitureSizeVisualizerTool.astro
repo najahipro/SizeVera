@@ -40,6 +40,7 @@
             <input id="in-room-l" type="number" min="50" step="10" value="500" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden">
           </label>
         </div>
+        <p id="fur-room-hint" role="alert" class="hidden text-[11px] font-medium text-amber-700 dark:text-amber-300 leading-snug"></p>
       </div>
 
       <!-- Add Furniture Searchable Selector -->
@@ -467,19 +468,22 @@
 
       // Grid
       if (state.showGrid) {
+        const gridStep = Math.max(8, svgScale * 0.5);
         markup += `<defs>
-          <pattern id="grid-pat" width="${svgScale * 0.5}" height="${svgScale * 0.5}" patternUnits="userSpaceOnUse">
-            <path d="M ${svgScale * 0.5} 0 L 0 0 0 ${svgScale * 0.5}" fill="none" stroke="rgba(226, 232, 240, 0.6)" stroke-width="0.8"/>
+          <pattern id="grid-pat" width="${gridStep}" height="${gridStep}" patternUnits="userSpaceOnUse">
+            <path d="M ${gridStep} 0 L 0 0 0 ${gridStep}" fill="none" class="stroke-slate-200/80 dark:stroke-slate-700/60" stroke-width="0.8"/>
           </pattern>
         </defs>
         <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="url(#grid-pat)" />`;
       }
 
       // Room border (walls)
+      const topLabelY = Math.max(16, roomOriginY - 10);
+      const leftLabelX = Math.max(38, roomOriginX - 10);
       markup += `
-        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="none" stroke="#0F172A" stroke-width="3" rx="2"/>
-        <text x="${roomOriginX + roomPixW / 2}" y="${roomOriginY - 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#64748B">${fmtLen(state.room.width)} ${UNIT_LBL[state.unit]}</text>
-        <text x="${roomOriginX - 10}" y="${roomOriginY + roomPixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#64748B">${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]}</text>
+        <rect x="${roomOriginX}" y="${roomOriginY}" width="${roomPixW}" height="${roomPixH}" fill="none" class="stroke-slate-900 dark:stroke-slate-200" stroke-width="3" rx="2"/>
+        <text x="${roomOriginX + roomPixW / 2}" y="${topLabelY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" class="fill-slate-600 dark:fill-slate-300">${fmtLen(state.room.width)} ${UNIT_LBL[state.unit]}</text>
+        <text x="${leftLabelX}" y="${roomOriginY + roomPixH / 2}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" class="fill-slate-600 dark:fill-slate-300">${fmtLen(state.room.length)} ${UNIT_LBL[state.unit]}</text>
       `;
 
       // Render Furniture Elements
@@ -496,23 +500,27 @@
 
         const isSel = item.id === state.selectedId;
         const isBad = itemAnalysis?.isOutOfBounds || (itemAnalysis?.overlapsWith.length || 0) > 0;
-        const strokeColor = isBad ? '#EF4444' : (isSel ? '#2563EB' : (item.color || '#3B82F6'));
-        const fillColor = isBad ? 'rgba(239, 68, 68, 0.22)' : (isSel ? 'rgba(37, 99, 235, 0.22)' : 'rgba(59, 130, 246, 0.14)');
+        const strokeColor = isBad ? '#EF4444' : (isSel ? '#3B82F6' : (item.color || '#3B82F6'));
+        const fillColor = isBad ? 'rgba(239, 68, 68, 0.24)' : (isSel ? 'rgba(59, 130, 246, 0.24)' : 'rgba(59, 130, 246, 0.16)');
 
-        // Clearances to walls
+        // Clearances to walls (only show label text when gap has enough space to avoid collisions)
         let clearanceMarkup = '';
         if (state.showClearances && isSel && itemAnalysis && !itemAnalysis.isOutOfBounds) {
           const clr = itemAnalysis.clearanceToWalls;
           const u = UNIT_LBL[state.unit];
+          const leftGap = pixX - roomOriginX;
+          const rightGap = (roomOriginX + roomPixW) - (pixX + pixW);
+          const topGap = pixY - roomOriginY;
+          const bottomGap = (roomOriginY + roomPixH) - (pixY + pixL);
           clearanceMarkup += `
-            <line x1="${roomOriginX}" y1="${pixY + pixL / 2}" x2="${pixX}" y2="${pixY + pixL / 2}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
-            <text x="${(roomOriginX + pixX) / 2}" y="${pixY + pixL / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.left)} ${u}</text>
-            <line x1="${pixX + pixW}" y1="${pixY + pixL / 2}" x2="${roomOriginX + roomPixW}" y2="${pixY + pixL / 2}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
-            <text x="${(pixX + pixW + roomOriginX + roomPixW) / 2}" y="${pixY + pixL / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.right)} ${u}</text>
-            <line x1="${pixX + pixW / 2}" y1="${roomOriginY}" x2="${pixX + pixW / 2}" y2="${pixY}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
-            <text x="${pixX + pixW / 2 + 6}" y="${(roomOriginY + pixY) / 2}" text-anchor="start" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.top)} ${u}</text>
-            <line x1="${pixX + pixW / 2}" y1="${pixY + pixL}" x2="${pixX + pixW / 2}" y2="${roomOriginY + roomPixH}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1"/>
-            <text x="${pixX + pixW / 2 + 6}" y="${(pixY + pixL + roomOriginY + roomPixH) / 2}" text-anchor="start" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${fmtLen(clr.bottom)} ${u}</text>
+            <line x1="${roomOriginX}" y1="${pixY + pixL / 2}" x2="${pixX}" y2="${pixY + pixL / 2}" class="stroke-slate-400 dark:stroke-slate-500" stroke-dasharray="3 3" stroke-width="1"/>
+            ${leftGap >= 34 ? `<text x="${(roomOriginX + pixX) / 2}" y="${pixY + pixL / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" class="fill-slate-600 dark:fill-slate-300">${fmtLen(clr.left)} ${u}</text>` : ''}
+            <line x1="${pixX + pixW}" y1="${pixY + pixL / 2}" x2="${roomOriginX + roomPixW}" y2="${pixY + pixL / 2}" class="stroke-slate-400 dark:stroke-slate-500" stroke-dasharray="3 3" stroke-width="1"/>
+            ${rightGap >= 34 ? `<text x="${(pixX + pixW + roomOriginX + roomPixW) / 2}" y="${pixY + pixL / 2 - 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" class="fill-slate-600 dark:fill-slate-300">${fmtLen(clr.right)} ${u}</text>` : ''}
+            <line x1="${pixX + pixW / 2}" y1="${roomOriginY}" x2="${pixX + pixW / 2}" y2="${pixY}" class="stroke-slate-400 dark:stroke-slate-500" stroke-dasharray="3 3" stroke-width="1"/>
+            ${topGap >= 18 ? `<text x="${pixX + pixW / 2 + 6}" y="${(roomOriginY + pixY) / 2 + 3}" text-anchor="start" font-size="10" font-family="JetBrains Mono, monospace" class="fill-slate-600 dark:fill-slate-300">${fmtLen(clr.top)} ${u}</text>` : ''}
+            <line x1="${pixX + pixW / 2}" y1="${pixY + pixL}" x2="${pixX + pixW / 2}" y2="${roomOriginY + roomPixH}" class="stroke-slate-400 dark:stroke-slate-500" stroke-dasharray="3 3" stroke-width="1"/>
+            ${bottomGap >= 18 ? `<text x="${pixX + pixW / 2 + 6}" y="${(pixY + pixL + roomOriginY + roomPixH) / 2 + 3}" text-anchor="start" font-size="10" font-family="JetBrains Mono, monospace" class="fill-slate-600 dark:fill-slate-300">${fmtLen(clr.bottom)} ${u}</text>` : ''}
           `;
         }
 
@@ -551,13 +559,20 @@
           `;
         }
 
+        const showNameLabel = pixW >= 42 && pixL >= 20;
+        const showDimLabel = pixW >= 58 && pixL >= 36;
+        const maxChars = Math.max(4, Math.floor(pixW / 7));
+        const displayName = item.name.length > maxChars ? `${item.name.slice(0, maxChars - 1)}…` : item.name;
+        const safeName = displayName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const fullTitle = `${item.name} (${fmtLen(effW)} × ${fmtLen(effL)} ${UNIT_LBL[state.unit]})`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         markup += `
           ${clearanceMarkup}
           <g data-item-id="${item.id}" class="cursor-move" style="touch-action: none;">
+            <title>${fullTitle}</title>
             <rect x="${pixX}" y="${pixY}" width="${pixW}" height="${pixL}" rx="3" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${isSel ? '2.5' : '1.8'}" />
             ${details}
-            <text x="${pixX + pixW / 2}" y="${pixY + pixL / 2 - 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A" pointer-events="none">${item.name}</text>
-            <text x="${pixX + pixW / 2}" y="${pixY + pixL / 2 + 11}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B" pointer-events="none">${fmtLen(effW)} × ${fmtLen(effL)} ${UNIT_LBL[state.unit]}</text>
+            ${showNameLabel ? `<text x="${pixX + pixW / 2}" y="${showDimLabel ? pixY + pixL / 2 - 3 : pixY + pixL / 2 + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" class="fill-slate-900 dark:fill-slate-100" pointer-events="none">${safeName}</text>` : ''}
+            ${showDimLabel ? `<text x="${pixX + pixW / 2}" y="${pixY + pixL / 2 + 11}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" class="fill-slate-600 dark:fill-slate-300" pointer-events="none">${fmtLen(effW)} × ${fmtLen(effL)} ${UNIT_LBL[state.unit]}</text>` : ''}
           </g>
         `;
       });
@@ -680,13 +695,34 @@
       });
     });
 
-    root.querySelector('#in-room-w')?.addEventListener('input', (e) => {
-      state.room.width = Math.max(1, toMeters((e.target as HTMLInputElement).value));
+    const roomHintEl = root.querySelector('#fur-room-hint') as HTMLElement | null;
+    function setRoomHint(msg: string) {
+      if (!roomHintEl) return;
+      roomHintEl.textContent = msg;
+      roomHintEl.classList.toggle('hidden', !msg);
+    }
+
+    function applyRoomDim(axis: 'width' | 'length', raw: string) {
+      const parsed = parseFloat(raw);
+      if (!raw.trim() || !Number.isFinite(parsed) || parsed <= 0) {
+        setRoomHint('Enter a positive room dimension (min 50 cm / 0.5 m).');
+        return;
+      }
+      const meters = parsed / UNIT_MULT[state.unit];
+      if (meters < 0.5 || meters > 100) {
+        setRoomHint('Room dimensions are clamped between 0.5 m and 100 m.');
+      } else {
+        setRoomHint('');
+      }
+      state.room[axis] = Math.max(0.5, Math.min(100, meters));
       render();
+    }
+
+    root.querySelector('#in-room-w')?.addEventListener('input', (e) => {
+      applyRoomDim('width', (e.target as HTMLInputElement).value);
     });
     root.querySelector('#in-room-l')?.addEventListener('input', (e) => {
-      state.room.length = Math.max(1, toMeters((e.target as HTMLInputElement).value));
-      render();
+      applyRoomDim('length', (e.target as HTMLInputElement).value);
     });
     root.querySelector('#in-room-name')?.addEventListener('input', (e) => {
       state.room.name = (e.target as HTMLInputElement).value || 'Room';
@@ -808,6 +844,27 @@
         { id: 'item-4', name: 'Armchair', category: 'living', x: 0.3, y: 1.6, width: 0.85, length: 0.85, rotation: 90, color: '#0EA5E9' }
       ];
       state.selectedId = 'item-1';
+      state.showGrid = true;
+      state.snap10cm = true;
+      state.showClearances = true;
+      root.querySelectorAll('.fur-unit-btn').forEach(b => {
+        const isActive = (b as HTMLElement).dataset.unit === 'cm';
+        b.classList.toggle('bg-blue-600', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('font-semibold', isActive);
+        b.classList.toggle('shadow-xs', isActive);
+        b.classList.toggle('text-slate-600', !isActive);
+        b.classList.toggle('dark:text-slate-300', !isActive);
+      });
+      const roomNameInp = root.querySelector('#in-room-name') as HTMLInputElement | null;
+      if (roomNameInp) roomNameInp.value = 'Living Room';
+      const chkGrid = root.querySelector('#chk-grid') as HTMLInputElement | null;
+      const chkSnap = root.querySelector('#chk-snap') as HTMLInputElement | null;
+      const chkClr = root.querySelector('#chk-clearances') as HTMLInputElement | null;
+      if (chkGrid) chkGrid.checked = true;
+      if (chkSnap) chkSnap.checked = true;
+      if (chkClr) chkClr.checked = true;
+      setRoomHint('');
       updateUnitLabels();
       render();
     });
